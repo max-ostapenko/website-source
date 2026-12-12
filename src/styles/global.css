@@ -126,6 +126,8 @@ code:not(pre code) {
   border: 1px solid var(--color-border-light);
   border-radius: var(--radius-sm);
   color: #c7254e;
+  overflow-wrap: anywhere;
+  word-break: break-word;
 }
 
 pre {
@@ -253,9 +255,23 @@ kbd {
   padding: 2rem 0;
 }
 
+.page-layout-with-sidebar > *,
+.page-layout-with-toc > * {
+  min-width: 0;
+}
+
 @media (max-width: 900px) {
   .page-layout-with-sidebar,
   .page-layout-with-toc {
     grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 768px) {
+  table {
+    display: block;
+    overflow-x: auto;
+    max-width: 100%;
+    -webkit-overflow-scrolling: touch;
   }
 }
