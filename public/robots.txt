@@ -2,5 +2,7 @@ User-agent: *
 Allow: /
 
 Sitemap: https://maxostapenko.com/sitemap-index.xml
+# LLM index: https://maxostapenko.com/llms.txt
+# LLM full text: https://maxostapenko.com/llms-full.txt
 
 

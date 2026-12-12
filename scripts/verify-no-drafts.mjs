@@ -35,6 +35,10 @@ function deriveSlug(collectionDir, filePath) {
 
 const sitemapPath = path.join(SITE_DIR, 'sitemap-0.xml');
 const sitemapXml = fs.existsSync(sitemapPath) ? fs.readFileSync(sitemapPath, 'utf8') : '';
+const llmsPath = path.join(SITE_DIR, 'llms.txt');
+const llmsTxt = fs.existsSync(llmsPath) ? fs.readFileSync(llmsPath, 'utf8') : '';
+const llmsFullPath = path.join(SITE_DIR, 'llms-full.txt');
+const llmsFullTxt = fs.existsSync(llmsFullPath) ? fs.readFileSync(llmsFullPath, 'utf8') : '';
 
 const leaked = [];
 
@@ -52,6 +56,12 @@ for (const collection of COLLECTIONS) {
     if (sitemapXml.includes(urlSegment)) {
       leaked.push(`Sitemap contains draft URL ${urlSegment}`);
     }
+    if (llmsTxt.includes(urlSegment)) {
+      leaked.push(`llms.txt contains draft URL ${urlSegment}`);
+    }
+    if (llmsFullTxt.includes(urlSegment)) {
+      leaked.push(`llms-full.txt contains draft URL ${urlSegment}`);
+    }
   }
 }
 
@@ -63,4 +73,4 @@ if (leaked.length > 0) {
   process.exit(1);
 }
 
-console.log('Draft leakage check passed: 0 draft pages in _site or sitemap-0.xml.');
+console.log('Draft leakage check passed: 0 draft pages in _site, sitemap-0.xml, llms.txt, or llms-full.txt.');
