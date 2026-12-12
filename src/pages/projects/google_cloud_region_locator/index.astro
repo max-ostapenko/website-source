@@ -2,6 +2,15 @@
 import BaseLayout from '../../../layouts/BaseLayout.astro';
 import RegionLocator from '../../../components/RegionLocator/RegionLocator.astro';
 import Callout from '../../../components/Callout.astro';
+import RelatedContent from '../../../components/RelatedContent.astro';
+import ConsultationCta from '../../../components/ConsultationCta.astro';
+import { getRelated } from '../../../lib/relatedContent';
+
+const related = await getRelated({
+  collection: 'projects',
+  href: '/projects/google_cloud_region_locator/',
+  categories: ['google cloud', 'bigquery'],
+});
 ---
 
 <BaseLayout 
@@ -20,6 +29,8 @@ import Callout from '../../../components/Callout.astro';
     </div>
 
     <RegionLocator />
+    <RelatedContent items={related} />
+    <ConsultationCta />
   </div>
 </BaseLayout>
 

@@ -1,11 +1,19 @@
 ---
 import SidebarLayout from '../../../layouts/SidebarLayout.astro';
+import { getRelated } from '../../../lib/relatedContent';
+
+const related = await getRelated({
+  collection: 'learning',
+  href: '/learning/tech_radar/',
+  categories: ['data engineering', 'ai'],
+});
 ---
 
 <SidebarLayout
   title="Technology Radar"
   description="Personal technology radar tracking tools, platforms, and methodologies."
   section="learning"
+  related={related}
 >
   <div class="radar-iframe-container">
     <iframe

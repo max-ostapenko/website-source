@@ -1,9 +1,11 @@
 ---
 import { getCollection, render } from 'astro:content';
 import SidebarLayout from '../../layouts/SidebarLayout.astro';
+import { isPublishedEntry } from '../../lib/contentFilters';
+import { getRelated } from '../../lib/relatedContent';
 
 export async function getStaticPaths() {
-  const projects = await getCollection('projects');
+  const projects = await getCollection('projects', isPublishedEntry);
   return projects.map((project) => {
     const cleanSlug = project.id.replace(/\/index$/, '');
     return {
@@ -15,6 +17,11 @@ export async function getStaticPaths() {
 
 const { project } = Astro.props;
 const { Content } = await render(project);
+const related = await getRelated({
+  collection: 'projects',
+  id: project.id,
+  categories: project.data.categories,
+});
 ---
 
 <SidebarLayout
@@ -23,6 +30,7 @@ const { Content } = await render(project);
   section="projects"
   codeLinks={project.data.codeLinks}
   otherLinks={project.data.otherLinks}
+  related={related}
 >
   <Content />
 </SidebarLayout>

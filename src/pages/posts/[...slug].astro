@@ -1,9 +1,11 @@
 ---
 import { getCollection, render } from 'astro:content';
 import PostLayout from '../../layouts/PostLayout.astro';
+import { isPublishedEntry } from '../../lib/contentFilters';
+import { getAdjacentPosts, getRelated } from '../../lib/relatedContent';
 
 export async function getStaticPaths() {
-  const posts = await getCollection('posts');
+  const posts = await getCollection('posts', isPublishedEntry);
   return posts.map((post) => {
     // Normalise slug: strip '/index' or '_drafts/'
     const cleanSlug = post.id.replace(/\/index$/, '');
@@ -16,6 +18,10 @@ export async function getStaticPaths() {
 
 const { post } = Astro.props;
 const { Content, headings } = await render(post);
+const [related, { prev, next }] = await Promise.all([
+  getRelated({ collection: 'posts', id: post.id, categories: post.data.categories }),
+  getAdjacentPosts(post.id),
+]);
 ---
 
 <PostLayout
@@ -27,6 +33,9 @@ const { Content, headings } = await render(post);
   headings={headings}
   codeLinks={post.data.codeLinks}
   otherLinks={post.data.otherLinks}
+  related={related}
+  prev={prev}
+  next={next}
 >
   <Content />
 </PostLayout>

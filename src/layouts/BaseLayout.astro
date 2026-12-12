@@ -13,14 +13,20 @@ interface Props {
 }
 
 const {
-  title = 'max ostapenko',
-  description = 'Data Product Management | Max Ostapenko',
+  title = 'Max Ostapenko',
+  description = 'Data product leadership, BigQuery architecture, AdTech monetization, and AI agent workflows by Max Ostapenko—builder at Masthead Data & HTTP Archive.',
   image = 'https://maxostapenko.com/static/images/profile.jpg',
   canonicalUrl = Astro.url.href,
   type = 'website'
 } = Astro.props;
 
-const siteTitle = title === 'max ostapenko' ? title : `${title} – max ostapenko`;
+const normalizedTitle = title.trim().toLowerCase();
+const siteTitle =
+  normalizedTitle === 'max ostapenko'
+    ? 'Max Ostapenko'
+    : normalizedTitle.includes('max ostapenko')
+      ? title
+      : `${title} – Max Ostapenko`;
 ---
 
 <!DOCTYPE html>
