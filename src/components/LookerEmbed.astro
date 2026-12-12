@@ -8,18 +8,23 @@ interface Props {
 const { src, height = '360px', title = 'Looker Studio Report Preview' } = Astro.props;
 ---
 
-<div class="looker-embed-container" style={`min-height: ${height};`}>
+<div class="looker-embed-container">
   <iframe 
     src={src} 
     title={title}
     width="100%" 
     height={height} 
     frameborder="0" 
-    style="border:0;" 
+    style={`border:0; min-height: ${height};`}
     allowfullscreen 
     loading="lazy"
     sandbox="allow-storage-access-by-user-activation allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox"
   />
+  <div class="looker-fallback-bar">
+    <a href={src} target="_blank" rel="noopener noreferrer">
+      Open interactive report in Looker Studio ↗
+    </a>
+  </div>
 </div>
 
 <style>
@@ -36,5 +41,23 @@ const { src, height = '360px', title = 'Looker Studio Report Preview' } = Astro.
   .looker-embed-container iframe {
     display: block;
     width: 100%;
+  }
+
+  .looker-fallback-bar {
+    padding: 0.55rem 0.9rem;
+    background-color: var(--color-bg-subtle);
+    border-top: 1px solid var(--color-border-light);
+    font-size: 0.85rem;
+    text-align: right;
+  }
+
+  .looker-fallback-bar a {
+    color: var(--color-primary);
+    font-weight: 500;
+    text-decoration: none;
+  }
+
+  .looker-fallback-bar a:hover {
+    text-decoration: underline;
   }
 </style>

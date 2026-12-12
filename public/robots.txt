@@ -1,6 +1,6 @@
 User-agent: *
 Allow: /
-Disallow: /tech-radar/radar.html
+Disallow: /tech-radar/
 
 Sitemap: https://maxostapenko.com/sitemap-index.xml
 # LLM index: https://maxostapenko.com/llms.txt

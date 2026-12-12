@@ -9,7 +9,7 @@ categories:
 code-links:
   - text: Open in Colab
     icon: google
-    href: https://colab.research.google.com/github/max-ostapenko/website-source/blob/main/src/posts/google_analytics_4_data_import/notebook.ipynb
+    href: https://colab.research.google.com/github/max-ostapenko/website-source/blob/main/src/content/posts/google_analytics_4_data_import/notebook.ipynb
 ---
 import NotebookEmbed from '../../../components/NotebookEmbed.astro';
 
@@ -109,12 +109,12 @@ You'll need Google Cloud permissions:
 This is where we will look into how to implement these steps using Python code and Google Colab notebook.
 
 <p style="margin: 1.5rem 0;">
-  <a href="https://colab.research.google.com/github/max-ostapenko/website-source/blob/main/src/posts/google_analytics_4_data_import/notebook.ipynb"><img src="https://colab.research.google.com/assets/colab-badge.svg" alt="Open In Colab"/></a>
+  <a href="https://colab.research.google.com/github/max-ostapenko/website-source/blob/main/src/content/posts/google_analytics_4_data_import/notebook.ipynb"><img src="https://colab.research.google.com/assets/colab-badge.svg" alt="Open In Colab"/></a>
 </p>
 
 So let's list the steps end-to-end:
 
-1. Run [the notebook](https://colab.research.google.com/github/max-ostapenko/website-source/blob/main/src/posts/google_analytics_4_data_import/notebook.ipynb) to get you Cloud Setup ready (SFTP server, Cloud Storage bucket, data export pipeline)
+1. Run [the notebook](https://colab.research.google.com/github/max-ostapenko/website-source/blob/main/src/content/posts/google_analytics_4_data_import/notebook.ipynb) to get you Cloud Setup ready (SFTP server, Cloud Storage bucket, data export pipeline)
 2. Create a Data Source in [GA4 Admin Panel](https://analytics.google.com/analytics/web/#/admin/data-import/)
 
 I automated most of the steps using [`ga4-data-import` Python package](https://pypi.org/project/ga4-data-import/) Python library. Let's go through each step in more detail.
