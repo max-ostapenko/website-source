@@ -1,12 +1,30 @@
 ---
 import SidebarLayout from '../../../layouts/SidebarLayout.astro';
 import { getRelated } from '../../../lib/relatedContent';
+import {
+  QUADRANT_ORDER,
+  RING_ORDER,
+  loadRadarBlips,
+  sanitizeBlipHtml,
+} from '../../../lib/toolData';
 
 const related = await getRelated({
   collection: 'learning',
   href: '/learning/tech_radar/',
   categories: ['data engineering', 'ai'],
 });
+
+const blips = loadRadarBlips();
+const quadrantGroups = QUADRANT_ORDER.map((quadrant) => {
+  const items = blips
+    .filter((b) => b.quadrant === quadrant)
+    .sort((a, b) => {
+      const ra = RING_ORDER.indexOf(a.ring as (typeof RING_ORDER)[number]);
+      const rb = RING_ORDER.indexOf(b.ring as (typeof RING_ORDER)[number]);
+      return (ra === -1 ? 99 : ra) - (rb === -1 ? 99 : rb) || a.name.localeCompare(b.name);
+    });
+  return { quadrant, items };
+}).filter((g) => g.items.length > 0);
 ---
 
 <SidebarLayout
@@ -23,6 +41,29 @@ const related = await getRelated({
       loading="lazy"
     ></iframe>
   </div>
+
+  <section class="radar-directory" aria-label="Technology Radar Directory">
+    <h2>Radar Directory ({blips.length} Technologies)</h2>
+    {quadrantGroups.map(({ quadrant, items }) => (
+      <div class="radar-quadrant">
+        <h3>{quadrant}</h3>
+        <div class="blip-list">
+          {items.map((blip) => (
+            <article class="blip-card">
+              <div class="blip-header">
+                <h4 class="blip-name">{blip.name}</h4>
+                <div class="blip-badges">
+                  <span class={`ring-badge ring-${blip.ring.toLowerCase()}`}>{blip.ring}</span>
+                  {blip.isNew === 'TRUE' && <span class="new-badge">New</span>}
+                </div>
+              </div>
+              <div class="blip-desc" set:html={sanitizeBlipHtml(blip.description)} />
+            </article>
+          ))}
+        </div>
+      </div>
+    ))}
+  </section>
 
   <div class="radar-drafts-section">
     <h2>Radar Focus & Pipeline</h2>
@@ -53,6 +94,77 @@ const related = await getRelated({
     width: 100%;
     height: 100%;
     border: none;
+  }
+
+  .radar-directory {
+    margin: 2rem 0 2.5rem 0;
+  }
+
+  .radar-quadrant {
+    margin-top: 1.75rem;
+  }
+
+  .radar-quadrant h3 {
+    margin-bottom: 0.85rem;
+    color: var(--color-primary);
+  }
+
+  .blip-list {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 0.9rem;
+  }
+
+  .blip-card {
+    padding: 1rem 1.2rem;
+    background-color: var(--color-bg-subtle);
+    border: 1px solid var(--color-border-light);
+    border-radius: var(--radius-md);
+  }
+
+  .blip-header {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.5rem;
+    margin-bottom: 0.5rem;
+  }
+
+  .blip-name {
+    margin: 0;
+    font-size: 1.05rem;
+    color: var(--color-text);
+  }
+
+  .blip-badges {
+    display: flex;
+    gap: 0.4rem;
+    align-items: center;
+  }
+
+  .ring-badge,
+  .new-badge {
+    font-size: 0.75rem;
+    font-weight: 600;
+    padding: 2px 8px;
+    border-radius: var(--radius-sm);
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+  }
+
+  .ring-adopt { background-color: #e6f4ea; color: #137333; }
+  .ring-trial { background-color: #e8f0fe; color: #174EA6; }
+  .ring-assess { background-color: #fef7e0; color: #b06000; }
+  .ring-hold { background-color: #fce8e6; color: #c5221f; }
+
+  .new-badge {
+    background-color: var(--color-primary);
+    color: #ffffff;
+  }
+
+  .blip-desc :global(p:last-child) {
+    margin-bottom: 0;
   }
 
   .radar-drafts-section {

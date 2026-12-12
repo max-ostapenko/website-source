@@ -9,8 +9,9 @@ export default defineConfig({
   trailingSlash: 'always',
   integrations: [
     mdx(),
+    // lastmod is filled in after the build by scripts/lastmod.mjs (the date each page's content last changed in production).
     sitemap({
-      filter: (page) => !page.includes('/_drafts/'),
+      filter: (page) => !page.includes('/_drafts/') && !page.includes('/posts/category/'),
     }),
   ],
   markdown: {
@@ -20,5 +21,3 @@ export default defineConfig({
     },
   },
 });
-
-

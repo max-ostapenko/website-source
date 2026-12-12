@@ -1,4 +1,8 @@
 ---
+import { groupRegionsByContinent, loadGcpRegions } from '../../lib/toolData';
+
+const regions = loadGcpRegions();
+const continentGroups = groupRegionsByContinent(regions);
 ---
 
 <div class="region-locator-dashboard">
@@ -12,7 +16,42 @@
       </div>
     </div>
     <div id="region-list" class="region-list-container">
-      <div class="loading-state">Loading regions data...</div>
+      {continentGroups.map(({ continent, regions: groupRegions }) => (
+        <>
+          <div class="continent-header">
+            <h3 class="continent-title">
+              <span>{continent}</span>
+              <span class="continent-toggle">▶</span>
+            </h3>
+          </div>
+          <div class="continent-regions">
+            <div class="continent-regions-inner">
+              {groupRegions.map((region) => (
+                <div
+                  class={`region-item${region.approximate ? ' approximate' : ''}`}
+                  data-region-id={region.id}
+                >
+                  <div style="flex:1;">
+                    <p class="region-text-main">{region.id}</p>
+                    <p class="region-text-sub">{region.locationName}</p>
+                  </div>
+                  <div class="region-actions">
+                    <button class="copy-link-btn" title="Copy direct link" type="button">
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M16 1H4c-1.1 0-2 .9-2 2v14h2V3h12V1zm3 4H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 16H8V7h11v14z"/>
+                      </svg>
+                    </button>
+                    <div
+                      class={`region-marker-badge ${region.approximate ? 'approximate' : 'precise'}`}
+                      title={region.approximate ? 'Approximate location' : 'Precise location'}
+                    />
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </>
+      ))}
     </div>
   </aside>
 
@@ -28,6 +67,12 @@
 
 <!-- Toast notification container -->
 <div id="toast-notification" class="toast-notification" aria-live="polite"></div>
+
+<script
+  id="gcp-regions-data"
+  type="application/json"
+  set:html={JSON.stringify(regions).replace(/</g, '\\u003c')}
+/>
 
 <!-- Leaflet CDN -->
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
@@ -348,12 +393,16 @@
     history.replaceState(null, '', regionId ? `#region=${regionId}` : window.location.pathname);
   }
 
-  async function loadRegionsData() {
+  function loadRegionsData() {
+    const el = document.getElementById('gcp-regions-data');
+    if (!el?.textContent) {
+      gcpRegions = [];
+      return;
+    }
     try {
-      const res = await fetch('/static/data/gcp-regions.json');
-      gcpRegions = await res.json();
+      gcpRegions = JSON.parse(el.textContent);
     } catch (e) {
-      console.error('Failed to load regions data:', e);
+      console.error('Failed to parse embedded regions data:', e);
       gcpRegions = [];
     }
   }
@@ -391,37 +440,12 @@
     if (updateState) updateURL(regionId);
   }
 
-  function populateRegionList() {
-    const container = document.getElementById('region-list');
-    if (!container) return;
-    container.innerHTML = '';
+  function bindRegionListHandlers() {
+    const regionMap = new Map(gcpRegions.map((r) => [r.id, r]));
 
-    const grouped: Record<string, GcpRegion[]> = {};
-    gcpRegions.forEach((r) => {
-      const c = getContinent(r.id);
-      if (!grouped[c]) grouped[c] = [];
-      grouped[c].push(r);
-    });
-
-    const order = ['Africa', 'Asia', 'Australia & Oceania', 'Europe', 'Middle East', 'North America', 'South America', 'Other'];
-
-    order.filter((c) => grouped[c]).forEach((c) => {
-      const head = document.createElement('div');
-      head.className = 'continent-header';
-      head.innerHTML = `
-        <h3 class="continent-title">
-          <span>${c}</span>
-          <span class="continent-toggle">▶</span>
-        </h3>
-      `;
-
-      const regionsContainer = document.createElement('div');
-      regionsContainer.className = 'continent-regions';
-
-      const regionsInner = document.createElement('div');
-      regionsInner.className = 'continent-regions-inner';
-      regionsContainer.appendChild(regionsInner);
-
+    document.querySelectorAll('#region-list .continent-header').forEach((head) => {
+      const regionsContainer = head.nextElementSibling;
+      if (!regionsContainer) return;
       head.addEventListener('click', () => {
         const toggle = head.querySelector('.continent-toggle');
         const isExpanded = regionsContainer.classList.contains('expanded');
@@ -433,43 +457,24 @@
           toggle?.classList.add('expanded');
         }
       });
+    });
 
-      container.appendChild(head);
-      container.appendChild(regionsContainer);
+    document.querySelectorAll<HTMLElement>('#region-list .region-item').forEach((item) => {
+      const regionId = item.dataset.regionId;
+      if (!regionId) return;
+      const region = regionMap.get(regionId);
+      if (!region) return;
 
-      grouped[c].sort((a, b) => a.id.localeCompare(b.id)).forEach((region) => {
-        const item = document.createElement('div');
-        item.className = `region-item${region.approximate ? ' approximate' : ''}`;
-        item.dataset.regionId = region.id;
+      const copyBtn = item.querySelector('.copy-link-btn');
+      copyBtn?.addEventListener('click', (e) => {
+        e.stopPropagation();
+        copyRegionLink(region.id);
+      });
 
-        item.innerHTML = `
-          <div style="flex:1;">
-            <p class="region-text-main">${region.id}</p>
-            <p class="region-text-sub">${region.locationName}</p>
-          </div>
-          <div class="region-actions">
-            <button class="copy-link-btn" title="Copy direct link" type="button">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
-                <path d="M16 1H4c-1.1 0-2 .9-2 2v14h2V3h12V1zm3 4H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 16H8V7h11v14z"/>
-              </svg>
-            </button>
-            <div class="region-marker-badge ${region.approximate ? 'approximate' : 'precise'}" title="${region.approximate ? 'Approximate location' : 'Precise location'}"></div>
-          </div>
-        `;
-
-        const copyBtn = item.querySelector('.copy-link-btn');
-        copyBtn?.addEventListener('click', (e) => {
-          e.stopPropagation();
-          copyRegionLink(region.id);
-        });
-
-        item.addEventListener('click', (e) => {
-          if ((e.target as HTMLElement).closest('.copy-link-btn')) return;
-          setActiveRegion(region.id);
-          map?.setView([region.lat, region.lng], 12);
-        });
-
-        regionsInner.appendChild(item);
+      item.addEventListener('click', (e) => {
+        if ((e.target as HTMLElement).closest('.copy-link-btn')) return;
+        setActiveRegion(region.id);
+        map?.setView([region.lat, region.lng], 12);
       });
     });
   }
@@ -494,8 +499,8 @@
     });
   }
 
-  async function initMap() {
-    await loadRegionsData();
+  function initMap() {
+    loadRegionsData();
     const mapContainer = document.getElementById('leaflet-map');
     if (!mapContainer || typeof L === 'undefined') return;
 
@@ -542,7 +547,7 @@
       });
     });
 
-    populateRegionList();
+    bindRegionListHandlers();
     setupMapControls();
 
     const target = getRegionFromURL();
