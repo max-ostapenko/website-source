@@ -8,16 +8,36 @@ on:
     branches:
       - main
 
+permissions: {}
+
 jobs:
+  build:
+    name: Build & Verify
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+          cache: 'npm'
+      - run: npm ci --ignore-scripts
+      - run: npm run build
+      - uses: actions/upload-artifact@v4
+        with:
+          name: site-dist
+          path: _site
+          retention-days: 1
+
   dependabot:
     name: Dependabot auto-merge
+    needs: [build]
     runs-on: ubuntu-latest
     if: github.event_name == 'pull_request' && github.event.pull_request.user.login == 'dependabot[bot]'
-
     permissions:
       contents: write
       pull-requests: write
-
     steps:
       - name: Dependabot metadata
         id: metadata
@@ -26,46 +46,67 @@ jobs:
           github-token: "${{ secrets.GITHUB_TOKEN }}"
 
       - name: Enable auto-merge for Dependabot PRs
-        if: steps.metadata.outputs.update-type != 'version-update:semver-major'
+        if: >-
+          steps.metadata.outputs.update-type == 'version-update:semver-patch' ||
+          steps.metadata.outputs.update-type == 'version-update:semver-minor'
         run: gh pr merge --squash "$PR_URL"
         env:
           PR_URL: ${{ github.event.pull_request.html_url }}
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
-  deploy:
+  deploy-preview:
+    name: Deploy to Firebase Preview
+    needs: [build]
+    runs-on: ubuntu-latest
     if: >-
-      github.event_name == 'push' ||
-      (
-        github.event_name == 'pull_request' &&
-        github.event.pull_request.head.repo.full_name == github.repository &&
-        github.event.pull_request.user.login != 'dependabot[bot]'
-      )
+      github.event_name == 'pull_request' &&
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      github.event.pull_request.user.login != 'dependabot[bot]'
     permissions:
       id-token: write
       contents: read
-      checks: write
-      pull-requests: write
-
-    runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
         with:
           node-version: '24'
-          cache: 'npm'
-      - run: npm ci
-
+      - uses: actions/download-artifact@v4
+        with:
+          name: site-dist
+          path: _site
       - id: auth
-        uses: 'google-github-actions/auth@v3'
+        uses: google-github-actions/auth@v3
         with:
           workload_identity_provider: ${{ vars.GCP_WORKLOAD_IDENTITY_PROVIDER }}
           service_account: ${{ vars.GCP_SERVICE_ACCOUNT }}
           create_credentials_file: true
-
       - name: Deploy to Firebase Preview
-        if: github.event_name == 'pull_request'
-        run: npm run deploy-preview -- pr-${{ github.event.pull_request.number }}
+        run: >-
+          npm_config_ignore_scripts=true npx --yes firebase-tools@15.37.0
+          hosting:channel:deploy "pr-${{ github.event.pull_request.number }}" --expires 2d
 
+  deploy-live:
+    name: Deploy to Firebase Live
+    needs: [build]
+    runs-on: ubuntu-latest
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    permissions:
+      id-token: write
+      contents: read
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+      - uses: actions/download-artifact@v4
+        with:
+          name: site-dist
+          path: _site
+      - id: auth
+        uses: google-github-actions/auth@v3
+        with:
+          workload_identity_provider: ${{ vars.GCP_WORKLOAD_IDENTITY_PROVIDER }}
+          service_account: ${{ vars.GCP_SERVICE_ACCOUNT }}
+          create_credentials_file: true
       - name: Deploy to Firebase Live
-        if: github.event_name == 'push'
-        run: npm run deploy
+        run: npm_config_ignore_scripts=true npx --yes firebase-tools@15.37.0 deploy --only hosting

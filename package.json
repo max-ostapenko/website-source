@@ -7,8 +7,8 @@
     "dev": "astro dev",
     "build": "astro build && pagefind --site _site && node scripts/lastmod.mjs && node scripts/verify-no-drafts.mjs",
     "preview": "astro preview",
-    "deploy": "firebase deploy",
-    "deploy-preview": "firebase hosting:channel:deploy --expires 2d",
+    "deploy": "npm run build && firebase deploy",
+    "deploy-preview": "npm run build && firebase hosting:channel:deploy --expires 2d",
     "emulate": "firebase emulators:start"
   },
   "devDependencies": {
