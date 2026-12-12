@@ -1,10 +1,11 @@
 ---
 import BaseLayout from '../../../layouts/BaseLayout.astro';
 import { getCollection } from 'astro:content';
+import { isPublishedPost } from '../../../lib/contentFilters';
 
 export async function getStaticPaths() {
   const allPosts = await getCollection('posts');
-  const publishedPosts = allPosts.filter((post) => !post.data.draft && post.data.date);
+  const publishedPosts = allPosts.filter(isPublishedPost);
 
   const categoriesMap = new Map<string, { name: string; posts: typeof allPosts }>();
 

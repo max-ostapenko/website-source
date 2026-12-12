@@ -5,7 +5,7 @@
   "private": true,
   "scripts": {
     "dev": "astro dev",
-    "build": "astro build && pagefind --site _site",
+    "build": "astro build && pagefind --site _site && node scripts/verify-no-drafts.mjs",
     "preview": "astro preview",
     "deploy": "firebase deploy",
     "deploy-preview": "firebase hosting:channel:deploy --expires 2d",
