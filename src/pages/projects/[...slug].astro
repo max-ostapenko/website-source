@@ -22,15 +22,29 @@ const related = await getRelated({
   id: project.id,
   categories: project.data.categories,
 });
+
+const normalizedId = project.id.replace(/\/index$/, '');
+const schemaKind = normalizedId.startsWith('datahub/')
+  ? 'dataset'
+  : normalizedId === 'google_cloud_radar'
+    ? 'software'
+    : 'article';
+const accessUrl = project.data.otherLinks?.find((link) =>
+  link.text.toLowerCase().includes('bigquery'),
+)?.href;
 ---
 
 <SidebarLayout
   title={project.data.title}
   description={project.data.description}
   section="projects"
+  image={project.data.image}
   codeLinks={project.data.codeLinks}
   otherLinks={project.data.otherLinks}
   related={related}
+  schemaKind={schemaKind}
+  accessUrl={accessUrl}
+  keywords={project.data.categories}
 >
   <Content />
 </SidebarLayout>

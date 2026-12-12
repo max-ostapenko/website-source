@@ -2,6 +2,8 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { getCollection } from 'astro:content';
 import { isPublishedPost } from '../lib/contentFilters';
+import JsonLd from '../components/JsonLd.astro';
+import { personSchema, websiteSchema } from '../lib/structuredData';
 
 const allPosts = await getCollection('posts');
 const recentPosts = allPosts
@@ -35,6 +37,7 @@ const featuredProjects = [
   title="Max Ostapenko — Data Products, BigQuery & AI Agents"
   description="Data product leadership, BigQuery architecture, AdTech monetization, and AI agent workflows by Max Ostapenko—builder at Masthead Data & HTTP Archive."
 >
+  <JsonLd slot="head" data={[websiteSchema(), personSchema()]} />
   <div class="container">
     <div class="hero-section">
       <div class="hero-content">

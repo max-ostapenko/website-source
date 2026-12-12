@@ -2,22 +2,31 @@
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import SearchModal from '../components/SearchModal.astro';
+import { getImageSize } from '../lib/imageMeta';
 import '../styles/global.css';
 
 interface Props {
   title?: string;
   description?: string;
   image?: string;
+  imageAlt?: string;
   canonicalUrl?: string;
   type?: 'website' | 'article';
+  publishedTime?: string;
+  tags?: string[];
 }
+
+const DEFAULT_OG_IMAGE = '/static/images/og-default.png';
 
 const {
   title = 'Max Ostapenko',
   description = 'Data product leadership, BigQuery architecture, AdTech monetization, and AI agent workflows by Max Ostapenko—builder at Masthead Data & HTTP Archive.',
-  image = 'https://maxostapenko.com/static/images/profile.jpg',
+  image = DEFAULT_OG_IMAGE,
+  imageAlt,
   canonicalUrl = Astro.url.href,
-  type = 'website'
+  type = 'website',
+  publishedTime,
+  tags = []
 } = Astro.props;
 
 const normalizedTitle = title.trim().toLowerCase();
@@ -27,6 +36,21 @@ const siteTitle =
     : normalizedTitle.includes('max ostapenko')
       ? title
       : `${title} – Max Ostapenko`;
+
+const isRemoteImage = image.startsWith('http://') || image.startsWith('https://');
+let resolvedImagePath = image;
+let imageSize = isRemoteImage ? null : getImageSize(image);
+
+if (!isRemoteImage && (!imageSize || imageSize.width / imageSize.height < 1.3)) {
+  resolvedImagePath = DEFAULT_OG_IMAGE;
+  imageSize = getImageSize(DEFAULT_OG_IMAGE);
+}
+
+const siteOrigin = Astro.site || 'https://maxostapenko.com';
+const resolvedImageUrl = resolvedImagePath.startsWith('http')
+  ? resolvedImagePath
+  : new URL(resolvedImagePath, siteOrigin).href;
+const resolvedImageAlt = imageAlt || `${title} – Max Ostapenko`;
 ---
 
 <!DOCTYPE html>
@@ -39,21 +63,36 @@ const siteTitle =
   <link rel="canonical" href={canonicalUrl} />
   <link rel="icon" type="image/svg+xml" href="/static/images/logo.svg" />
   <link rel="alternate" type="application/rss+xml" title="max ostapenko" href="/posts.xml" />
+  <link rel="alternate" type="text/plain" title="LLMs.txt" href="/llms.txt" />
   
   <!-- Open Graph / Facebook -->
   <meta property="og:type" content={type} />
   <meta property="og:url" content={canonicalUrl} />
   <meta property="og:title" content={siteTitle} />
   <meta property="og:description" content={description} />
-  <meta property="og:image" content={image.startsWith('http') ? image : new URL(image, Astro.site).href} />
+  <meta property="og:image" content={resolvedImageUrl} />
+  {imageSize && <meta property="og:image:width" content={String(imageSize.width)} />}
+  {imageSize && <meta property="og:image:height" content={String(imageSize.height)} />}
+  <meta property="og:image:alt" content={resolvedImageAlt} />
   <meta property="og:site_name" content="max ostapenko" />
 
+  {type === 'article' && publishedTime && (
+    <meta property="article:published_time" content={publishedTime} />
+  )}
+  {type === 'article' && (
+    <meta property="article:author" content="Max Ostapenko" />
+  )}
+  {type === 'article' && tags.map((tag) => (
+    <meta property="article:tag" content={tag} />
+  ))}
+
   <!-- Twitter -->
-  <meta name="twitter:card" content="summary" />
+  <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:creator" content="@themax_o" />
   <meta name="twitter:title" content={siteTitle} />
   <meta name="twitter:description" content={description} />
-  <meta name="twitter:image" content={image.startsWith('http') ? image : new URL(image, Astro.site).href} />
+  <meta name="twitter:image" content={resolvedImageUrl} />
+  <meta name="twitter:image:alt" content={resolvedImageAlt} />
 
   <!-- Google Tag Manager -->
   <script is:inline>
@@ -64,6 +103,7 @@ const siteTitle =
     })(window,document,'script','dataLayer','GTM-KCK8L2');
   </script>
   <!-- End Google Tag Manager -->
+  <slot name="head" />
 </head>
 <body>
   <!-- Google Tag Manager (noscript) -->

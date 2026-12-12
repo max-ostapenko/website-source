@@ -5,6 +5,10 @@ import Callout from '../../../components/Callout.astro';
 import RelatedContent from '../../../components/RelatedContent.astro';
 import ConsultationCta from '../../../components/ConsultationCta.astro';
 import { getRelated } from '../../../lib/relatedContent';
+import JsonLd from '../../../components/JsonLd.astro';
+import { SITE, breadcrumbSchema, softwareApplicationSchema } from '../../../lib/structuredData';
+
+const canonicalUrl = `${SITE}/projects/google_cloud_region_locator/`;
 
 const related = await getRelated({
   collection: 'projects',
@@ -18,6 +22,21 @@ const related = await getRelated({
   description="Interactive map showing Google Cloud data centers across the globe"
   image="/images/projects/google_cloud_region_locator/preview.png"
 >
+  <JsonLd
+    slot="head"
+    data={[
+      softwareApplicationSchema({
+        name: 'Google Cloud Regions Locator',
+        description: 'Interactive map showing Google Cloud data centers across the globe',
+        url: canonicalUrl,
+      }),
+      breadcrumbSchema([
+        { name: 'Home', url: `${SITE}/` },
+        { name: 'Projects', url: `${SITE}/projects/` },
+        { name: 'Google Cloud Regions Locator', url: canonicalUrl },
+      ]),
+    ]}
+  />
   <div class="container-wide">
     <div class="locator-header">
       <h1 class="page-title">Google Cloud Regions Locator</h1>

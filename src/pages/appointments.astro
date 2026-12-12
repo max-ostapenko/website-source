@@ -1,12 +1,15 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import CalEmbed from '../components/CalEmbed.astro';
+import JsonLd from '../components/JsonLd.astro';
+import { SITE, contactPageSchema } from '../lib/structuredData';
 ---
 
 <BaseLayout
   title="Book a Call"
   description="Schedule an advisory session with Max Ostapenko on BigQuery architecture, data product strategy, AdTech monetization, privacy, and AI agent workflows."
 >
+  <JsonLd slot="head" data={contactPageSchema(`${SITE}/appointments/`)} />
   <div class="container">
     <div class="appointments-header">
       <h1 class="page-title">Book an Advisory Call</h1>

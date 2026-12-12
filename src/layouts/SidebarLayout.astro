@@ -3,27 +3,55 @@ import BaseLayout from './BaseLayout.astro';
 import CodeLinks from '../components/CodeLinks.astro';
 import RelatedContent from '../components/RelatedContent.astro';
 import ConsultationCta from '../components/ConsultationCta.astro';
+import JsonLd from '../components/JsonLd.astro';
+import {
+  SITE,
+  breadcrumbSchema,
+  datasetSchema,
+  softwareApplicationSchema,
+  techArticleSchema,
+} from '../lib/structuredData';
 import type { RelatedItem } from '../lib/relatedContent';
 
 interface Props {
   title: string;
   description?: string;
   section: 'learning' | 'projects';
+  image?: string;
+  imageAlt?: string;
   codeLinks?: { text: string; href: string; icon?: string }[];
   otherLinks?: { text: string; href: string; icon?: string }[];
   related?: RelatedItem[];
+  schemaKind?: 'dataset' | 'software' | 'article';
+  accessUrl?: string;
+  keywords?: string[];
 }
 
 const {
   title,
   description,
   section,
+  image,
+  imageAlt,
   codeLinks = [],
   otherLinks = [],
-  related = []
+  related = [],
+  schemaKind = 'article',
+  accessUrl,
+  keywords = []
 } = Astro.props;
 
 const currentPath = Astro.url.pathname;
+const canonicalUrl = new URL(currentPath, Astro.site || SITE).href;
+const sectionLabel = section === 'projects' ? 'Projects' : 'Learning';
+const sectionUrl = `${SITE}/${section}/`;
+
+const primarySchema =
+  schemaKind === 'dataset'
+    ? datasetSchema({ name: title, description, url: canonicalUrl, accessUrl, keywords })
+    : schemaKind === 'software'
+      ? softwareApplicationSchema({ name: title, description, url: canonicalUrl })
+      : techArticleSchema({ headline: title, description, url: canonicalUrl, keywords });
 
 const sidebarMenus = {
   learning: [
@@ -56,7 +84,18 @@ const sidebarMenus = {
 const menuItems = sidebarMenus[section] || [];
 ---
 
-<BaseLayout title={title} description={description}>
+<BaseLayout title={title} description={description} image={image} imageAlt={imageAlt} canonicalUrl={canonicalUrl}>
+  <JsonLd
+    slot="head"
+    data={[
+      primarySchema,
+      breadcrumbSchema([
+        { name: 'Home', url: `${SITE}/` },
+        { name: sectionLabel, url: sectionUrl },
+        { name: title, url: canonicalUrl },
+      ]),
+    ]}
+  />
   <div class="container-wide">
     <div class="sidebar-layout-grid">
       <!-- Left Sidebar -->
