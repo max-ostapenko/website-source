@@ -5,21 +5,25 @@
   <div class="search-dialog" role="dialog" aria-modal="true" aria-label="Site Search">
     <div class="search-header">
       <div class="search-input-wrapper">
-        <svg class="search-icon" width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+        <svg class="search-icon" width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
           <path d="M15.5 14h-.79l-.28-.27A6.471 6.471 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/>
         </svg>
-        <input 
-          type="text" 
-          id="search-input" 
-          class="search-input" 
-          placeholder="Search articles, projects, and guides..." 
+        <label for="search-input" class="sr-only">Search articles, projects, and guides</label>
+        <input
+          type="text"
+          id="search-input"
+          class="search-input"
+          placeholder="Search articles, projects, and guides..."
+          aria-label="Search site content"
           autocomplete="off"
         />
       </div>
-      <button id="search-close-btn" class="search-close-btn" aria-label="Close search">
+      <button id="search-close-btn" type="button" class="search-close-btn" aria-label="Close search">
         <kbd>ESC</kbd>
       </button>
     </div>
+
+    <div id="search-status" class="sr-only" role="status" aria-live="polite"></div>
 
     <div id="search-results-container" class="search-results-container">
       <div id="pagefind-results" class="search-results">
@@ -30,6 +34,17 @@
 </div>
 
 <style>
+  .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    border: 0;
+  }
+
   .search-modal-backdrop {
     position: fixed;
     top: 0;
@@ -42,7 +57,7 @@
     display: none;
     align-items: flex-start;
     justify-content: center;
-    padding-top: 10vh;
+    padding: 10vh 1rem 1rem;
   }
 
   .search-modal-backdrop.open {
@@ -78,21 +93,35 @@
 
   .search-icon {
     color: var(--color-text-muted);
+    flex-shrink: 0;
   }
 
   .search-input {
     width: 100%;
-    border: none;
-    outline: none;
-    font-size: 1.1rem;
+    border: 1px solid transparent;
+    border-radius: var(--radius-sm);
+    padding: 0.35rem 0.5rem;
+    font-size: 1.05rem;
     color: var(--color-text);
     background: transparent;
+  }
+
+  .search-input:focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
   }
 
   .search-close-btn {
     background: none;
     border: none;
     cursor: pointer;
+    padding: 6px;
+    border-radius: var(--radius-sm);
+  }
+
+  .search-close-btn:focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
   }
 
   .search-results-container {
@@ -121,6 +150,12 @@
     color: var(--color-accent);
   }
 
+  :global(.pagefind-result-title:focus-visible) {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
+    border-radius: 3px;
+  }
+
   :global(.pagefind-result-excerpt) {
     font-size: 0.88rem;
     color: var(--color-text-muted);
@@ -136,11 +171,13 @@
 
 <script>
   let pagefindInstance: any = null;
+  let previouslyFocused: HTMLElement | null = null;
+  let debounceTimer: number | undefined;
+  let searchSeq = 0;
 
   async function loadPagefind() {
     if (pagefindInstance) return pagefindInstance;
     try {
-      // Use dynamic import evaluator so Vite dev server does not attempt static module resolution
       const dynamicImport = new Function('url', 'return import(url)');
       const pf = await dynamicImport('/pagefind/pagefind.js');
       if (pf && typeof pf.init === 'function') {
@@ -155,25 +192,38 @@
   }
 
   const modal = document.getElementById('search-modal');
+  const dialog = modal?.querySelector('.search-dialog') as HTMLElement | null;
   const input = document.getElementById('search-input') as HTMLInputElement | null;
   const resultsDiv = document.getElementById('pagefind-results');
+  const statusDiv = document.getElementById('search-status');
   const openBtn = document.getElementById('search-open-btn');
   const closeBtn = document.getElementById('search-close-btn');
 
+  function setStatus(message: string) {
+    if (statusDiv) statusDiv.textContent = message;
+  }
+
   function openSearch() {
     if (!modal) return;
+    previouslyFocused = document.activeElement as HTMLElement | null;
     modal.classList.add('open');
     modal.setAttribute('aria-hidden', 'false');
+    setStatus('');
     loadPagefind();
     setTimeout(() => input?.focus(), 50);
   }
 
   function closeSearch() {
-    if (!modal) return;
+    if (!modal || !modal.classList.contains('open')) return;
+    clearTimeout(debounceTimer);
+    searchSeq += 1;
     modal.classList.remove('open');
     modal.setAttribute('aria-hidden', 'true');
     if (input) input.value = '';
     if (resultsDiv) resultsDiv.innerHTML = '<p class="search-placeholder">Type to start searching...</p>';
+    setStatus('');
+    previouslyFocused?.focus();
+    previouslyFocused = null;
   }
 
   openBtn?.addEventListener('click', openSearch);
@@ -184,48 +234,131 @@
   });
 
   document.addEventListener('keydown', (e) => {
-    if (e.key === '/' || e.key === 'f' || e.key === 'F') {
-      const activeTag = document.activeElement?.tagName.toLowerCase();
-      if (activeTag !== 'input' && activeTag !== 'textarea') {
+    const isOpen = modal?.classList.contains('open');
+
+    if (isOpen && e.key === 'Escape') {
+      e.preventDefault();
+      closeSearch();
+      return;
+    }
+
+    if (isOpen && e.key === 'Tab' && dialog) {
+      const focusables = Array.from(
+        dialog.querySelectorAll<HTMLElement>(
+          'a[href], button:not([disabled]), input:not([disabled]), [tabindex]:not([tabindex="-1"])',
+        ),
+      );
+      if (focusables.length === 0) return;
+      const first = focusables[0];
+      const last = focusables[focusables.length - 1];
+      if (e.shiftKey && document.activeElement === first) {
+        e.preventDefault();
+        last.focus();
+      } else if (!e.shiftKey && document.activeElement === last) {
+        e.preventDefault();
+        first.focus();
+      }
+      return;
+    }
+
+    if (isOpen && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) {
+      const links = Array.from(
+        resultsDiv?.querySelectorAll<HTMLElement>('.pagefind-result-title') || [],
+      );
+      if (links.length === 0) return;
+      const idx = links.indexOf(document.activeElement as HTMLElement);
+      if (e.key === 'ArrowDown') {
+        e.preventDefault();
+        if (document.activeElement === input) {
+          links[0].focus();
+        } else if (idx >= 0 && idx < links.length - 1) {
+          links[idx + 1].focus();
+        }
+      } else if (e.key === 'ArrowUp') {
+        e.preventDefault();
+        if (idx === 0) {
+          input?.focus();
+        } else if (idx > 0) {
+          links[idx - 1].focus();
+        }
+      }
+      return;
+    }
+
+    if ((e.metaKey || e.ctrlKey) && !e.altKey && e.key.toLowerCase() === 'k') {
+      e.preventDefault();
+      if (isOpen) closeSearch();
+      else openSearch();
+      return;
+    }
+
+    if (e.key === '/' && !e.metaKey && !e.ctrlKey && !e.altKey) {
+      const target = document.activeElement as HTMLElement | null;
+      const tag = target?.tagName.toLowerCase();
+      if (tag !== 'input' && tag !== 'textarea' && tag !== 'select' && !target?.isContentEditable) {
         e.preventDefault();
         openSearch();
       }
-    } else if (e.key === 'Escape') {
-      closeSearch();
     }
   });
 
-  input?.addEventListener('input', async (e) => {
-    const query = (e.target as HTMLInputElement).value.trim();
+  async function runSearch(query: string, seq: number) {
     if (!resultsDiv) return;
     if (!query) {
       resultsDiv.innerHTML = '<p class="search-placeholder">Type to start searching...</p>';
+      setStatus('');
       return;
     }
 
     const pf = await loadPagefind();
+    if (seq !== searchSeq) return;
     if (!pf) {
       resultsDiv.innerHTML = '<p class="search-placeholder">Search indexing will be active after static build.</p>';
+      setStatus('Search indexing unavailable');
       return;
     }
 
     const search = await pf.search(query);
+    if (seq !== searchSeq) return;
+
     if (!search || search.results.length === 0) {
       resultsDiv.innerHTML = '<p class="search-placeholder">No matching results found.</p>';
+      setStatus('No matching results found.');
       return;
     }
 
-    resultsDiv.innerHTML = '';
     const topResults = search.results.slice(0, 8);
-    for (const res of topResults) {
-      const data = await res.data();
-      const div = document.createElement('div');
-      div.className = 'pagefind-result-item';
-      div.innerHTML = `
-        <a href="${data.url}" class="pagefind-result-title">${data.meta.title || data.url}</a>
-        <p class="pagefind-result-excerpt">${data.excerpt}</p>
-      `;
-      resultsDiv.appendChild(div);
+    const items = await Promise.all(topResults.map((res: any) => res.data()));
+    if (seq !== searchSeq) return;
+
+    resultsDiv.innerHTML = '';
+    for (const data of items) {
+      const item = document.createElement('div');
+      item.className = 'pagefind-result-item';
+
+      const link = document.createElement('a');
+      link.href = data.url;
+      link.className = 'pagefind-result-title';
+      link.textContent = data.meta?.title || data.url;
+
+      const excerpt = document.createElement('p');
+      excerpt.className = 'pagefind-result-excerpt';
+      excerpt.innerHTML = data.excerpt || '';
+
+      item.appendChild(link);
+      item.appendChild(excerpt);
+      resultsDiv.appendChild(item);
     }
+
+    setStatus(`${items.length} result${items.length === 1 ? '' : 's'} found.`);
+  }
+
+  input?.addEventListener('input', (e) => {
+    const query = (e.target as HTMLInputElement).value.trim();
+    const seq = ++searchSeq;
+    clearTimeout(debounceTimer);
+    debounceTimer = window.setTimeout(() => {
+      runSearch(query, seq);
+    }, 180);
   });
 </script>
