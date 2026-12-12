@@ -124,6 +124,21 @@ const resolvedImage = image
           )}
         </header>
 
+        {headings && headings.filter((h) => h.depth >= 2 && h.depth <= 3).length > 0 && (
+          <details class="mobile-toc">
+            <summary class="mobile-toc-summary">On this page</summary>
+            <nav aria-label="Table of contents">
+              <ul class="mobile-toc-list">
+                {headings.filter((h) => h.depth >= 2 && h.depth <= 3).map((heading) => (
+                  <li class={`mobile-toc-item depth-${heading.depth}`}>
+                    <a href={`#${heading.slug}`} class="mobile-toc-link">{heading.text}</a>
+                  </li>
+                ))}
+              </ul>
+            </nav>
+          </details>
+        )}
+
         <div class="post-content prose">
           <slot />
         </div>
@@ -218,12 +233,58 @@ const resolvedImage = image
     position: relative;
   }
 
+  .mobile-toc {
+    display: none;
+  }
+
   @media (max-width: 960px) {
     .post-layout-grid {
       grid-template-columns: 1fr;
     }
     .post-toc-rail {
       display: none;
+    }
+    .mobile-toc {
+      display: block;
+      margin-bottom: 1.75rem;
+      padding: 0.75rem 1rem;
+      background: var(--color-bg-subtle);
+      border: 1px solid var(--color-border-light);
+      border-radius: var(--radius-md);
+    }
+    .mobile-toc-summary {
+      font-size: 0.85rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--color-text-muted);
+      cursor: pointer;
+    }
+    .mobile-toc-summary:focus-visible,
+    .mobile-toc-link:focus-visible {
+      outline: 2px solid var(--color-primary);
+      outline-offset: 2px;
+      border-radius: 3px;
+    }
+    .mobile-toc-list {
+      list-style: none;
+      padding: 0;
+      margin: 0.75rem 0 0 0;
+    }
+    .mobile-toc-item {
+      margin-bottom: 0.45rem;
+      line-height: 1.35;
+    }
+    .mobile-toc-item.depth-3 {
+      padding-left: 0.85rem;
+    }
+    .mobile-toc-link {
+      color: var(--color-text-muted);
+      text-decoration: none;
+      font-size: 0.9rem;
+    }
+    .mobile-toc-link:hover {
+      color: var(--color-primary);
     }
     .post-title {
       font-size: 1.9rem;
