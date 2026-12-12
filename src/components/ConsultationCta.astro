@@ -1,0 +1,93 @@
+<section class="consultation-cta" aria-label="Advisory consultation">
+  <div class="cta-profile">
+    <img src="/static/images/profile.jpg" alt="Max Ostapenko" class="cta-avatar" width="64" height="64" />
+  </div>
+  <div class="cta-body">
+    <h2 class="cta-title">Work with Max Ostapenko</h2>
+    <p class="cta-text">
+      Looking to improve BigQuery cost governance, data product architecture, AdTech monetization, or AI agent workflows? Let's discuss your roadmap.
+    </p>
+  </div>
+  <div class="cta-action">
+    <a href="/appointments/" class="cta-button">Book a call</a>
+  </div>
+</section>
+
+<style>
+  .consultation-cta {
+    display: flex;
+    align-items: center;
+    gap: 1.25rem;
+    margin-top: 2rem;
+    padding: 1.35rem 1.5rem;
+    background-color: var(--color-bg-subtle);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+  }
+
+  .cta-profile {
+    flex-shrink: 0;
+  }
+
+  .cta-avatar {
+    width: 64px;
+    height: 64px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 2px solid var(--color-primary-light);
+    display: block;
+  }
+
+  .cta-body {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .cta-title {
+    font-size: 1.1rem;
+    margin: 0 0 0.25rem 0;
+    color: var(--color-text);
+  }
+
+  .cta-text {
+    font-size: 0.92rem;
+    color: var(--color-text-muted);
+    line-height: 1.5;
+    margin: 0;
+  }
+
+  .cta-action {
+    flex-shrink: 0;
+  }
+
+  .cta-button {
+    display: inline-block;
+    padding: 0.6rem 1.2rem;
+    background-color: var(--color-primary);
+    color: #ffffff;
+    border-radius: var(--radius-sm);
+    font-weight: 600;
+    font-size: 0.92rem;
+    text-decoration: none;
+    transition: var(--transition);
+    white-space: nowrap;
+  }
+
+  .cta-button:hover {
+    background-color: var(--color-primary-dark);
+    color: #ffffff;
+    text-decoration: none;
+  }
+
+  .cta-button:focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
+  }
+
+  @media (max-width: 860px) {
+    .consultation-cta {
+      flex-direction: column;
+      align-items: flex-start;
+    }
+  }
+</style>

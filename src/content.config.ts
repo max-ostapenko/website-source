@@ -38,6 +38,7 @@ const projects = defineCollection({
   schema: z.object({
     title: z.string(),
     description: z.string().optional(),
+    categories: z.array(z.string()).default([]),
     image: z.string().optional(),
     draft: z.boolean().default(false),
     'code-links': z.array(linkSchema).optional(),
@@ -59,6 +60,7 @@ const learning = defineCollection({
   schema: z.object({
     title: z.string(),
     description: z.string().optional(),
+    categories: z.array(z.string()).default([]),
     draft: z.boolean().default(false),
   }),
 });

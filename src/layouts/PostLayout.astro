@@ -2,6 +2,9 @@
 import BaseLayout from './BaseLayout.astro';
 import TableOfContents from '../components/TableOfContents.astro';
 import CodeLinks from '../components/CodeLinks.astro';
+import RelatedContent from '../components/RelatedContent.astro';
+import ConsultationCta from '../components/ConsultationCta.astro';
+import type { AdjacentLink, RelatedItem } from '../lib/relatedContent';
 
 interface Heading {
   depth: number;
@@ -18,6 +21,9 @@ interface Props {
   headings?: Heading[];
   codeLinks?: { text: string; href: string; icon?: string }[];
   otherLinks?: { text: string; href: string; icon?: string }[];
+  related?: RelatedItem[];
+  prev?: AdjacentLink;
+  next?: AdjacentLink;
 }
 
 const {
@@ -28,7 +34,10 @@ const {
   image,
   headings = [],
   codeLinks = [],
-  otherLinks = []
+  otherLinks = [],
+  related = [],
+  prev,
+  next
 } = Astro.props;
 
 const formattedDate = date
@@ -83,6 +92,9 @@ const formattedDate = date
         <div class="post-content prose">
           <slot />
         </div>
+
+        <RelatedContent items={related} prev={prev} next={next} />
+        <ConsultationCta />
       </article>
 
       <!-- Right Table of Contents Rail -->

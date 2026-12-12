@@ -1,0 +1,203 @@
+---
+import type { AdjacentLink, RelatedItem } from '../lib/relatedContent';
+
+interface Props {
+  items: RelatedItem[];
+  prev?: AdjacentLink;
+  next?: AdjacentLink;
+}
+
+const { items = [], prev, next } = Astro.props;
+---
+
+{(items.length > 0 || prev || next) && (
+  <section class="related-section" aria-label="Related content">
+    {items.length > 0 && (
+      <>
+        <h2 class="related-heading">Related Content</h2>
+        <div class="related-grid">
+          {items.map((item) => (
+            <a href={item.href} class="related-card">
+              <span class="related-type">{item.type}</span>
+              <h3 class="related-title">{item.title}</h3>
+              {item.description && <p class="related-desc">{item.description}</p>}
+              {item.categories.length > 0 && (
+                <div class="related-tags">
+                  {item.categories.slice(0, 3).map((cat) => (
+                    <span class="related-tag">{cat}</span>
+                  ))}
+                </div>
+              )}
+            </a>
+          ))}
+        </div>
+      </>
+    )}
+
+    {(prev || next) && (
+      <nav class="adjacent-nav" aria-label="Post navigation">
+        <div class="adjacent-slot adjacent-prev">
+          {prev && (
+            <a href={prev.href} class="adjacent-link">
+              <span class="adjacent-label">← Previous Article</span>
+              <span class="adjacent-title">{prev.title}</span>
+            </a>
+          )}
+        </div>
+        <div class="adjacent-slot adjacent-next">
+          {next && (
+            <a href={next.href} class="adjacent-link">
+              <span class="adjacent-label">Next Article →</span>
+              <span class="adjacent-title">{next.title}</span>
+            </a>
+          )}
+        </div>
+      </nav>
+    )}
+  </section>
+)}
+
+<style>
+  .related-section {
+    margin-top: 3rem;
+    padding-top: 2rem;
+    border-top: 1px solid var(--color-border-light);
+  }
+
+  .related-heading {
+    font-size: 1.35rem;
+    margin: 0 0 1.25rem 0;
+    color: var(--color-text);
+  }
+
+  .related-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1rem;
+  }
+
+  .related-card {
+    display: flex;
+    flex-direction: column;
+    padding: 1rem 1.1rem;
+    background-color: var(--color-bg-subtle);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    text-decoration: none;
+    color: inherit;
+    transition: var(--transition);
+  }
+
+  .related-card:hover {
+    border-color: var(--color-accent);
+    background-color: var(--color-bg);
+    box-shadow: var(--shadow-sm);
+    text-decoration: none;
+  }
+
+  .related-card:focus-visible,
+  .adjacent-link:focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
+  }
+
+  .related-type {
+    font-size: 0.72rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--color-primary);
+    margin-bottom: 0.35rem;
+  }
+
+  .related-title {
+    font-size: 1rem;
+    line-height: 1.35;
+    margin: 0 0 0.45rem 0;
+    color: var(--color-text);
+  }
+
+  .related-card:hover .related-title {
+    color: var(--color-primary);
+  }
+
+  .related-desc {
+    font-size: 0.85rem;
+    color: var(--color-text-muted);
+    line-height: 1.45;
+    margin: 0 0 0.75rem 0;
+    flex: 1;
+  }
+
+  .related-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+  }
+
+  .related-tag {
+    font-size: 0.72rem;
+    background-color: var(--color-bg);
+    border: 1px solid var(--color-border-light);
+    padding: 2px 6px;
+    border-radius: 3px;
+    color: var(--color-text-muted);
+  }
+
+  .adjacent-nav {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+    margin-top: 1.5rem;
+  }
+
+  .adjacent-slot {
+    min-width: 0;
+  }
+
+  .adjacent-next {
+    text-align: right;
+  }
+
+  .adjacent-link {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    padding: 0.85rem 1rem;
+    border: 1px solid var(--color-border-light);
+    border-radius: var(--radius-md);
+    text-decoration: none;
+    color: inherit;
+    transition: var(--transition);
+    height: 100%;
+  }
+
+  .adjacent-link:hover {
+    border-color: var(--color-accent);
+    background-color: var(--color-bg-subtle);
+    text-decoration: none;
+  }
+
+  .adjacent-label {
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: var(--color-primary);
+  }
+
+  .adjacent-title {
+    font-size: 0.92rem;
+    font-weight: 500;
+    color: var(--color-text);
+  }
+
+  @media (max-width: 860px) {
+    .related-grid,
+    .adjacent-nav {
+      grid-template-columns: 1fr;
+    }
+
+    .adjacent-next {
+      text-align: left;
+    }
+  }
+</style>
