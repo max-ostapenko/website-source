@@ -2,6 +2,14 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { getCollection } from 'astro:content';
 import { isPublishedPost } from './contentFilters';
+import {
+  QUADRANT_ORDER,
+  getContinent,
+  groupRegionsByContinent,
+  loadGcpRegions,
+  loadRadarBlips,
+  stripHtml,
+} from './toolData';
 
 const SITE = 'https://maxostapenko.com';
 const HOME_DESCRIPTION =
@@ -233,6 +241,44 @@ export async function buildFull(): Promise<string> {
     if (cleaned) {
       sections.push(cleaned, '');
     }
+  }
+
+  const regions = loadGcpRegions();
+  const regionGroups = groupRegionsByContinent(regions);
+  sections.push(
+    '## Google Cloud Regions Locator',
+    '',
+    `URL: ${SITE}/projects/google_cloud_region_locator/`,
+    '',
+    `Interactive map and directory of ${regions.length} Google Cloud regions.`,
+    '',
+  );
+  for (const group of regionGroups) {
+    for (const r of group.regions) {
+      const precision = r.approximate ? 'Approximate' : 'Precise';
+      sections.push(`- \`${r.id}\`: ${r.locationName} (${getContinent(r.id)}, ${r.lat}, ${r.lng}, ${precision})`);
+    }
+  }
+  sections.push('');
+
+  const blips = loadRadarBlips();
+  sections.push(
+    '## Technology Radar',
+    '',
+    `URL: ${SITE}/learning/tech_radar/`,
+    '',
+    `Personal technology radar tracking ${blips.length} tools, platforms, and methodologies.`,
+    '',
+  );
+  for (const quadrant of QUADRANT_ORDER) {
+    const qBlips = blips.filter((b) => b.quadrant === quadrant);
+    if (qBlips.length === 0) continue;
+    sections.push(`### ${quadrant}`, '');
+    for (const b of qBlips) {
+      const newFlag = b.isNew === 'TRUE' ? ' [New]' : '';
+      sections.push(`- **${b.name}** (${b.ring}${newFlag}): ${stripHtml(b.description)}`);
+    }
+    sections.push('');
   }
 
   return sections.join('\n').replace(/\n{3,}/g, '\n\n');
