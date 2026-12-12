@@ -6,7 +6,7 @@ interface Props {
 const { label } = Astro.props;
 ---
 
-<div class="tab-panel" data-label={label} role="tabpanel">
+<div class="tab-panel" data-label={label} role="tabpanel" tabindex="0">
   <slot />
 </div>
 
