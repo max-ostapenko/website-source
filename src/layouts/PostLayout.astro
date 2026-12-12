@@ -4,6 +4,8 @@ import TableOfContents from '../components/TableOfContents.astro';
 import CodeLinks from '../components/CodeLinks.astro';
 import RelatedContent from '../components/RelatedContent.astro';
 import ConsultationCta from '../components/ConsultationCta.astro';
+import JsonLd from '../components/JsonLd.astro';
+import { SITE, blogPostingSchema, breadcrumbSchema } from '../lib/structuredData';
 import type { AdjacentLink, RelatedItem } from '../lib/relatedContent';
 
 interface Heading {
@@ -40,6 +42,8 @@ const {
   next
 } = Astro.props;
 
+const isoDate = date ? new Date(date).toISOString() : undefined;
+
 const formattedDate = date
   ? new Date(date).toLocaleDateString('en-US', {
       year: 'numeric',
@@ -48,9 +52,40 @@ const formattedDate = date
       timeZone: 'UTC'
     })
   : null;
+
+const canonicalUrl = new URL(Astro.url.pathname, Astro.site || SITE).href;
+const resolvedImage = image
+  ? (image.startsWith('http') ? image : new URL(image, Astro.site || SITE).href)
+  : `${SITE}/static/images/og-default.png`;
 ---
 
-<BaseLayout title={title} description={description} image={image} type="article">
+<BaseLayout
+  title={title}
+  description={description}
+  image={image}
+  canonicalUrl={canonicalUrl}
+  type="article"
+  publishedTime={isoDate}
+  tags={categories}
+>
+  <JsonLd
+    slot="head"
+    data={[
+      blogPostingSchema({
+        title,
+        description,
+        url: canonicalUrl,
+        datePublished: isoDate,
+        image: resolvedImage,
+        keywords: categories,
+      }),
+      breadcrumbSchema([
+        { name: 'Home', url: `${SITE}/` },
+        { name: 'Articles', url: `${SITE}/posts/` },
+        { name: title, url: canonicalUrl },
+      ]),
+    ]}
+  />
   <div class="container-wide">
     <div class="post-layout-grid">
       <!-- Main Content Rail -->
@@ -61,12 +96,12 @@ const formattedDate = date
 
           <div class="post-meta-row">
             {formattedDate && (
-              <span class="post-date">
+              <time class="post-date" datetime={isoDate}>
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
                   <path d="M19 4h-1V2h-2v2H8V2H6v2H5c-1.11 0-1.99.9-1.99 2L3 20a2 2 0 0 0 2 2h14c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 16H5V10h14v10zm0-12H5V6h14v2z"/>
                 </svg>
                 {formattedDate}
-              </span>
+              </time>
             )}
 
             {categories && categories.length > 0 && (
