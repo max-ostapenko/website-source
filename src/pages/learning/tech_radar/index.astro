@@ -1,5 +1,6 @@
 ---
 import SidebarLayout from '../../../layouts/SidebarLayout.astro';
+import TechRadarChart, { type IndexedRadarBlip } from '../../../components/TechRadarChart.astro';
 import { getRelated } from '../../../lib/relatedContent';
 import {
   QUADRANT_ORDER,
@@ -14,17 +15,33 @@ const related = await getRelated({
   categories: ['data engineering', 'ai'],
 });
 
-const blips = loadRadarBlips();
+const rawBlips = loadRadarBlips();
+
+function slugifyBlip(name: string): string {
+  return name
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '');
+}
+
+let nextIndex = 1;
 const quadrantGroups = QUADRANT_ORDER.map((quadrant) => {
-  const items = blips
+  const items: IndexedRadarBlip[] = rawBlips
     .filter((b) => b.quadrant === quadrant)
     .sort((a, b) => {
       const ra = RING_ORDER.indexOf(a.ring as (typeof RING_ORDER)[number]);
       const rb = RING_ORDER.indexOf(b.ring as (typeof RING_ORDER)[number]);
       return (ra === -1 ? 99 : ra) - (rb === -1 ? 99 : rb) || a.name.localeCompare(b.name);
-    });
+    })
+    .map((b) => ({
+      ...b,
+      index: nextIndex++,
+      slug: slugifyBlip(b.name),
+    }));
   return { quadrant, items };
 }).filter((g) => g.items.length > 0);
+
+const indexedBlips = quadrantGroups.flatMap((g) => g.items);
 ---
 
 <SidebarLayout
@@ -33,25 +50,26 @@ const quadrantGroups = QUADRANT_ORDER.map((quadrant) => {
   section="learning"
   related={related}
 >
-  <div class="radar-iframe-container">
-    <iframe
-      src="/tech-radar/"
-      title="Thoughtworks Technology Radar"
-      class="radar-iframe"
-      loading="lazy"
-    ></iframe>
-  </div>
+  <TechRadarChart blips={indexedBlips} />
 
   <section class="radar-directory" aria-label="Technology Radar Directory">
-    <h2>Radar Directory ({blips.length} Technologies)</h2>
+    <h2>Radar Directory ({indexedBlips.length} Technologies)</h2>
     {quadrantGroups.map(({ quadrant, items }) => (
       <div class="radar-quadrant">
         <h3>{quadrant}</h3>
         <div class="blip-list">
           {items.map((blip) => (
-            <article class="blip-card">
+            <article
+              id={`blip-${blip.slug}`}
+              class="blip-card"
+              data-quadrant={blip.quadrant}
+              data-ring={blip.ring}
+            >
               <div class="blip-header">
-                <h4 class="blip-name">{blip.name}</h4>
+                <h4 class="blip-name">
+                  <span class="blip-num">#{blip.index}</span>
+                  {blip.name}
+                </h4>
                 <div class="blip-badges">
                   <span class={`ring-badge ring-${blip.ring.toLowerCase()}`}>{blip.ring}</span>
                   {blip.isNew === 'TRUE' && <span class="new-badge">New</span>}
@@ -79,23 +97,6 @@ const quadrantGroups = QUADRANT_ORDER.map((quadrant) => {
 </SidebarLayout>
 
 <style>
-  .radar-iframe-container {
-    width: 100%;
-    min-height: 700px;
-    height: 75vh;
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius-md);
-    overflow: hidden;
-    margin: 1.5rem 0 2.5rem 0;
-    box-shadow: var(--shadow-sm);
-  }
-
-  .radar-iframe {
-    width: 100%;
-    height: 100%;
-    border: none;
-  }
-
   .radar-directory {
     margin: 2rem 0 2.5rem 0;
   }
@@ -135,6 +136,18 @@ const quadrantGroups = QUADRANT_ORDER.map((quadrant) => {
     margin: 0;
     font-size: 1.05rem;
     color: var(--color-text);
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+  }
+
+  .blip-num {
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: var(--color-primary);
+    background-color: var(--color-primary-light);
+    padding: 1px 6px;
+    border-radius: var(--radius-sm);
   }
 
   .blip-badges {
