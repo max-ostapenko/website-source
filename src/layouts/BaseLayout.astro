@@ -149,5 +149,45 @@ const resolvedImageAlt = imageAlt || `${title} – Max Ostapenko`;
 
   <Footer />
   <SearchModal />
+
+  <script is:inline>
+    document.addEventListener('click', function (e) {
+      var link = e.target && e.target.closest ? e.target.closest('a[href]') : null;
+      if (!link) return;
+      var href = link.getAttribute('href') || '';
+      window.dataLayer = window.dataLayer || [];
+
+      if (href === '/appointments/' || href.endsWith('/appointments/')) {
+        var section = link.closest('header, footer, section, article, main');
+        var locationLabel = section
+          ? (section.getAttribute('aria-label') || section.className || section.tagName.toLowerCase())
+          : 'page';
+        window.dataLayer.push({
+          event: 'cta_click',
+          cta_target: 'appointments',
+          cta_label: (link.textContent || '').trim(),
+          cta_location: locationLabel,
+          page_path: window.location.pathname
+        });
+        return;
+      }
+
+      var category = null;
+      if (href.indexOf('linkedin.com') !== -1) category = 'linkedin';
+      else if (href.indexOf('github.com') !== -1) category = 'github';
+      else if (href.indexOf('x.com/') !== -1 || href.indexOf('twitter.com/') !== -1) category = 'x';
+      else if (href.indexOf('colab.research.google.com') !== -1) category = 'colab';
+      else if (href.indexOf('console.cloud.google.com/bigquery') !== -1) category = 'bigquery';
+
+      if (category) {
+        window.dataLayer.push({
+          event: 'outbound_click',
+          link_category: category,
+          link_url: href,
+          page_path: window.location.pathname
+        });
+      }
+    });
+  </script>
 </body>
 </html>
