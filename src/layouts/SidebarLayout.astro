@@ -100,7 +100,7 @@ const menuItems = sidebarMenus[section] || [];
     <div class="sidebar-layout-grid">
       <!-- Left Sidebar -->
       <aside class="content-sidebar">
-        <nav class="sidebar-nav">
+        <nav class="sidebar-nav" aria-label={`${section} navigation`}>
           <h2 class="sidebar-heading">{section}</h2>
           <ul class="sidebar-menu">
             {menuItems.map((item: any) => (
@@ -115,6 +115,7 @@ const menuItems = sidebarMenus[section] || [];
                           target={sub.external ? '_blank' : '_self'}
                           rel={sub.external ? 'noopener noreferrer' : ''}
                           class={`sidebar-link ${currentPath === sub.href ? 'active' : ''}`}
+                          aria-current={currentPath === sub.href ? 'page' : undefined}
                         >
                           {sub.title}
                         </a>
@@ -127,6 +128,7 @@ const menuItems = sidebarMenus[section] || [];
                   <a 
                     href={item.href} 
                     class={`sidebar-link ${currentPath === item.href ? 'active' : ''}`}
+                    aria-current={currentPath === item.href ? 'page' : undefined}
                   >
                     {item.title}
                   </a>

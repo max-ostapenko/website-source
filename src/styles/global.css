@@ -2,7 +2,7 @@
   --color-primary: #174EA6;
   --color-primary-dark: #123e85;
   --color-primary-light: #e8f0fe;
-  --color-accent: #1a73e8;
+  --color-accent: #1558b0;
   --color-text: #202124;
   --color-text-muted: #5f6368;
   --color-border: #dadce0;
@@ -40,6 +40,7 @@ html {
   background-color: var(--color-bg);
   line-height: 1.6;
   scroll-behavior: smooth;
+  scroll-padding-top: 72px;
   -webkit-text-size-adjust: 100%;
 }
 
@@ -79,7 +80,7 @@ main {
 
 a {
   color: var(--color-accent);
-  text-decoration: none;
+  text-decoration: underline;
   text-underline-offset: 3px;
   text-decoration-thickness: 1.5px;
   transition: var(--transition);

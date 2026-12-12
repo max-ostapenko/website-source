@@ -133,11 +133,11 @@ const resolvedImage = image
       </article>
 
       <!-- Right Table of Contents Rail -->
-      <aside class="post-toc-rail">
-        {headings && headings.length > 0 && (
+      {headings && headings.length > 0 && (
+        <aside class="post-toc-rail" aria-label="Table of contents">
           <TableOfContents headings={headings} />
-        )}
-      </aside>
+        </aside>
+      )}
     </div>
   </div>
 </BaseLayout>
