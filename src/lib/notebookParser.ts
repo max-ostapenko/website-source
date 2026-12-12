@@ -163,7 +163,21 @@ export function parseNotebook(filePath: string, targetCellId?: string): ParsedNo
       const sourceLines = Array.isArray(cell.source) ? cell.source.join('') : (cell.source || '');
 
       if (cell.cell_type === 'markdown') {
-        const html = marked.parse(sourceLines) as string;
+        let inFence = false;
+        const normalizedMarkdown = sourceLines
+          .split('\n')
+          .map((line: string) => {
+            if (/^\s*(?:```|~~~)/.test(line)) {
+              inFence = !inFence;
+              return line;
+            }
+            if (!inFence && /^\s*#\s+/.test(line)) {
+              return line.replace(/^(\s*)#\s+/, '$1## ');
+            }
+            return line;
+          })
+          .join('\n');
+        const html = marked.parse(normalizedMarkdown) as string;
         cells.push({
           id: cellId,
           tags,
