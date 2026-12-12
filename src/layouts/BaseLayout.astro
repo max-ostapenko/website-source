@@ -14,6 +14,7 @@ interface Props {
   type?: 'website' | 'article';
   publishedTime?: string;
   tags?: string[];
+  robots?: string;
 }
 
 const DEFAULT_OG_IMAGE = '/static/images/og-default.png';
@@ -26,7 +27,8 @@ const {
   canonicalUrl = Astro.url.href,
   type = 'website',
   publishedTime,
-  tags = []
+  tags = [],
+  robots
 } = Astro.props;
 
 const normalizedTitle = title.trim().toLowerCase();
@@ -60,6 +62,7 @@ const resolvedImageAlt = imageAlt || `${title} – Max Ostapenko`;
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>{siteTitle}</title>
   <meta name="description" content={description} />
+  {robots && <meta name="robots" content={robots} />}
   <link rel="canonical" href={canonicalUrl} />
   <link rel="icon" type="image/svg+xml" href="/static/images/logo.svg" />
   <link rel="alternate" type="application/rss+xml" title="max ostapenko" href="/posts.xml" />
