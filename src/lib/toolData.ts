@@ -95,9 +95,14 @@ export function sanitizeBlipHtml(html: string): string {
 }
 
 export function stripHtml(html: string): string {
-  return html
-    .replace(/<\/p>\s*<p>/gi, '\n\n')
-    .replace(/<[^>]+>/g, '')
+  let out = html.replace(/<\/p>\s*<p>/gi, '\n\n');
+  let prev = '';
+  while (out !== prev) {
+    prev = out;
+    out = out.replace(/<[^>]+>/g, '');
+  }
+  return out
+    .replace(/[<>]/g, '')
     .replace(/\s+\n/g, '\n')
     .replace(/\n{3,}/g, '\n\n')
     .trim();
