@@ -1,0 +1,78 @@
+{
+  "/": {
+    "hash": "1cb3b891c9f4c0a3",
+    "lastmod": "2026-12-12"
+  },
+  "/about/": {
+    "hash": "f68c89744ef9a07e",
+    "lastmod": "2026-12-12"
+  },
+  "/appointments/": {
+    "hash": "00a55202a06f3c99",
+    "lastmod": "2026-12-12"
+  },
+  "/learning/": {
+    "hash": "18fcac26eaab8e2c",
+    "lastmod": "2026-12-12"
+  },
+  "/learning/selected_sources/": {
+    "hash": "1d833847931ffec8",
+    "lastmod": "2026-12-12"
+  },
+  "/learning/tech_radar/": {
+    "hash": "d870fefc28134f29",
+    "lastmod": "2026-12-12"
+  },
+  "/posts/": {
+    "hash": "5c7369d15f7dcbb0",
+    "lastmod": "2026-12-12"
+  },
+  "/posts/bigquery_vector_search/": {
+    "hash": "8540aa9008c8ed6b",
+    "lastmod": "2024-02-08"
+  },
+  "/posts/cloud-next-2026-agenda-selection/": {
+    "hash": "385a5490c634e8b9",
+    "lastmod": "2026-04-15"
+  },
+  "/posts/google_analytics_4_data_import/": {
+    "hash": "f295ae4fe64337c6",
+    "lastmod": "2023-06-05"
+  },
+  "/posts/httparchive-mcp/": {
+    "hash": "f8af3aad57d90cbf",
+    "lastmod": "2026-04-13"
+  },
+  "/posts/safe_query_cost_with_bigquery/": {
+    "hash": "8864979d48480326",
+    "lastmod": "2024-06-20"
+  },
+  "/projects/": {
+    "hash": "d223247bcf5eb97d",
+    "lastmod": "2026-12-12"
+  },
+  "/projects/datahub/abusive_experience_report/": {
+    "hash": "90d05ac6037a415a",
+    "lastmod": "2026-12-12"
+  },
+  "/projects/datahub/ad_experience_report/": {
+    "hash": "d4c628e3912f51a5",
+    "lastmod": "2026-12-12"
+  },
+  "/projects/datahub/safe_browsing/": {
+    "hash": "6212be5257dbbb7e",
+    "lastmod": "2026-12-12"
+  },
+  "/projects/google_analytics_4_data_import/": {
+    "hash": "344a3ea146e7e857",
+    "lastmod": "2026-12-12"
+  },
+  "/projects/google_cloud_radar/": {
+    "hash": "eb361c565842ce6e",
+    "lastmod": "2026-12-12"
+  },
+  "/projects/google_cloud_region_locator/": {
+    "hash": "af52505720fb393d",
+    "lastmod": "2026-12-12"
+  }
+}

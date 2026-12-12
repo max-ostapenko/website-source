@@ -2,6 +2,7 @@
 _site/
 dist/
 .astro/
+changed-urls.txt
 
 # Dependencies
 node_modules/
