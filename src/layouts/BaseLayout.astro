@@ -188,6 +188,12 @@ const resolvedImageAlt = imageAlt || `${title} – Max Ostapenko`;
         });
       }
     });
+
+    document.addEventListener('DOMContentLoaded', function () {
+      document.querySelectorAll('pre:not([tabindex])').forEach(function (pre) {
+        pre.setAttribute('tabindex', '0');
+      });
+    });
   </script>
 </body>
 </html>

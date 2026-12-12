@@ -26,20 +26,20 @@ const cells = parseNotebook(notebookPath, targetCell);
                 <summary class="notebook-code-summary">
                   <span class="summary-text">Show / Hide Code</span>
                 </summary>
-                <pre class="notebook-code-block"><code>{c.source}</code></pre>
+                <pre class="notebook-code-block" tabindex="0"><code>{c.source}</code></pre>
               </details>
             ) : (
-              <pre class="notebook-code-block"><code>{c.source}</code></pre>
+              <pre class="notebook-code-block" tabindex="0"><code>{c.source}</code></pre>
             )
           )}
           {c.outputs && c.outputs.length > 0 && (
             <div class="notebook-outputs">
               {c.outputs.map((out) => (
-                <div class={`notebook-output-item output-${out.type}`}>
+                <div class={`notebook-output-item output-${out.type}`} tabindex={out.type === 'html' ? '0' : undefined}>
                   {out.type === 'html' || out.type === 'image' ? (
                     <div set:html={out.content} />
                   ) : (
-                    <pre class="notebook-stream-output"><code>{out.content}</code></pre>
+                    <pre class="notebook-stream-output" tabindex="0"><code>{out.content}</code></pre>
                   )}
                 </div>
               ))}
@@ -141,6 +141,17 @@ const cells = parseNotebook(notebookPath, targetCell);
     overflow-x: auto;
     white-space: pre;
     word-break: normal;
+  }
+
+  .output-html {
+    overflow-x: auto;
+  }
+
+  .output-html:focus-visible,
+  .notebook-code-block:focus-visible,
+  .notebook-stream-output:focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
   }
 
   .output-html table {
