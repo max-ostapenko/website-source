@@ -20,18 +20,107 @@ const CONTENT_ROOT = path.resolve(process.cwd(), 'src/content');
 const MAX_STREAM_CHARS = 16_000;
 const notebookCache = new Map<string, ParsedNotebookCell[]>();
 
-function sanitizeNotebookHtml(html: string): string {
-  let prev = '';
-  let out = html;
-  while (out !== prev) {
-    prev = out;
-    out = out
-      .replace(/<\s*(script|iframe|object|embed|style|link|meta|base|form)\b[^>]*>[\s\S]*?<\s*\/\s*\1\s*>/gi, '')
-      .replace(/<\s*(script|iframe|object|embed|style|link|meta|base|form)\b[^>]*\/?>/gi, '')
-      .replace(/\s+on[a-z]+\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+)/gi, '')
-      .replace(/(href|src|action)\s*=\s*(["'])\s*(?:javascript|vbscript|data:text\/html):[^"']*\2/gi, '$1=$2#$2');
+const ALLOWED_HTML_TAGS = new Set([
+  'table', 'thead', 'tbody', 'tfoot', 'tr', 'th', 'td', 'caption', 'colgroup', 'col',
+  'div', 'span', 'p', 'br', 'hr', 'strong', 'b', 'em', 'i', 'code', 'pre',
+  'ul', 'ol', 'li', 'a', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'blockquote', 'sup', 'sub',
+]);
+const VOID_HTML_TAGS = new Set(['br', 'hr', 'col']);
+const DROP_CONTENT_TAGS = new Set(['script', 'style', 'iframe', 'object', 'embed']);
+const ALLOWED_ATTRS = new Set(['class', 'title', 'colspan', 'rowspan', 'scope', 'border', 'href', 'target', 'rel']);
+
+function escapeAttrValue(val: string): string {
+  return val
+    .replace(/&/g, '&amp;')
+    .replace(/"/g, '&quot;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;');
+}
+
+function isSafeHref(val: string): boolean {
+  const trimmed = val.trim().toLowerCase();
+  return (
+    trimmed.startsWith('https://') ||
+    trimmed.startsWith('http://') ||
+    trimmed.startsWith('/') ||
+    trimmed.startsWith('#')
+  );
+}
+
+function parseSafeAttributes(tagName: string, rawAttrs: string): string {
+  const attrs: string[] = [];
+  const attrPattern = /([a-zA-Z0-9_-]+)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'>]+)))?/g;
+  let match: RegExpExecArray | null;
+  while ((match = attrPattern.exec(rawAttrs)) !== null) {
+    const name = match[1].toLowerCase();
+    if (!ALLOWED_ATTRS.has(name)) continue;
+    const rawValue = match[2] ?? match[3] ?? match[4] ?? '';
+    if (name === 'href') {
+      if (tagName !== 'a' || !isSafeHref(rawValue)) continue;
+    }
+    if ((name === 'target' || name === 'rel') && tagName !== 'a') continue;
+    attrs.push(`${name}="${escapeAttrValue(rawValue)}"`);
   }
-  return out;
+  return attrs.length > 0 ? ` ${attrs.join(' ')}` : '';
+}
+
+function sanitizeNotebookHtml(html: string): string {
+  const output: string[] = [];
+  let i = 0;
+  let skipUntilTag: string | null = null;
+
+  while (i < html.length) {
+    const lt = html.indexOf('<', i);
+    if (lt === -1) {
+      if (!skipUntilTag) output.push(html.slice(i));
+      break;
+    }
+    if (!skipUntilTag && lt > i) {
+      output.push(html.slice(i, lt));
+    }
+
+    const gt = html.indexOf('>', lt + 1);
+    if (gt === -1) break;
+
+    const rawTag = html.slice(lt + 1, gt).trim();
+    i = gt + 1;
+
+    if (!rawTag || rawTag.startsWith('!') || rawTag.startsWith('?')) continue;
+
+    const isClosing = rawTag.startsWith('/');
+    const tagBody = (isClosing ? rawTag.slice(1) : rawTag).trim();
+    const spaceIdx = tagBody.search(/[\s/]/);
+    const tagName = (spaceIdx === -1 ? tagBody : tagBody.slice(0, spaceIdx)).toLowerCase();
+
+    if (skipUntilTag) {
+      if (isClosing && tagName === skipUntilTag) {
+        skipUntilTag = null;
+      }
+      continue;
+    }
+
+    if (!isClosing && DROP_CONTENT_TAGS.has(tagName)) {
+      if (!rawTag.endsWith('/')) {
+        skipUntilTag = tagName;
+      }
+      continue;
+    }
+
+    if (!ALLOWED_HTML_TAGS.has(tagName)) continue;
+
+    if (isClosing) {
+      if (!VOID_HTML_TAGS.has(tagName)) {
+        output.push(`</${tagName}>`);
+      }
+      continue;
+    }
+
+    const rawAttrs = spaceIdx === -1 ? '' : tagBody.slice(spaceIdx).replace(/\/$/, '');
+    const safeAttrs = parseSafeAttributes(tagName, rawAttrs);
+    output.push(`<${tagName}${safeAttrs}>`);
+  }
+
+  return output.join('');
 }
 
 function filterNotebookCells(cells: ParsedNotebookCell[], targetCellId?: string): ParsedNotebookCell[] {
