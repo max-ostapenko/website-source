@@ -1,5 +1,7 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import JsonLd from '../../components/JsonLd.astro';
+import { SITE, breadcrumbSchema, collectionPageSchema } from '../../lib/structuredData';
 
 const learningTopics = [
   {
@@ -18,6 +20,20 @@ const learningTopics = [
 ---
 
 <BaseLayout title="Learning" description="Curated knowledge sources, reading lists, and technology radar by Max Ostapenko">
+  <JsonLd
+    slot="head"
+    data={[
+      collectionPageSchema({
+        name: 'Learning',
+        description: 'Curated knowledge sources, reading lists, and technology radar by Max Ostapenko',
+        url: `${SITE}/learning/`,
+      }),
+      breadcrumbSchema([
+        { name: 'Home', url: `${SITE}/` },
+        { name: 'Learning', url: `${SITE}/learning/` },
+      ]),
+    ]}
+  />
   <div class="container">
     <div class="learning-page-header">
       <h1 class="page-title">Learning</h1>

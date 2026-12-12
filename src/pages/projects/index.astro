@@ -1,5 +1,7 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import JsonLd from '../../components/JsonLd.astro';
+import { SITE, breadcrumbSchema, collectionPageSchema } from '../../lib/structuredData';
 import { getCollection } from 'astro:content';
 
 const projects = [
@@ -53,6 +55,20 @@ const projects = [
   title="Data Products, Tools & Research"
   description="Explore open-source tools, public BigQuery datasets, Google Cloud Radar, and HTTP Archive Web Almanac Privacy research built by Max Ostapenko."
 >
+  <JsonLd
+    slot="head"
+    data={[
+      collectionPageSchema({
+        name: 'Data Products, Tools & Research',
+        description: 'Explore open-source tools, public BigQuery datasets, Google Cloud Radar, and HTTP Archive Web Almanac Privacy research built by Max Ostapenko.',
+        url: `${SITE}/projects/`,
+      }),
+      breadcrumbSchema([
+        { name: 'Home', url: `${SITE}/` },
+        { name: 'Projects', url: `${SITE}/projects/` },
+      ]),
+    ]}
+  />
   <div class="container">
     <div class="projects-page-header">
       <h1 class="page-title">Data Products, Tools &amp; Research</h1>

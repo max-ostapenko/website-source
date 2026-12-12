@@ -2,6 +2,8 @@
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { getCollection } from 'astro:content';
 import { isPublishedPost } from '../../lib/contentFilters';
+import JsonLd from '../../components/JsonLd.astro';
+import { SITE, breadcrumbSchema, collectionPageSchema } from '../../lib/structuredData';
 
 const allPosts = await getCollection('posts');
 const publishedPosts = allPosts
@@ -22,6 +24,20 @@ const categories = Array.from(categoriesSet).sort();
   title="Articles & Technical Writing"
   description="Deep dives on BigQuery cost control, vector search, AdTech, and AI agents—practical architecture guides by Max Ostapenko for data and product leaders."
 >
+  <JsonLd
+    slot="head"
+    data={[
+      collectionPageSchema({
+        name: 'Articles & Technical Writing',
+        description: 'Deep dives on BigQuery cost control, vector search, AdTech, and AI agents—practical architecture guides by Max Ostapenko for data and product leaders.',
+        url: `${SITE}/posts/`,
+      }),
+      breadcrumbSchema([
+        { name: 'Home', url: `${SITE}/` },
+        { name: 'Articles', url: `${SITE}/posts/` },
+      ]),
+    ]}
+  />
   <div class="container">
     <div class="posts-page-header">
       <h1 class="page-title">Articles &amp; Technical Writing</h1>
