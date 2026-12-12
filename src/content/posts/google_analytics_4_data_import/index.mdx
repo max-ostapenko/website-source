@@ -50,7 +50,7 @@ By mounting GCS, the SFTP server treats GCS buckets and objects as if they were 
 To mount GCS, you can leverage various tools and libraries available, such as Cloud Storage FUSE. It interprets the forward slash character ("/") in object names as a separator for directories, effectively organizing objects with a common prefix as files within the same directory structure.
 
 <figure style="text-align: center; margin: 2rem 0;">
-  <img src="/images/projects/google_analytics_4_data_import/diagram_ga4_data_import.png" alt="Google Analytics 4 Data Import diagram" style="max-width: 85%; margin: 0 auto;" />
+  <img src="/images/projects/google_analytics_4_data_import/diagram_ga4_data_import.webp" alt="Google Analytics 4 Data Import diagram" width="701" height="342" loading="lazy" decoding="async" style="max-width: 85%; margin: 0 auto;" />
 </figure>
 
 ### BigQuery to Cloud Storage
@@ -58,7 +58,7 @@ To mount GCS, you can leverage various tools and libraries available, such as Cl
 There are multiple ways of doing this. Let's review some of the easiest ways to start.
 
 <figure style="text-align: center; margin: 2rem 0;">
-  <img src="/images/posts/google_analytics_4_data_import/scheduled_queries.png" alt="Scheduled queries" style="max-width: 75%; margin: 0 auto;" />
+  <img src="/images/posts/google_analytics_4_data_import/scheduled_queries.webp" alt="Scheduled queries" width="1280" height="701" loading="lazy" decoding="async" style="max-width: 75%; margin: 0 auto;" />
 </figure>
 
 To leverage the power of BigQuery, users can set up [regular queries](https://cloud.google.com/bigquery/docs/scheduling-queries) to extract data in the expected schema and export it to GCS. This process enables the transformation and preparation of data within BigQuery itself, ensuring the data exported to GA4 aligns with the desired format and structure.
@@ -81,7 +81,7 @@ We can use a generic template for the workflow itself and pass these from a Clou
 This way we can define a workflow only once and a trigger for each table export.
 
 <figure style="text-align: center; margin: 2rem 0;">
-  <img src="/images/posts/google_analytics_4_data_import/gcp_workflow.png" alt="GCP Workflow" style="max-width: 75%; margin: 0 auto;" />
+  <img src="/images/posts/google_analytics_4_data_import/gcp_workflow.webp" alt="GCP Workflow" width="1280" height="799" loading="lazy" decoding="async" style="max-width: 75%; margin: 0 auto;" />
 </figure>
 
 #### Other data orchestration tools
@@ -109,7 +109,7 @@ You'll need Google Cloud permissions:
 This is where we will look into how to implement these steps using Python code and Google Colab notebook.
 
 <p style="margin: 1.5rem 0;">
-  <a href="https://colab.research.google.com/github/max-ostapenko/website-source/blob/main/src/content/posts/google_analytics_4_data_import/notebook.ipynb"><img src="https://colab.research.google.com/assets/colab-badge.svg" alt="Open In Colab"/></a>
+  <a href="https://colab.research.google.com/github/max-ostapenko/website-source/blob/main/src/content/posts/google_analytics_4_data_import/notebook.ipynb"><img src="https://colab.research.google.com/assets/colab-badge.svg" alt="Open In Colab" width="117" height="20" loading="lazy" decoding="async" /></a>
 </p>
 
 So let's list the steps end-to-end:
@@ -167,7 +167,7 @@ Looking at the level of detail of the existing admin operations available over A
 For now let's do it manually in the GA4 UI.
 
 <figure style="text-align: center; margin: 2rem 0;">
-  <img src="/images/posts/google_analytics_4_data_import/ga4_data_source.png" alt="GA4 Data Source" style="max-width: 70%; margin: 0 auto;" />
+  <img src="/images/posts/google_analytics_4_data_import/ga4_data_source.webp" alt="GA4 Data Source" width="1280" height="534" loading="lazy" decoding="async" style="max-width: 70%; margin: 0 auto;" />
 </figure>
 
 <NotebookEmbed path="src/content/posts/google_analytics_4_data_import/notebook.ipynb" cell="configure_data_source" echo={true} />
@@ -177,7 +177,7 @@ For now let's do it manually in the GA4 UI.
 All the public key are stored as part of the VM instance metadata. So we can update it and verify in the instance details:
 
 <figure style="text-align: center; margin: 2rem 0;">
-  <img src="/images/posts/google_analytics_4_data_import/public_key_on_vm_instance.png" alt="Public key on VM instance" style="max-width: 70%; margin: 0 auto;" />
+  <img src="/images/posts/google_analytics_4_data_import/public_key_on_vm_instance.webp" alt="Public key on VM instance" width="1280" height="475" loading="lazy" decoding="async" style="max-width: 70%; margin: 0 auto;" />
 </figure>
 
 <NotebookEmbed path="src/content/posts/google_analytics_4_data_import/notebook.ipynb" cell="add_server_pub_key" echo={true} />
