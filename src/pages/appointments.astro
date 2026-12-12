@@ -3,13 +3,21 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import CalEmbed from '../components/CalEmbed.astro';
 ---
 
-<BaseLayout title="Appointments calendar" description="Schedule a meeting with Max Ostapenko">
+<BaseLayout
+  title="Book a Call"
+  description="Schedule an advisory session with Max Ostapenko on BigQuery architecture, data product strategy, AdTech monetization, privacy, and AI agent workflows."
+>
   <div class="container">
     <div class="appointments-header">
-      <h1 class="page-title">Appointments calendar</h1>
+      <h1 class="page-title">Book an Advisory Call</h1>
       <p class="page-lead">
-        Select a convenient time slot below for a chat about data platforms, privacy, or product management.
+        Select a time slot below to discuss data platforms, product strategy, or technical architecture.
       </p>
+      <ul class="advisory-topics">
+        <li><strong>Data platforms &amp; BigQuery:</strong> cost governance, FinOps, and pipeline reliability</li>
+        <li><strong>Data products &amp; AdTech:</strong> monetization, measurement, and privacy architecture</li>
+        <li><strong>AI agents for data teams:</strong> MCP integrations, evals, and production workflows</li>
+      </ul>
     </div>
 
     <CalEmbed calLink="max-ostapenko/public" brandColor="#174EA6" />
@@ -32,5 +40,25 @@ import CalEmbed from '../components/CalEmbed.astro';
   .page-lead {
     font-size: 1.15rem;
     color: var(--color-text-muted);
+    margin-bottom: 1.25rem;
+  }
+
+  .advisory-topics {
+    list-style: none;
+    padding: 1rem 1.25rem;
+    margin: 0 0 1.25rem 0;
+    text-align: left;
+    background-color: var(--color-bg-subtle);
+    border: 1px solid var(--color-border-light);
+    border-radius: var(--radius-md);
+    display: flex;
+    flex-direction: column;
+    gap: 0.45rem;
+    font-size: 0.95rem;
+    color: var(--color-text-muted);
+  }
+
+  .advisory-topics strong {
+    color: var(--color-text);
   }
 </style>

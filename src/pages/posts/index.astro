@@ -1,10 +1,11 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { getCollection } from 'astro:content';
+import { isPublishedPost } from '../../lib/contentFilters';
 
 const allPosts = await getCollection('posts');
 const publishedPosts = allPosts
-  .filter((post) => !post.data.draft && post.data.date)
+  .filter(isPublishedPost)
   .sort((a, b) => new Date(b.data.date!).getTime() - new Date(a.data.date!).getTime());
 
 // Collect all unique categories
@@ -17,10 +18,13 @@ publishedPosts.forEach((post) => {
 const categories = Array.from(categoriesSet).sort();
 ---
 
-<BaseLayout title="Blog" description="Articles and analysis on BigQuery, data platforms, and product management by Max Ostapenko">
+<BaseLayout
+  title="Articles & Technical Writing"
+  description="Deep dives on BigQuery cost control, vector search, AdTech, and AI agents—practical architecture guides by Max Ostapenko for data and product leaders."
+>
   <div class="container">
     <div class="posts-page-header">
-      <h1 class="page-title">Blog</h1>
+      <h1 class="page-title">Articles &amp; Technical Writing</h1>
       <p class="page-lead">
         Articles, hands-on tutorials, and experiments on BigQuery, AdTech, and data engineering.
       </p>
