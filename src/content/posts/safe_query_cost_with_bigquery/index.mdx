@@ -58,7 +58,25 @@ Prevent excessive query usage by limiting the amount of data that can be process
   <img src="/images/posts/safe_query_cost_with_bigquery/query_quotas.webp" alt="BigQuery API / Quotas" width="1680" height="374" loading="lazy" decoding="async" style="max-width: 70%; margin: 0 auto;" />
 </figure>
 
-What if you're past 1Tb quota? Check your usage statistics in [Log Analytics](https://console.cloud.google.com/logs/analytics).
+What if you're past 1Tb quota? Check your usage statistics in [Log Analytics](https://console.cloud.google.com/logs/analytics) using this query:
+
+```sql
+SELECT
+  TIMESTAMP_TRUNC(timestamp, DAY) AS date,
+  JSON_VALUE(proto_payload.audit_log.service_data.jobInsertRequest.resource.jobName.projectId, '$') AS project_id,
+  proto_payload.audit_log.authentication_info.principal_email AS principal_email,
+  CAST(JSON_VALUE(proto_payload.audit_log.service_data.jobInsertResponse.resource.jobStatistics.totalBilledBytes, '$') AS INT64) / POWER(1024, 3) AS analytics_usage_gbytes
+FROM
+  `<YOUR_PROJECT_ID>.global._Default._AllLogs`
+WHERE
+  resource.type = "bigquery_resource"
+  AND CAST(JSON_VALUE(proto_payload.audit_log.service_data.jobInsertResponse.resource.jobStatistics.totalBilledBytes, '$') AS INT64) > 0
+  AND JSON_VALUE(proto_payload.audit_log.service_data.jobInsertResponse.resource.jobConfiguration.dryRun, '$') IS NULL
+ORDER BY
+  date,
+  project_id,
+  principal_email
+```
 
 <figure style="text-align: center; margin: 2rem 0;">
   <img src="/images/posts/safe_query_cost_with_bigquery/usage_log_chart.webp" alt="Log Analytics / BigQuery Analytics Usage" width="2864" height="1594" loading="lazy" decoding="async" style="max-width: 70%; margin: 0 auto;" />
