@@ -9,13 +9,12 @@
     "test:a11y": "node scripts/verify-a11y.mjs",
     "check": "npm run build && npm run test:a11y",
     "preview": "astro preview",
-    "deploy": "npm run build && firebase deploy",
-    "deploy-preview": "npm run build && firebase hosting:channel:deploy --expires 2d",
-    "emulate": "firebase emulators:start"
+    "deploy": "npm run build && npx -y firebase-tools@latest deploy",
+    "deploy-preview": "npm run build && npx -y firebase-tools@latest hosting:channel:deploy --expires 2d",
+    "emulate": "npx -y firebase-tools@latest emulators:start"
   },
   "devDependencies": {
     "@types/node": "^26.6.6",
-    "firebase-tools": "15.39.0",
     "typescript": "^7.0.2"
   },
   "engines": {
