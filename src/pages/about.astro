@@ -25,7 +25,7 @@ const socialLinks = [
 
 <BaseLayout
   title="About"
-  description="Meet Max Ostapenko: data product leader building at Masthead Data and contributing to HTTP Archive Web Almanac Privacy, BigQuery, AdTech, and AI agents."
+  description="Meet Max Ostapenko: data product leader and advisor building at Masthead Data, maintaining HTTP Archive, and advising teams on BigQuery FinOps, AdTech, and AI agents."
 >
   <JsonLd slot="head" data={[profilePageSchema(`${SITE}/about/`), personSchema()]} />
   <div class="container">
@@ -34,7 +34,7 @@ const socialLinks = [
       <aside class="about-card">
         <img src="/static/images/profile.jpg" alt="Max Ostapenko" class="about-photo" width="400" height="400" decoding="async" />
         <h1 class="about-name">Max Ostapenko</h1>
-        <p class="about-role">Data Product Leader · BigQuery · AdTech · AI Agents</p>
+        <p class="about-role">Data Product Leader &amp; Advisor · BigQuery · AdTech · AI Agents</p>
 
         <div class="about-links">
           {socialLinks.map((s) => (
@@ -56,15 +56,27 @@ const socialLinks = [
             With a Math &amp; Economics background, I moved into product management in 2012 and now build data products at <a href="https://www.mastheadata.com" target="_blank" rel="noopener noreferrer">Masthead Data</a>, helping teams govern BigQuery reliability and cloud costs.
           </p>
           <p>
-            I also contribute to the <a href="https://almanac.httparchive.org/en/2024/privacy" target="_blank" rel="noopener noreferrer">HTTP Archive Web Almanac</a> Privacy chapter and build open-source tools across Google Cloud, AdTech monetization, and AI agent workflows.
+            I also help maintain <a href="https://httparchive.org/" target="_blank" rel="noopener noreferrer">HTTP Archive</a> and build open-source tools across Google Cloud, AdTech monetization, and AI agent workflows.
           </p>
           <p>
             I believe simplicity and structure are the foundation for great data products.
           </p>
-          <p>
-            We can <a href="/appointments/">book a call</a> to discuss data platforms, BigQuery, AdTech, privacy, or AI agents.
-          </p>
         </div>
+
+        <hr class="about-divider" />
+
+        <section class="advisory-section" aria-label="Advisory and consulting services">
+          <h2>Advisory &amp; Consulting</h2>
+          <p>
+            I partner with data-heavy teams and product leaders on focused architecture reviews, fractional data product advisory, and technical workshops:
+          </p>
+          <ul class="advisory-list">
+            <li><strong>BigQuery FinOps &amp; Cost Governance:</strong> slot/capacity strategy, query optimization, and observability architecture.</li>
+            <li><strong>Data Products &amp; AdTech:</strong> product roadmap, measurement pipelines, monetization, and privacy-first design.</li>
+            <li><strong>AI Agents for Data Teams:</strong> MCP server integrations, evaluation harnesses, and production workflows.</li>
+          </ul>
+          <a href="/appointments/" class="advisory-cta-btn">Book an advisory call →</a>
+        </section>
 
         <hr class="about-divider" />
 
@@ -175,10 +187,42 @@ const socialLinks = [
     margin: 2.5rem 0;
   }
 
+  .advisory-section h2,
   .hobbies-section h2,
   .reading-section h2 {
     font-size: 1.4rem;
     margin-bottom: 1rem;
+  }
+
+  .advisory-list {
+    margin: 0.85rem 0 1.35rem 1.25rem;
+    font-size: 1rem;
+  }
+
+  .advisory-list li {
+    margin-bottom: 0.45rem;
+  }
+
+  .advisory-cta-btn {
+    display: inline-block;
+    padding: 0.55rem 1.1rem;
+    background-color: var(--color-primary);
+    color: #ffffff;
+    border-radius: var(--radius-sm);
+    font-size: 0.95rem;
+    font-weight: 600;
+    text-decoration: none;
+    transition: var(--transition);
+  }
+
+  .advisory-cta-btn:hover {
+    background-color: var(--color-primary-dark);
+    text-decoration: none;
+  }
+
+  .advisory-cta-btn:focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
   }
 
   @media (max-width: 800px) {
