@@ -200,7 +200,7 @@ export function parseNotebook(filePath: string, targetCellId?: string): ParsedNo
                   : 'Notebook cell chart output';
                 outputs.push({
                   type: 'image',
-                  content: `<img src="data:image/png;base64,${b64}" alt="${altText}" style="max-width:100%; border-radius: 8px; margin: 0.5rem 0;" />`,
+                  content: `<img src="data:image/png;base64,${b64}" alt="${altText}" loading="lazy" decoding="async" style="max-width:100%; border-radius: 8px; margin: 0.5rem 0;" />`,
                 });
               } else if (out.data?.['text/plain']) {
                 const text = Array.isArray(out.data['text/plain'])
