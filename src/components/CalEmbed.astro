@@ -146,10 +146,9 @@ const directUrl = `https://cal.com/${calLink}`;
   });
 
   Cal("ui", {
-    "styles": {
-      "branding": {
-        "brandColor": brandColor
-      }
+    "cssVarsPerTheme": {
+      "light": { "cal-brand": brandColor },
+      "dark": { "cal-brand": brandColor }
     },
     "hideEventTypeDetails": false,
     "layout": "month_view"
