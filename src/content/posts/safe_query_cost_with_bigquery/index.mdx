@@ -58,7 +58,25 @@ Prevent excessive query usage by limiting the amount of data that can be process
   <img src="/images/posts/safe_query_cost_with_bigquery/query_quotas.webp" alt="BigQuery API / Quotas" width="1680" height="374" loading="lazy" decoding="async" style="max-width: 70%; margin: 0 auto;" />
 </figure>
 
-What if you're past 1Tb quota? Check your usage statistics in [Log Analytics](https://console.cloud.google.com/logs/analytics;queriedResources=%7B%22resources%22:%5B%22projects%2Fmax-ostapenko%2Flocations%2Fglobal%2Fbuckets%2F_Default%2Fviews%2F_AllLogs%22%5D%7D;queryHandle=%7B%22gkc%22:%7B%22nativeJobId%22:%22CggT2Fw70vkGzBIgam9iX3JMZUd5N21IRDR0YjB0cnRQNU9vTEZYOHllUWEaAlVT%22,%22viewResourceNames%22:%5B%22projects%2Fmax-ostapenko%2Flocations%2Fglobal%2Fbuckets%2F_Default%2Fviews%2F_AllLogs%22%5D,%22queryType%22:%22LOGS_ANALYTICS_QUERY_TYPE_SOURCE%22%7D,%22query%22:%22SELECT%5Cn%20%20TIMESTAMP_TRUNC%2528timestamp,%20DAY%2529%20AS%20date,%5Cn%20%20JSON_VALUE%2528proto_payload.audit_log.service_data.jobInsertRequest.resource.jobName.projectId,%20'$'%2529%20AS%20project_id,%5Cn%20%20proto_payload.audit_log.authentication_info.principal_email%20AS%20principal_email,%5Cn%20%20CAST%2528JSON_VALUE%2528proto_payload.audit_log.service_data.jobInsertResponse.resource.jobStatistics.totalBilledBytes,%20'$'%2529%20AS%20INT64%2529%2FPOWER%25281024,3%2529%20AS%20analytics_usage_gbytes,%5CnFROM%5Cn%20%20%60max-ostapenko.global._Default._AllLogs%60%5CnWHERE%5Cn%20%20resource.type%3D%5C%22bigquery_resource%5C%22%5Cn%20%20AND%20CAST%2528JSON_VALUE%2528proto_payload.audit_log.service_data.jobInsertResponse.resource.jobStatistics.totalBilledBytes,%20'$'%2529%20AS%20INT64%2529%20%3E%200%5Cn%20%20AND%20JSON_VALUE%2528proto_payload.audit_log.service_data.jobInsertResponse.resource.jobConfiguration.dryRun,%20'$'%2529%20IS%20NULL%5CnORDER%20BY%20date,%20project_id,%20principal_email%22%7D;upperTab=query;lowerTab=query_results;vizLayoutType=BOTH;duration=P14D?organizationId=339828740863&project=max-ostapenko&chartConfig=%7B%22xyChart%22:%7B%22constantLines%22:%5B%5D,%22dataSets%22:%5B%7B%22breakdowns%22:%5B%7B%22aggregationFunction%22:%7B%22type%22:%22count%22%7D,%22column%22:%22principal_email%22,%22limit%22:5,%22sortOrder%22:%22SORT_ORDER_DESCENDING%22%7D%5D,%22dimensions%22:%5B%7B%22column%22:%22date%22,%22columnType%22:%22TIMESTAMP%22,%22sortColumn%22:%22date%22,%22sortOrder%22:%22SORT_ORDER_ASCENDING%22,%22timeBinSize%22:%2286400s%22%7D%5D,%22measures%22:%5B%7B%22aggregationFunction%22:%7B%22type%22:%22sum%22%7D,%22column%22:%22analytics_usage_gbytes%22%7D%5D,%22opsAnalyticsQuery%22:%7B%22queryHandle%22:%22CggT2Fw70vkGzBIgam9iX3JMZUd5N21IRDR0YjB0cnRQNU9vTEZYOHllUWEaAlVT%22,%22sql%22:%22SELECT%5Cn%20%20TIMESTAMP_TRUNC(timestamp,%20DAY)%20AS%20date,%5Cn%20%20JSON_VALUE(proto_payload.audit_log.service_data.jobInsertRequest.resource.jobName.projectId,%20%27$%27)%20AS%20project_id,%5Cn%20%20proto_payload.audit_log.authentication_info.principal_email%20AS%20principal_email,%5Cn%20%20CAST(JSON_VALUE(proto_payload.audit_log.service_data.jobInsertResponse.resource.jobStatistics.totalBilledBytes,%20%27$%27)%20AS%20INT64)%2FPOWER(1024,3)%20AS%20analytics_usage_gbytes,%5CnFROM%5Cn%20%20%60max-ostapenko.global._Default._AllLogs%60%5CnWHERE%5Cn%20%20resource.type%3D%5C%22bigquery_resource%5C%22%5Cn%20%20AND%20CAST(JSON_VALUE(proto_payload.audit_log.service_data.jobInsertResponse.resource.jobStatistics.totalBilledBytes,%20%27$%27)%20AS%20INT64)%20%3E%200%5Cn%20%20AND%20JSON_VALUE(proto_payload.audit_log.service_data.jobInsertResponse.resource.jobConfiguration.dryRun,%20%27$%27)%20IS%20NULL%5CnORDER%20BY%20date,%20project_id,%20principal_email%22%7D,%22plotType%22:%22STACKED_BAR%22,%22targetAxis%22:%22Y1%22%7D%5D,%22options%22:%7B%22mode%22:%22COLOR%22%7D,%22y1Axis%22:%7B%22label%22:%22%22,%22scale%22:%22LINEAR%22%7D%7D%7D).
+What if you're past 1Tb quota? Check your usage statistics in [Log Analytics](https://console.cloud.google.com/logs/analytics) using this query:
+
+```sql
+SELECT
+  TIMESTAMP_TRUNC(timestamp, DAY) AS date,
+  JSON_VALUE(proto_payload.audit_log.service_data.jobInsertRequest.resource.jobName.projectId, '$') AS project_id,
+  proto_payload.audit_log.authentication_info.principal_email AS principal_email,
+  CAST(JSON_VALUE(proto_payload.audit_log.service_data.jobInsertResponse.resource.jobStatistics.totalBilledBytes, '$') AS INT64) / POWER(1024, 3) AS analytics_usage_gbytes
+FROM
+  `<YOUR_PROJECT_ID>.global._Default._AllLogs`
+WHERE
+  resource.type = "bigquery_resource"
+  AND CAST(JSON_VALUE(proto_payload.audit_log.service_data.jobInsertResponse.resource.jobStatistics.totalBilledBytes, '$') AS INT64) > 0
+  AND JSON_VALUE(proto_payload.audit_log.service_data.jobInsertResponse.resource.jobConfiguration.dryRun, '$') IS NULL
+ORDER BY
+  date,
+  project_id,
+  principal_email
+```
 
 <figure style="text-align: center; margin: 2rem 0;">
   <img src="/images/posts/safe_query_cost_with_bigquery/usage_log_chart.webp" alt="Log Analytics / BigQuery Analytics Usage" width="2864" height="1594" loading="lazy" decoding="async" style="max-width: 70%; margin: 0 auto;" />
