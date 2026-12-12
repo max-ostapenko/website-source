@@ -1,0 +1,352 @@
+---
+import type { RadarBlip } from '../lib/toolData';
+
+export interface IndexedRadarBlip extends RadarBlip {
+  index: number;
+  slug: string;
+}
+
+interface Props {
+  blips: IndexedRadarBlip[];
+}
+
+const { blips } = Astro.props;
+
+const CX = 320;
+const CY = 320;
+
+const RINGS = [
+  { name: 'Adopt', inner: 0, outer: 105, fill: '#f8fafc' },
+  { name: 'Trial', inner: 105, outer: 170, fill: '#ffffff' },
+  { name: 'Assess', inner: 170, outer: 230, fill: '#f8fafc' },
+  { name: 'Hold', inner: 230, outer: 285, fill: '#ffffff' },
+] as const;
+
+const QUADRANTS: Record<
+  string,
+  { startDeg: number; endDeg: number; color: string; labelX: number; labelY: number; anchor: 'start' | 'end' }
+> = {
+  Techniques: { startDeg: 180, endDeg: 270, color: '#174EA6', labelX: 28, labelY: 36, anchor: 'start' },
+  Platforms: { startDeg: 270, endDeg: 360, color: '#0F766E', labelX: 612, labelY: 36, anchor: 'end' },
+  Tools: { startDeg: 90, endDeg: 180, color: '#B45309', labelX: 28, labelY: 614, anchor: 'start' },
+  'Languages & Frameworks': { startDeg: 0, endDeg: 90, color: '#6D28D9', labelX: 612, labelY: 614, anchor: 'end' },
+};
+
+const buckets = new Map<string, IndexedRadarBlip[]>();
+for (const blip of blips) {
+  const key = `${blip.quadrant}::${blip.ring}`;
+  const list = buckets.get(key) ?? [];
+  list.push(blip);
+  buckets.set(key, list);
+}
+
+interface PlacedBlip extends IndexedRadarBlip {
+  x: number;
+  y: number;
+  color: string;
+}
+
+const placedBlips: PlacedBlip[] = [];
+for (const blip of blips) {
+  const q = QUADRANTS[blip.quadrant];
+  const ring = RINGS.find((r) => r.name === blip.ring);
+  if (!q || !ring) continue;
+
+  const bucket = buckets.get(`${blip.quadrant}::${blip.ring}`) ?? [blip];
+  const slot = bucket.indexOf(blip);
+  const count = bucket.length;
+
+  const padDeg = 12;
+  const spanDeg = q.endDeg - q.startDeg - padDeg * 2;
+  const deg = q.startDeg + padDeg + ((slot + 0.5) / count) * spanDeg;
+  const rad = (deg * Math.PI) / 180;
+
+  const rMin = ring.inner === 0 ? 32 : ring.inner + 16;
+  const rMax = ring.outer - 16;
+  const rFrac = count > 3 ? (slot % 2 === 0 ? 0.28 : 0.72) : 0.5;
+  const r = rMin + rFrac * (rMax - rMin);
+
+  placedBlips.push({
+    ...blip,
+    x: Number((CX + r * Math.cos(rad)).toFixed(1)),
+    y: Number((CY + r * Math.sin(rad)).toFixed(1)),
+    color: q.color,
+  });
+}
+---
+
+<section class="radar-widget" aria-label="Interactive Technology Radar">
+  <div class="radar-controls">
+    <div class="radar-filter-bar" role="group" aria-label="Filter technologies by adoption ring">
+      <button type="button" class="radar-filter-btn active" data-ring-filter="all" aria-pressed="true">
+        All ({blips.length})
+      </button>
+      {RINGS.map((ring) => {
+        const count = blips.filter((b) => b.ring === ring.name).length;
+        return (
+          <button type="button" class="radar-filter-btn" data-ring-filter={ring.name} aria-pressed="false">
+            {ring.name} ({count})
+          </button>
+        );
+      })}
+    </div>
+  </div>
+
+  <div class="radar-svg-wrap">
+    <svg
+      viewBox="0 0 640 640"
+      class="radar-svg"
+      role="img"
+      aria-label="Interactive Technology Radar across four quadrants and four adoption rings"
+    >
+      <!-- Concentric ring bands (drawn outside-in) -->
+      {[...RINGS].reverse().map((ring) => (
+        <circle
+          cx={CX}
+          cy={CY}
+          r={ring.outer}
+          fill={ring.fill}
+          stroke="#cbd5e1"
+          stroke-width="1.25"
+        />
+      ))}
+
+      <!-- Quadrant axes -->
+      <line x1={CX} y1={24} x2={CX} y2={616} stroke="#94a3b8" stroke-width="1.25" />
+      <line x1={24} y1={CY} x2={616} y2={CY} stroke="#94a3b8" stroke-width="1.25" />
+
+      <!-- Ring labels -->
+      {RINGS.map((ring) => {
+        const rMid = ring.inner === 0 ? 54 : (ring.inner + ring.outer) / 2;
+        return (
+          <text x={CX + 6} y={CY - rMid} class="radar-ring-label">
+            {ring.name.toUpperCase()}
+          </text>
+        );
+      })}
+
+      <!-- Quadrant titles -->
+      {Object.entries(QUADRANTS).map(([name, q]) => (
+        <text
+          x={q.labelX}
+          y={q.labelY}
+          text-anchor={q.anchor}
+          fill={q.color}
+          class="radar-quadrant-label"
+        >
+          {name}
+        </text>
+      ))}
+
+      <!-- Placed blips -->
+      {placedBlips.map((blip) => (
+        <a
+          href={`#blip-${blip.slug}`}
+          class="radar-blip"
+          data-quadrant={blip.quadrant}
+          data-ring={blip.ring}
+          aria-label={`${blip.index}. ${blip.name} — ${blip.ring} (${blip.quadrant})`}
+        >
+          <title>
+            {`${blip.index}. ${blip.name} (${blip.ring} · ${blip.quadrant}${blip.isNew === 'TRUE' ? ' · New' : ''})`}
+          </title>
+          {blip.isNew === 'TRUE' && (
+            <circle cx={blip.x} cy={blip.y} r="14" fill="none" stroke={blip.color} stroke-width="1.75" />
+          )}
+          <circle cx={blip.x} cy={blip.y} r="10.5" fill={blip.color} />
+          <text x={blip.x} y={blip.y} text-anchor="middle" dominant-baseline="central" class="radar-blip-num">
+            {blip.index}
+          </text>
+        </a>
+      ))}
+    </svg>
+  </div>
+
+  <div class="radar-legend">
+    <span class="legend-item">
+      <span class="legend-dot"></span>
+      <span>Established</span>
+    </span>
+    <span class="legend-item">
+      <span class="legend-dot legend-dot-new"></span>
+      <span>New</span>
+    </span>
+    <span class="legend-hint">Select or Tab to any numbered blip to jump to its details below.</span>
+  </div>
+</section>
+
+<style>
+  .radar-widget {
+    margin: 1.5rem 0 2.5rem 0;
+    padding: 1.25rem;
+    background-color: #ffffff;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-sm);
+  }
+
+  .radar-controls {
+    display: flex;
+    justify-content: center;
+    margin-bottom: 1rem;
+  }
+
+  .radar-filter-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    justify-content: center;
+  }
+
+  .radar-filter-btn {
+    padding: 0.4rem 0.85rem;
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--color-text-muted);
+    background-color: var(--color-bg-subtle);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    transition: var(--transition);
+  }
+
+  .radar-filter-btn:hover {
+    color: var(--color-primary);
+    border-color: var(--color-primary);
+  }
+
+  .radar-filter-btn.active {
+    background-color: var(--color-primary);
+    color: #ffffff;
+    border-color: var(--color-primary);
+  }
+
+  .radar-filter-btn:focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
+  }
+
+  .radar-svg-wrap {
+    max-width: 640px;
+    margin: 0 auto;
+  }
+
+  .radar-svg {
+    width: 100%;
+    height: auto;
+    display: block;
+  }
+
+  .radar-ring-label {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    fill: #475569;
+  }
+
+  .radar-quadrant-label {
+    font-size: 13px;
+    font-weight: 700;
+  }
+
+  .radar-blip {
+    cursor: pointer;
+    transition: opacity 0.15s ease;
+  }
+
+  .radar-blip[data-dimmed='true'] {
+    opacity: 0.18;
+  }
+
+  .radar-blip:hover circle:last-of-type,
+  .radar-blip:focus-visible circle:last-of-type {
+    stroke: #0f172a;
+    stroke-width: 2.25;
+  }
+
+  .radar-blip:focus-visible {
+    outline: none;
+  }
+
+  .radar-blip-num {
+    font-size: 10px;
+    font-weight: 700;
+    fill: #ffffff;
+    pointer-events: none;
+  }
+
+  .radar-legend {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 1.1rem;
+    margin-top: 1rem;
+    padding-top: 0.85rem;
+    border-top: 1px solid var(--color-border-light);
+    font-size: 0.85rem;
+    color: var(--color-text-muted);
+  }
+
+  .legend-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .legend-dot {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background-color: var(--color-primary);
+    display: inline-block;
+  }
+
+  .legend-dot-new {
+    box-shadow: 0 0 0 2px #ffffff, 0 0 0 3.5px var(--color-primary);
+  }
+
+  .legend-hint {
+    font-size: 0.82rem;
+  }
+</style>
+
+<script>
+  function setupRadarFilter() {
+    const buttons = document.querySelectorAll('.radar-filter-btn');
+    const blips = document.querySelectorAll('.radar-blip');
+    const cards = document.querySelectorAll('.blip-card');
+    const quadrants = document.querySelectorAll('.radar-quadrant');
+    if (buttons.length === 0) return;
+
+    buttons.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const selected = btn.getAttribute('data-ring-filter') || 'all';
+        buttons.forEach((b) => {
+          const isMatch = b === btn;
+          b.classList.toggle('active', isMatch);
+          b.setAttribute('aria-pressed', isMatch ? 'true' : 'false');
+        });
+
+        blips.forEach((blip) => {
+          const ring = blip.getAttribute('data-ring');
+          const dimmed = selected !== 'all' && ring !== selected;
+          blip.setAttribute('data-dimmed', dimmed ? 'true' : 'false');
+        });
+
+        cards.forEach((card) => {
+          const ring = card.getAttribute('data-ring');
+          const hide = selected !== 'all' && ring !== selected;
+          (card as HTMLElement).hidden = hide;
+        });
+
+        quadrants.forEach((q) => {
+          const visible = q.querySelectorAll('.blip-card:not([hidden])').length;
+          (q as HTMLElement).hidden = visible === 0;
+        });
+      });
+    });
+  }
+
+  document.addEventListener('DOMContentLoaded', setupRadarFilter);
+</script>
