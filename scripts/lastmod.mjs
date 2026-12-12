@@ -13,6 +13,8 @@ import path from 'node:path';
 const ROOT_DIR = path.resolve(import.meta.dirname, '..');
 const OUT_DIR = path.join(ROOT_DIR, '_site');
 const SITE = 'https://maxostapenko.com';
+// Fetch live state directly from Firebase Hosting origin so Cloudflare WAF does not 403 GitHub Actions runners.
+const STATE_ORIGIN = 'https://max-ostapenko.web.app';
 const STATE = 'sitemap-lastmod.json';
 // Used only while production has no /sitemap-lastmod.json yet (before the first deploy that runs this script).
 const SEED = path.join(ROOT_DIR, 'scripts', 'lastmod-seed.json');
@@ -21,11 +23,11 @@ const today = new Date().toISOString().slice(0, 10);
 
 /** @returns {Promise<Record<string, { hash: string, lastmod: string }>>} */
 async function liveState() {
-  const res = await fetch(`${SITE}/${STATE}?t=${Date.now()}`);
+  const res = await fetch(`${STATE_ORIGIN}/${STATE}?t=${Date.now()}`);
   if (res.ok) return res.json();
   if (res.status === 404 && existsSync(SEED)) return JSON.parse(readFileSync(SEED, 'utf8'));
   // Never fall back to "everything changed today": that would make every lastmod meaningless.
-  throw new Error(`${SITE}/${STATE}: HTTP ${res.status}`);
+  throw new Error(`${STATE_ORIGIN}/${STATE}: HTTP ${res.status}`);
 }
 
 const sha = (text) => createHash('sha256').update(text).digest('hex').slice(0, 16);
