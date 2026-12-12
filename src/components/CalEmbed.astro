@@ -155,6 +155,30 @@ const directUrl = `https://cal.com/${calLink}`;
     "layout": "month_view"
   });
 
+  Cal("on", {
+    action: "linkReady",
+    callback: function() {
+      window.dataLayer = window.dataLayer || [];
+      window.dataLayer.push({
+        event: "booking_embed_loaded",
+        cal_link: calLink,
+        page_path: window.location.pathname
+      });
+    }
+  });
+
+  Cal("on", {
+    action: "bookingSuccessful",
+    callback: function() {
+      window.dataLayer = window.dataLayer || [];
+      window.dataLayer.push({
+        event: "booking_completed",
+        cal_link: calLink,
+        page_path: window.location.pathname
+      });
+    }
+  });
+
   setTimeout(function() {
     var inline = document.getElementById("my-cal-inline");
     if (inline && !inline.querySelector("iframe")) {
