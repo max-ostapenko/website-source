@@ -5,27 +5,106 @@ interface Props {
 }
 
 const { calLink = 'max-ostapenko/public', brandColor = '#174EA6' } = Astro.props;
+const directUrl = `https://cal.com/${calLink}`;
 ---
 
-<div class="cal-embed-wrapper">
+<div class="cal-embed-wrapper" id="cal-embed-wrapper">
   <div id="my-cal-inline" class="cal-inline-box"></div>
+  <noscript>
+    <p class="cal-fallback-note">JavaScript is disabled. Use the direct booking link below.</p>
+  </noscript>
+  <div class="cal-fallback-bar" id="cal-fallback-bar">
+    <span>Calendar not loading or prefer a direct link?</span>
+    <div class="cal-fallback-actions">
+      <a href={directUrl} target="_blank" rel="noopener noreferrer" class="cal-fallback-primary">
+        Open calendar directly on Cal.com ↗
+      </a>
+      <a href="https://www.linkedin.com/in/max-ostapenko/" target="_blank" rel="noopener noreferrer" class="cal-fallback-secondary">
+        Connect on LinkedIn ↗
+      </a>
+    </div>
+  </div>
 </div>
 
 <style>
   .cal-embed-wrapper {
     width: 100%;
-    min-height: 700px;
     margin: 1rem 0 2rem 0;
   }
+
   .cal-inline-box {
     width: 100%;
-    height: 100%;
     min-height: 700px;
     overflow: auto;
+  }
+
+  .cal-embed-wrapper.cal-blocked .cal-inline-box {
+    min-height: 0;
+    display: none;
+  }
+
+  .cal-fallback-note {
+    margin: 0.5rem 0;
+    color: var(--color-text-muted);
+    font-size: 0.92rem;
+  }
+
+  .cal-fallback-bar {
+    margin-top: 1rem;
+    padding: 0.9rem 1.15rem;
+    background-color: var(--color-bg-subtle);
+    border: 1px solid var(--color-border-light);
+    border-radius: var(--radius-md);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    font-size: 0.9rem;
+    color: var(--color-text-muted);
+  }
+
+  .cal-fallback-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    align-items: center;
+  }
+
+  .cal-fallback-primary {
+    display: inline-block;
+    padding: 0.45rem 0.9rem;
+    background-color: var(--color-primary);
+    color: #ffffff;
+    border-radius: var(--radius-sm);
+    font-weight: 600;
+    text-decoration: none;
+    transition: var(--transition);
+  }
+
+  .cal-fallback-primary:hover {
+    background-color: var(--color-primary-dark);
+    color: #ffffff;
+    text-decoration: none;
+  }
+
+  .cal-fallback-secondary {
+    color: var(--color-primary);
+    font-weight: 500;
+    text-decoration: none;
+  }
+
+  .cal-fallback-secondary:hover {
+    text-decoration: underline;
   }
 </style>
 
 <script is:inline define:vars={{ calLink, brandColor }}>
+  function markCalBlocked() {
+    var wrapper = document.getElementById("cal-embed-wrapper");
+    if (wrapper) wrapper.classList.add("cal-blocked");
+  }
+
   (function(C, A, L) {
     let p = function(a, ar) {
       a.q.push(ar);
@@ -37,7 +116,10 @@ const { calLink = 'max-ostapenko/public', brandColor = '#174EA6' } = Astro.props
       if (!cal.loaded) {
         cal.ns = {};
         cal.q = cal.q || [];
-        d.head.appendChild(d.createElement("script")).src = A;
+        const s = d.createElement("script");
+        s.src = A;
+        s.onerror = markCalBlocked;
+        d.head.appendChild(s);
         cal.loaded = true;
       }
       if (ar[0] === L) {
@@ -72,4 +154,11 @@ const { calLink = 'max-ostapenko/public', brandColor = '#174EA6' } = Astro.props
     "hideEventTypeDetails": false,
     "layout": "month_view"
   });
+
+  setTimeout(function() {
+    var inline = document.getElementById("my-cal-inline");
+    if (inline && !inline.querySelector("iframe")) {
+      markCalBlocked();
+    }
+  }, 6000);
 </script>
