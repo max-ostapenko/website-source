@@ -157,24 +157,24 @@ const directUrl = `https://cal.com/${calLink}`;
   Cal("on", {
     action: "linkReady",
     callback: function() {
-      window.dataLayer = window.dataLayer || [];
-      window.dataLayer.push({
-        event: "booking_embed_loaded",
-        cal_link: calLink,
-        page_path: window.location.pathname
-      });
+      if (window.posthog && typeof window.posthog.capture === "function") {
+        window.posthog.capture("booking_embed_loaded", {
+          cal_link: calLink,
+          page_path: window.location.pathname
+        });
+      }
     }
   });
 
   Cal("on", {
     action: "bookingSuccessful",
     callback: function() {
-      window.dataLayer = window.dataLayer || [];
-      window.dataLayer.push({
-        event: "booking_completed",
-        cal_link: calLink,
-        page_path: window.location.pathname
-      });
+      if (window.posthog && typeof window.posthog.capture === "function") {
+        window.posthog.capture("booking_completed", {
+          cal_link: calLink,
+          page_path: window.location.pathname
+        });
+      }
     }
   });
 

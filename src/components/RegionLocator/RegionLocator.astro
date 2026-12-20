@@ -102,22 +102,8 @@ const continentGroups = groupRegionsByContinent(regions);
   set:html={JSON.stringify(regions).replace(/</g, '\\u003c')}
 />
 
-<!-- Preconnect + Leaflet CDN with SRI -->
-<link rel="preconnect" href="https://unpkg.com" crossorigin />
+<!-- Preconnect to map tile server -->
 <link rel="preconnect" href="https://server.arcgisonline.com" crossorigin />
-<link
-  rel="stylesheet"
-  href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
-  integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY="
-  crossorigin="anonymous"
-/>
-<script
-  is:inline
-  defer
-  src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
-  integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="
-  crossorigin="anonymous"
-></script>
 
 <style>
   .sr-only {
@@ -443,7 +429,8 @@ const continentGroups = groupRegionsByContinent(regions);
 </style>
 
 <script>
-  declare const L: any;
+  import L from 'leaflet';
+  import 'leaflet/dist/leaflet.css';
 
   interface GcpRegion {
     id: string;
@@ -455,10 +442,10 @@ const continentGroups = groupRegionsByContinent(regions);
 
   let gcpRegions: GcpRegion[] = [];
   let regionMap = new Map<string, GcpRegion>();
-  let map: any = null;
+  let map: L.Map | null = null;
   let activeRegionId: string | null = null;
-  let satelliteLabelsLayer: any = null;
-  let streetLayer: any = null;
+  let satelliteLabelsLayer: L.LayerGroup | null = null;
+  let streetLayer: L.TileLayer | null = null;
 
   function showToast(message: string) {
     const toast = document.getElementById('toast-notification');
@@ -588,11 +575,15 @@ const continentGroups = groupRegionsByContinent(regions);
   function setupMapControls() {
     const satelliteBtn = document.getElementById('satellite-btn');
     const streetBtn = document.getElementById('street-btn');
-    if (!satelliteBtn || !streetBtn || !map) return;
+    if (!satelliteBtn || !streetBtn || !map || !satelliteLabelsLayer || !streetLayer) return;
+
+    const currentMap = map;
+    const satLayer = satelliteLabelsLayer;
+    const strLayer = streetLayer;
 
     satelliteBtn.addEventListener('click', () => {
-      if (map.hasLayer(streetLayer)) map.removeLayer(streetLayer);
-      if (!map.hasLayer(satelliteLabelsLayer)) map.addLayer(satelliteLabelsLayer);
+      if (currentMap.hasLayer(strLayer)) currentMap.removeLayer(strLayer);
+      if (!currentMap.hasLayer(satLayer)) currentMap.addLayer(satLayer);
       satelliteBtn.className = 'map-btn active';
       satelliteBtn.setAttribute('aria-pressed', 'true');
       streetBtn.className = 'map-btn';
@@ -600,8 +591,8 @@ const continentGroups = groupRegionsByContinent(regions);
     });
 
     streetBtn.addEventListener('click', () => {
-      if (map.hasLayer(satelliteLabelsLayer)) map.removeLayer(satelliteLabelsLayer);
-      if (!map.hasLayer(streetLayer)) map.addLayer(streetLayer);
+      if (currentMap.hasLayer(satLayer)) currentMap.removeLayer(satLayer);
+      if (!currentMap.hasLayer(strLayer)) currentMap.addLayer(strLayer);
       streetBtn.className = 'map-btn active';
       streetBtn.setAttribute('aria-pressed', 'true');
       satelliteBtn.className = 'map-btn';
@@ -656,7 +647,8 @@ const continentGroups = groupRegionsByContinent(regions);
       return;
     }
 
-    map = L.map(mapContainer.id, { zoomControl: true, attributionControl: true }).setView([20, 0], 2);
+    const leafletMap = L.map(mapContainer.id, { zoomControl: true, attributionControl: true }).setView([20, 0], 2);
+    map = leafletMap;
 
     satelliteLabelsLayer = L.layerGroup([
       L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
@@ -667,7 +659,7 @@ const continentGroups = groupRegionsByContinent(regions);
         attribution: '© Esri',
         maxZoom: 18,
       }),
-    ]).addTo(map);
+    ]).addTo(leafletMap);
 
     streetLayer = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
       attribution: '© OpenStreetMap contributors',
@@ -681,13 +673,13 @@ const continentGroups = groupRegionsByContinent(regions);
         color: '#ffffff',
         weight: 2,
         fillOpacity: region.approximate ? 0.8 : 0.9,
-      }).addTo(map);
+      }).addTo(leafletMap);
 
       marker.bindPopup(buildPopupElement(region));
 
       marker.on('click', () => {
         setActiveRegion(region.id);
-        map.setView([region.lat, region.lng], 12);
+        leafletMap.setView([region.lat, region.lng], 12);
       });
     });
 
@@ -697,20 +689,16 @@ const continentGroups = groupRegionsByContinent(regions);
     if (target) {
       const region = regionMap.get(target);
       if (region) {
-        map.setView([region.lat, region.lng], 12);
+        leafletMap.setView([region.lat, region.lng], 12);
         setActiveRegion(region.id, false);
       }
     }
 
-    setTimeout(() => map.invalidateSize(true), 300);
+    setTimeout(() => leafletMap.invalidateSize(true), 300);
   }
 
   function bootstrap() {
-    if (typeof L !== 'undefined') {
-      initMap();
-    } else {
-      window.addEventListener('load', initMap, { once: true });
-    }
+    initMap();
   }
 
   if (document.readyState === 'loading') {

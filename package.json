@@ -14,6 +14,7 @@
     "emulate": "npx -y firebase-tools@latest emulators:start"
   },
   "devDependencies": {
+    "@types/leaflet": "^1.9.23",
     "@types/node": "^26.6.6",
     "typescript": "^7.0.2"
   },
@@ -26,6 +27,7 @@
     "@astrojs/sitemap": "^3.7.6",
     "astro": "^7.4.13",
     "cookie": "^2.0.1",
+    "leaflet": "^1.9.4",
     "marked": "^18.2.1",
     "pagefind": "^1.6.0"
   }

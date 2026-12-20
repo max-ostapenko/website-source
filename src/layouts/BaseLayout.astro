@@ -55,6 +55,9 @@ const resolvedImageUrl = resolvedImagePath.startsWith('http')
   ? resolvedImagePath
   : new URL(resolvedImagePath, siteOrigin).href;
 const resolvedImageAlt = imageAlt || `${title} – Max Ostapenko`;
+
+const posthogKey = (import.meta.env.PUBLIC_POSTHOG_KEY || process.env.PUBLIC_POSTHOG_KEY || 'phc_mMtaR7rpmoRNnjGoQJZ7gVPB3mNUrtCBxzhs99jQtreq').trim();
+const posthogHost = (import.meta.env.PUBLIC_POSTHOG_HOST || process.env.PUBLIC_POSTHOG_HOST || 'https://e.maxostapenko.com').trim();
 ---
 
 <!DOCTYPE html>
@@ -99,15 +102,75 @@ const resolvedImageAlt = imageAlt || `${title} – Max Ostapenko`;
   <meta name="twitter:image" content={resolvedImageUrl} />
   <meta name="twitter:image:alt" content={resolvedImageAlt} />
 
-  <!-- Google Tag Manager -->
-  <script is:inline>
-    (function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
-    new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
-    j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
-    'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
-    })(window,document,'script','dataLayer','GTM-KCK8L2');
-  </script>
-  <!-- End Google Tag Manager -->
+  {posthogKey && (
+    <script is:inline define:vars={{ posthogKey, posthogHost }}>
+      (function () {
+        var host = window.location.hostname;
+        var isLocal = host === 'localhost' || host === '127.0.0.1' || host.endsWith('.local');
+        var debugLocal = false;
+        try {
+          debugLocal = window.location.search.indexOf('posthog_debug=1') !== -1 || window.localStorage.getItem('posthog_debug') === '1';
+        } catch (e) {}
+        if (isLocal && !debugLocal) {
+          return;
+        }
+        !function (t, e) {
+          var o, n, p, r;
+          if (!e.__SV) {
+            window.posthog = e;
+            e._i = [];
+            e.init = function (i, s, a) {
+              function g(target, name) {
+                var parts = name.split('.');
+                if (parts.length === 2) {
+                  target = target[parts[0]];
+                  name = parts[1];
+                }
+                target[name] = function () {
+                  target.push([name].concat(Array.prototype.slice.call(arguments, 0)));
+                };
+              }
+              (p = t.createElement('script')).type = 'text/javascript';
+              p.crossOrigin = 'anonymous';
+              p.async = true;
+              p.src = s.api_host.replace(/\/+$/, '').replace('.i.posthog.com', '-assets.i.posthog.com') + '/static/array.js';
+              (r = t.getElementsByTagName('script')[0]).parentNode.insertBefore(p, r);
+              var u = e;
+              if (a !== undefined) {
+                u = e[a] = [];
+              } else {
+                a = 'posthog';
+              }
+              u.people = u.people || [];
+              u.toString = function (noStub) {
+                var str = 'posthog';
+                if (a !== 'posthog') str += '.' + a;
+                if (!noStub) str += ' (stub)';
+                return str;
+              };
+              u.people.toString = function () {
+                return u.toString(1) + '.people (stub)';
+              };
+              o = 'init capture register register_once unregister opt_in_capturing opt_out_capturing has_opted_in_capturing has_opted_out_capturing reset isFeatureEnabled onFeatureFlags getFeatureFlag getFeatureFlagPayload reloadFeatureFlags group updateEarlyAccessFeatureEnrollment getEarlyAccessFeatures getActiveMatchingSurveys getSurveys onSessionId setPersonProperties identify alias people.set people.set_once people.unset set_config get_distinct_id get_session_id'.split(' ');
+              for (n = 0; n < o.length; n++) g(u, o[n]);
+              e._i.push([i, s, a]);
+            };
+            e.__SV = 1;
+          }
+        }(document, window.posthog || []);
+        window.posthog.init(posthogKey, {
+          api_host: posthogHost,
+          ui_host: 'https://eu.posthog.com',
+          defaults: 'latest',
+          person_profiles: 'identified_only',
+          disable_session_recording: false,
+          session_recording: {
+            maskAllInputs: true,
+          },
+        });
+      })();
+    </script>
+  )}
   <slot name="head" />
   <style>
     .skip-link {
@@ -135,11 +198,6 @@ const resolvedImageAlt = imageAlt || `${title} – Max Ostapenko`;
 </head>
 <body>
   <a href="#main-content" class="skip-link">Skip to main content</a>
-  <!-- Google Tag Manager (noscript) -->
-  <noscript>
-    <iframe src="https://www.googletagmanager.com/ns.html?id=GTM-KCK8L2" height="0" width="0" style="display:none;visibility:hidden"></iframe>
-  </noscript>
-  <!-- End Google Tag Manager (noscript) -->
 
   <Header />
 
@@ -155,20 +213,21 @@ const resolvedImageAlt = imageAlt || `${title} – Max Ostapenko`;
       var link = e.target && e.target.closest ? e.target.closest('a[href]') : null;
       if (!link) return;
       var href = link.getAttribute('href') || '';
-      window.dataLayer = window.dataLayer || [];
+      var hasPostHog = window.posthog && typeof window.posthog.capture === 'function';
 
       if (href === '/appointments/' || href.endsWith('/appointments/')) {
         var section = link.closest('header, footer, section, article, main');
         var locationLabel = section
           ? (section.getAttribute('aria-label') || section.className || section.tagName.toLowerCase())
           : 'page';
-        window.dataLayer.push({
-          event: 'cta_click',
-          cta_target: 'appointments',
-          cta_label: (link.textContent || '').trim(),
-          cta_location: locationLabel,
-          page_path: window.location.pathname
-        });
+        if (hasPostHog) {
+          window.posthog.capture('cta_click', {
+            cta_target: 'appointments',
+            cta_label: (link.textContent || '').trim(),
+            cta_location: locationLabel,
+            page_path: window.location.pathname
+          });
+        }
         return;
       }
 
@@ -179,9 +238,8 @@ const resolvedImageAlt = imageAlt || `${title} – Max Ostapenko`;
       else if (href.indexOf('colab.research.google.com') !== -1) category = 'colab';
       else if (href.indexOf('console.cloud.google.com/bigquery') !== -1) category = 'bigquery';
 
-      if (category) {
-        window.dataLayer.push({
-          event: 'outbound_click',
+      if (category && hasPostHog) {
+        window.posthog.capture('outbound_click', {
           link_category: category,
           link_url: href,
           page_path: window.location.pathname
