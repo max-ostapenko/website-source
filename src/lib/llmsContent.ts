@@ -5,6 +5,7 @@ import { isPublishedPost } from './contentFilters';
 import {
   QUADRANT_ORDER,
   getContinent,
+  getRegionStatus,
   groupRegionsByContinent,
   loadGcpRegions,
   loadRadarBlips,
@@ -255,8 +256,9 @@ export async function buildFull(): Promise<string> {
   );
   for (const group of regionGroups) {
     for (const r of group.regions) {
-      const precision = r.approximate ? 'Approximate' : 'Precise';
-      sections.push(`- \`${r.id}\`: ${r.locationName} (${getContinent(r.id)}, ${r.lat}, ${r.lng}, ${precision})`);
+      const status = getRegionStatus(r) === 'construction' ? 'Construction' : 'Operational';
+      const precision = r.approximate ? 'Approximate' : 'Exact';
+      sections.push(`- \`${r.id}\`: ${r.locationName} (${getContinent(r.id)}, ${r.lat}, ${r.lng}, ${status}, ${precision})`);
     }
   }
   sections.push('');

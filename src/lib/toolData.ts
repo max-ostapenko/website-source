@@ -1,12 +1,19 @@
 import fs from 'node:fs';
 import path from 'node:path';
 
+export type RegionStatus = 'operational' | 'construction';
+
 export interface GcpRegion {
   id: string;
   locationName: string;
   lat: number;
   lng: number;
   approximate?: boolean;
+  status?: RegionStatus;
+}
+
+export function getRegionStatus(region: GcpRegion): RegionStatus {
+  return region.status ?? 'operational';
 }
 
 export interface RadarBlip {

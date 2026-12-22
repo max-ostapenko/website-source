@@ -7,7 +7,7 @@ import ConsultationCta from '../../../components/ConsultationCta.astro';
 import { getRelated } from '../../../lib/relatedContent';
 import JsonLd from '../../../components/JsonLd.astro';
 import { SITE, breadcrumbSchema, softwareApplicationSchema } from '../../../lib/structuredData';
-import { getContinent, groupRegionsByContinent, loadGcpRegions } from '../../../lib/toolData';
+import { getContinent, getRegionStatus, groupRegionsByContinent, loadGcpRegions } from '../../../lib/toolData';
 
 const canonicalUrl = `${SITE}/projects/google_cloud_region_locator/`;
 const allRegions = loadGcpRegions();
@@ -47,7 +47,7 @@ const related = await getRelated({
       <p class="page-desc">Interactive map showing Google Cloud data centers across the globe.</p>
 
       <Callout type="note">
-        Locations marked with yellow markers have approximate coordinates. Know the precise coordinates? <a href="https://github.com/max-ostapenko/website-source/issues/new" target="_blank" rel="noopener noreferrer">Contribute coordinates on GitHub</a>.
+        Green markers are operational and amber markers are under construction. Solid dots mark exact coordinates; dashed rings mark approximate coordinates. Know the exact coordinates? <a href="https://github.com/max-ostapenko/website-source/issues/new" target="_blank" rel="noopener noreferrer">Contribute coordinates on GitHub</a>.
       </Callout>
     </div>
 
@@ -67,6 +67,12 @@ const related = await getRelated({
               <option value={g.continent}>{g.continent} ({g.regions.length})</option>
             ))}
           </select>
+          <label class="sr-only" for="status-filter">Filter by status</label>
+          <select id="status-filter" class="filter-select">
+            <option value="">All Statuses</option>
+            <option value="operational">Operational</option>
+            <option value="construction">Construction</option>
+          </select>
           <label class="sr-only" for="region-search">Search regions</label>
           <input
             id="region-search"
@@ -84,6 +90,7 @@ const related = await getRelated({
               <th scope="col">Region ID</th>
               <th scope="col">Location</th>
               <th scope="col">Continent</th>
+              <th scope="col">Status</th>
               <th scope="col">Coordinates</th>
               <th scope="col">Precision</th>
               <th scope="col">Map</th>
@@ -92,18 +99,26 @@ const related = await getRelated({
           <tbody id="region-directory-body">
             {sortedRegions.map((region) => {
               const continent = getContinent(region.id);
-              const precision = region.approximate ? 'Approximate' : 'Precise';
+              const status = getRegionStatus(region);
+              const statusLabel = status === 'construction' ? 'Construction' : 'Operational';
+              const precision = region.approximate ? 'Approximate' : 'Exact';
               return (
                 <tr
                   data-continent={continent}
-                  data-search={`${region.id} ${region.locationName} ${continent}`.toLowerCase()}
+                  data-status={status}
+                  data-search={`${region.id} ${region.locationName} ${continent} ${status} ${precision}`.toLowerCase()}
                 >
                   <td><code>{region.id}</code></td>
                   <td>{region.locationName}</td>
                   <td>{continent}</td>
+                  <td>
+                    <span class={`status-badge ${status}`}>
+                      {statusLabel}
+                    </span>
+                  </td>
                   <td><code>{region.lat.toFixed(4)}, {region.lng.toFixed(4)}</code></td>
                   <td>
-                    <span class={`precision-badge ${region.approximate ? 'approximate' : 'precise'}`}>
+                    <span class={`precision-badge ${region.approximate ? 'approximate' : 'exact'}`}>
                       {precision}
                     </span>
                   </td>
@@ -126,21 +141,25 @@ const related = await getRelated({
 <script is:inline>
   (function () {
     const continentSelect = document.getElementById('continent-filter');
+    const statusSelect = document.getElementById('status-filter');
     const searchInput = document.getElementById('region-search');
     const tbody = document.getElementById('region-directory-body');
     if (!tbody) return;
 
     function filterRows() {
       const continent = continentSelect ? continentSelect.value : '';
+      const status = statusSelect ? statusSelect.value : '';
       const query = searchInput ? searchInput.value.trim().toLowerCase() : '';
       tbody.querySelectorAll('tr').forEach(function (row) {
         const matchContinent = !continent || row.dataset.continent === continent;
+        const matchStatus = !status || row.dataset.status === status;
         const matchQuery = !query || (row.dataset.search || '').includes(query);
-        row.hidden = !(matchContinent && matchQuery);
+        row.hidden = !(matchContinent && matchStatus && matchQuery);
       });
     }
 
     continentSelect && continentSelect.addEventListener('change', filterRows);
+    statusSelect && statusSelect.addEventListener('change', filterRows);
     searchInput && searchInput.addEventListener('input', filterRows);
 
     tbody.addEventListener('click', function (e) {
@@ -252,6 +271,7 @@ const related = await getRelated({
     background-color: var(--color-bg-subtle);
   }
 
+  .status-badge,
   .precision-badge {
     display: inline-block;
     padding: 2px 8px;
@@ -260,14 +280,24 @@ const related = await getRelated({
     font-weight: 600;
   }
 
-  .precision-badge.precise {
+  .status-badge.operational {
     background-color: #e6f4ea;
     color: #137333;
   }
 
-  .precision-badge.approximate {
+  .status-badge.construction {
     background-color: #fef7e0;
     color: #b06000;
+  }
+
+  .precision-badge.exact {
+    background-color: #e8f0fe;
+    color: #174ea6;
+  }
+
+  .precision-badge.approximate {
+    background-color: #f1f3f4;
+    color: #3c4043;
   }
 
   .jump-link {

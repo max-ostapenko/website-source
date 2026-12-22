@@ -1,5 +1,5 @@
 ---
-import { groupRegionsByContinent, loadGcpRegions } from '../../lib/toolData';
+import { getRegionStatus, groupRegionsByContinent, loadGcpRegions } from '../../lib/toolData';
 
 const regions = loadGcpRegions();
 const continentGroups = groupRegionsByContinent(regions);
@@ -11,8 +11,14 @@ const continentGroups = groupRegionsByContinent(regions);
     <div class="sidebar-header">
       <h2 class="sidebar-title">GCP Regions ({regions.length})</h2>
       <div class="sidebar-legend">
-        <span class="legend-item"><span class="marker-dot precise"></span> Precise</span>
-        <span class="legend-item"><span class="marker-dot approximate"></span> Approximate</span>
+        <div class="legend-row">
+          <span class="legend-item"><span class="marker-dot operational exact"></span> Operational</span>
+          <span class="legend-item"><span class="marker-dot construction exact"></span> Construction</span>
+        </div>
+        <div class="legend-row">
+          <span class="legend-item"><span class="marker-dot neutral exact"></span> Exact</span>
+          <span class="legend-item"><span class="marker-dot neutral approximate"></span> Approximate</span>
+        </div>
       </div>
       <div class="sidebar-search-wrap">
         <label for="sidebar-region-search" class="sr-only">Filter Google Cloud regions</label>
@@ -42,11 +48,16 @@ const continentGroups = groupRegionsByContinent(regions);
             </button>
             <div id={listId} class="continent-regions">
               <div class="continent-regions-inner">
-                {groupRegions.map((region) => (
+                {groupRegions.map((region) => {
+                  const status = getRegionStatus(region);
+                  const precision = region.approximate ? 'approximate' : 'exact';
+                  const statusLabel = status === 'construction' ? 'Under construction' : 'Operational';
+                  const precisionLabel = region.approximate ? 'Approximate location' : 'Exact location';
+                  return (
                   <div
-                    class={`region-item${region.approximate ? ' approximate' : ''}`}
+                    class={`region-item${region.approximate ? ' approximate' : ''}${status === 'construction' ? ' construction' : ''}`}
                     data-region-id={region.id}
-                    data-search={`${region.id} ${region.locationName}`.toLowerCase()}
+                    data-search={`${region.id} ${region.locationName} ${status} ${precision}`.toLowerCase()}
                   >
                     <button
                       type="button"
@@ -68,13 +79,14 @@ const continentGroups = groupRegionsByContinent(regions);
                         </svg>
                       </button>
                       <span
-                        class={`region-marker-badge ${region.approximate ? 'approximate' : 'precise'}`}
-                        title={region.approximate ? 'Approximate location' : 'Precise location'}
+                        class={`region-marker-badge ${status} ${precision}`}
+                        title={`${statusLabel} · ${precisionLabel}`}
                         aria-hidden="true"
                       />
                     </div>
                   </div>
-                ))}
+                  );
+                })}
               </div>
             </div>
           </div>
@@ -155,26 +167,51 @@ const continentGroups = groupRegionsByContinent(regions);
 
   .sidebar-legend {
     display: flex;
-    gap: 12px;
+    flex-wrap: wrap;
+    gap: 6px 14px;
     font-size: 0.8rem;
     color: var(--color-text-muted);
     margin-bottom: 0.65rem;
   }
 
+  .legend-row {
+    display: flex;
+    gap: 12px;
+  }
+
   .legend-item {
     display: flex;
     align-items: center;
-    gap: 4px;
+    gap: 5px;
   }
 
-  .marker-dot {
-    width: 10px;
-    height: 10px;
+  .marker-dot,
+  .region-marker-badge {
+    width: 11px;
+    height: 11px;
     border-radius: 50%;
+    box-sizing: border-box;
     display: inline-block;
+    flex-shrink: 0;
   }
-  .marker-dot.precise { background-color: #34a853; }
-  .marker-dot.approximate { background-color: #fbbc04; }
+  .marker-dot.operational,
+  .region-marker-badge.operational { --dot-color: #34a853; }
+  .marker-dot.construction,
+  .region-marker-badge.construction { --dot-color: #f29900; }
+  .marker-dot.neutral,
+  .region-marker-badge.neutral { --dot-color: #5f6368; }
+  .marker-dot.exact,
+  .region-marker-badge.exact {
+    background-color: var(--dot-color);
+    border: 2px solid #ffffff;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
+  }
+  .marker-dot.approximate,
+  .region-marker-badge.approximate {
+    background-color: color-mix(in srgb, var(--dot-color) 28%, transparent);
+    border: 2px dashed var(--dot-color);
+    box-shadow: none;
+  }
 
   .sidebar-search-wrap {
     margin-top: 0.25rem;
@@ -207,6 +244,18 @@ const continentGroups = groupRegionsByContinent(regions);
     height: 100%;
     width: 100%;
     z-index: 1;
+  }
+
+  :global(.muted-satellite-tiles) {
+    filter: saturate(0.25) brightness(0.92) contrast(0.95);
+  }
+
+  :global(.muted-street-tiles) {
+    filter: saturate(0.2) contrast(0.95);
+  }
+
+  :global(.leaflet-overlay-pane svg path.leaflet-interactive) {
+    filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.55));
   }
 
   :global(.map-fallback-notice) {
@@ -357,16 +406,6 @@ const continentGroups = groupRegionsByContinent(regions);
     flex-shrink: 0;
   }
 
-  .region-marker-badge {
-    width: 10px;
-    height: 10px;
-    border-radius: 50%;
-    border: 2px solid #ffffff;
-    box-shadow: 0 1px 2px rgba(0,0,0,0.3);
-  }
-  .region-marker-badge.precise { background-color: #34a853; }
-  .region-marker-badge.approximate { background-color: #fbbc04; }
-
   .copy-link-btn {
     background: none;
     border: none;
@@ -438,6 +477,7 @@ const continentGroups = groupRegionsByContinent(regions);
     lat: number;
     lng: number;
     approximate?: boolean;
+    status?: 'operational' | 'construction';
   }
 
   let gcpRegions: GcpRegion[] = [];
@@ -619,14 +659,30 @@ const continentGroups = groupRegionsByContinent(regions);
     loc.textContent = region.locationName;
     wrap.appendChild(loc);
 
-    if (region.approximate) {
-      wrap.appendChild(document.createElement('br'));
-      const warn = document.createElement('span');
-      warn.style.color = '#7a4100';
-      warn.style.fontSize = '11px';
-      warn.textContent = '⚠ Approximate coordinates';
-      wrap.appendChild(warn);
-    }
+    wrap.appendChild(document.createElement('br'));
+
+    const meta = document.createElement('div');
+    meta.style.marginTop = '4px';
+    meta.style.fontSize = '11px';
+
+    const statusSpan = document.createElement('span');
+    const isConstruction = region.status === 'construction';
+    statusSpan.style.color = isConstruction ? '#b06000' : '#137333';
+    statusSpan.style.fontWeight = '600';
+    statusSpan.textContent = isConstruction ? 'Under construction' : 'Operational';
+    meta.appendChild(statusSpan);
+
+    const sep = document.createElement('span');
+    sep.style.color = '#5f6368';
+    sep.textContent = ' · ';
+    meta.appendChild(sep);
+
+    const precSpan = document.createElement('span');
+    precSpan.style.color = '#5f6368';
+    precSpan.textContent = region.approximate ? 'Approximate coordinates' : 'Exact coordinates';
+    meta.appendChild(precSpan);
+
+    wrap.appendChild(meta);
 
     return wrap;
   }
@@ -642,7 +698,7 @@ const continentGroups = groupRegionsByContinent(regions);
       const notice = document.createElement('p');
       notice.className = 'map-fallback-notice';
       notice.textContent =
-        'Interactive map could not be loaded. Browse all 91 Google Cloud regions in the directory table below.';
+        `Interactive map could not be loaded. Browse all ${gcpRegions.length} Google Cloud regions in the directory table below.`;
       mapContainer.appendChild(notice);
       return;
     }
@@ -654,6 +710,7 @@ const continentGroups = groupRegionsByContinent(regions);
       L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
         attribution: '© Esri',
         maxZoom: 18,
+        className: 'muted-satellite-tiles',
       }),
       L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}', {
         attribution: '© Esri',
@@ -664,16 +721,31 @@ const continentGroups = groupRegionsByContinent(regions);
     streetLayer = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
       attribution: '© OpenStreetMap contributors',
       maxZoom: 19,
+      className: 'muted-street-tiles',
     });
 
     gcpRegions.forEach((region) => {
-      const marker = L.circleMarker([region.lat, region.lng], {
-        radius: 6,
-        fillColor: region.approximate ? '#fbbc04' : '#34a853',
-        color: '#ffffff',
-        weight: 2,
-        fillOpacity: region.approximate ? 0.8 : 0.9,
-      }).addTo(leafletMap);
+      const isConstruction = region.status === 'construction';
+      const isApprox = Boolean(region.approximate);
+      const statusColor = isConstruction ? '#f29900' : '#34a853';
+
+      const marker = L.circleMarker([region.lat, region.lng], isApprox
+        ? {
+            radius: 7,
+            fillColor: statusColor,
+            color: statusColor,
+            weight: 2.5,
+            dashArray: '3 2.5',
+            fillOpacity: 0.3,
+          }
+        : {
+            radius: 7,
+            fillColor: statusColor,
+            color: '#ffffff',
+            weight: 2,
+            fillOpacity: 0.95,
+          }
+      ).addTo(leafletMap);
 
       marker.bindPopup(buildPopupElement(region));
 
