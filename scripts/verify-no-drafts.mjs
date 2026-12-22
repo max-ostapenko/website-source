@@ -48,10 +48,14 @@ for (const collection of COLLECTIONS) {
     if (!hasDraftFrontmatter(filePath)) continue;
     const slug = deriveSlug(collectionDir, filePath);
     const htmlPath = path.join(SITE_DIR, collection, slug, 'index.html');
+    const mdPath = path.join(SITE_DIR, collection, `${slug}.md`);
     const urlSegment = `/${collection}/${slug}/`;
 
     if (fs.existsSync(htmlPath)) {
       leaked.push(`HTML emitted for draft ${collection}/${slug} at ${path.relative(ROOT_DIR, htmlPath)}`);
+    }
+    if (fs.existsSync(mdPath)) {
+      leaked.push(`Markdown emitted for draft ${collection}/${slug} at ${path.relative(ROOT_DIR, mdPath)}`);
     }
     if (sitemapXml.includes(urlSegment)) {
       leaked.push(`Sitemap contains draft URL ${urlSegment}`);

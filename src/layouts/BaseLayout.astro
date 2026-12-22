@@ -16,6 +16,7 @@ interface Props {
   tags?: string[];
   robots?: string;
   noindexSearch?: boolean;
+  markdownUrl?: string;
 }
 
 const DEFAULT_OG_IMAGE = '/static/images/og-default.png';
@@ -30,7 +31,8 @@ const {
   publishedTime,
   tags = [],
   robots,
-  noindexSearch = false
+  noindexSearch = false,
+  markdownUrl
 } = Astro.props;
 
 const normalizedTitle = title.trim().toLowerCase();
@@ -72,6 +74,7 @@ const posthogHost = (import.meta.env.PUBLIC_POSTHOG_HOST || process.env.PUBLIC_P
   <link rel="icon" type="image/svg+xml" href="/static/images/logo.svg" />
   <link rel="alternate" type="application/rss+xml" title="max ostapenko" href="/posts.xml" />
   <link rel="alternate" type="text/plain" title="LLMs.txt" href="/llms.txt" />
+  {markdownUrl && <link rel="alternate" type="text/markdown" title={`${title} (Markdown)`} href={markdownUrl} />}
   
   <!-- Open Graph / Facebook -->
   <meta property="og:type" content={type} />

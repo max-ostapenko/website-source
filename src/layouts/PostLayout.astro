@@ -26,6 +26,7 @@ interface Props {
   related?: RelatedItem[];
   prev?: AdjacentLink;
   next?: AdjacentLink;
+  markdownUrl?: string;
 }
 
 const {
@@ -39,7 +40,8 @@ const {
   otherLinks = [],
   related = [],
   prev,
-  next
+  next,
+  markdownUrl
 } = Astro.props;
 
 const isoDate = date ? new Date(date).toISOString() : undefined;
@@ -67,6 +69,7 @@ const resolvedImage = image
   type="article"
   publishedTime={isoDate}
   tags={categories}
+  markdownUrl={markdownUrl}
 >
   <JsonLd
     slot="head"

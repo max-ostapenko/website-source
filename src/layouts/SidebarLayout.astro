@@ -25,6 +25,7 @@ interface Props {
   schemaKind?: 'dataset' | 'software' | 'article';
   accessUrl?: string;
   keywords?: string[];
+  markdownUrl?: string;
 }
 
 const {
@@ -38,7 +39,8 @@ const {
   related = [],
   schemaKind = 'article',
   accessUrl,
-  keywords = []
+  keywords = [],
+  markdownUrl
 } = Astro.props;
 
 const currentPath = Astro.url.pathname;
@@ -84,7 +86,7 @@ const sidebarMenus = {
 const menuItems = sidebarMenus[section] || [];
 ---
 
-<BaseLayout title={title} description={description} image={image} imageAlt={imageAlt} canonicalUrl={canonicalUrl}>
+<BaseLayout title={title} description={description} image={image} imageAlt={imageAlt} canonicalUrl={canonicalUrl} markdownUrl={markdownUrl}>
   <JsonLd
     slot="head"
     data={[

@@ -29,6 +29,7 @@ const related = await getRelated({
   description={item.data.description}
   section="learning"
   related={related}
+  markdownUrl={`/learning/${item.id.replace(/\/index$/, '')}.md`}
 >
   <Content />
 </SidebarLayout>

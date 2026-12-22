@@ -1,0 +1,40 @@
+{
+  "linkset": [
+    {
+      "anchor": "https://maxostapenko.com/static/data/gcp-regions.json",
+      "service-doc": [
+        {
+          "href": "https://maxostapenko.com/projects/google_cloud_region_locator/",
+          "type": "text/html"
+        }
+      ]
+    },
+    {
+      "anchor": "https://maxostapenko.com/tech-radar/data.json",
+      "service-doc": [
+        {
+          "href": "https://maxostapenko.com/learning/tech_radar/",
+          "type": "text/html"
+        }
+      ]
+    },
+    {
+      "anchor": "https://maxostapenko.com/posts.xml",
+      "service-doc": [
+        {
+          "href": "https://maxostapenko.com/posts/",
+          "type": "text/html"
+        }
+      ]
+    },
+    {
+      "anchor": "https://maxostapenko.com/llms.txt",
+      "service-doc": [
+        {
+          "href": "https://maxostapenko.com/llms-full.txt",
+          "type": "text/plain"
+        }
+      ]
+    }
+  ]
+}

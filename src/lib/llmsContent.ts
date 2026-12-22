@@ -152,6 +152,39 @@ function cleanBody(raw: string): string {
   return text;
 }
 
+export interface EntryMarkdownOptions {
+  title: string;
+  url: string;
+  description?: string;
+  date?: Date | string;
+  categories?: string[];
+  body?: string;
+}
+
+export function renderEntryMarkdown(opts: EntryMarkdownOptions): string {
+  const lines: string[] = [`# ${opts.title}`, ''];
+
+  if (opts.description) {
+    lines.push(`> ${opts.description}`, '');
+  }
+
+  lines.push(`URL: ${opts.url}`);
+  if (opts.date) {
+    const iso = new Date(opts.date).toISOString().slice(0, 10);
+    lines.push(`Date: ${iso}`);
+  }
+  if (opts.categories && opts.categories.length > 0) {
+    lines.push(`Tags: ${opts.categories.join(', ')}`);
+  }
+
+  const cleaned = cleanBody(opts.body || '');
+  if (cleaned) {
+    lines.push('', cleaned);
+  }
+
+  return `${lines.join('\n')}\n`;
+}
+
 async function loadCollections() {
   const [posts, projects, learning] = await Promise.all([
     getCollection('posts', isPublishedPost),

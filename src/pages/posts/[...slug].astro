@@ -36,6 +36,7 @@ const [related, { prev, next }] = await Promise.all([
   related={related}
   prev={prev}
   next={next}
+  markdownUrl={`/posts/${post.id.replace(/\/index$/, '')}.md`}
 >
   <Content />
 </PostLayout>

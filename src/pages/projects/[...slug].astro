@@ -45,6 +45,7 @@ const accessUrl = project.data.otherLinks?.find((link) =>
   schemaKind={schemaKind}
   accessUrl={accessUrl}
   keywords={project.data.categories}
+  markdownUrl={`/projects/${normalizedId}.md`}
 >
   <Content />
 </SidebarLayout>
