@@ -2,51 +2,62 @@
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import JsonLd from '../../components/JsonLd.astro';
 import { SITE, breadcrumbSchema, collectionPageSchema } from '../../lib/structuredData';
-import { getCollection } from 'astro:content';
+import { brandLogos, type BrandLogoKey } from '../../lib/brandLogos';
 
-const projects = [
+type ProjectItem = {
+  title: string;
+  description: string;
+  href: string;
+  logo: BrandLogoKey;
+  external?: boolean;
+};
+
+const topProjects: ProjectItem[] = [
   {
     title: 'Google Cloud Radar',
-    description: 'Real-time pre-release intelligence and breaking change tracker for Google Cloud APIs and services.',
+    description: 'Pre-release intelligence and breaking change tracker for GCP APIs.',
     href: '/projects/google_cloud_radar/',
-    category: 'Developer Tool & Intelligence'
+    logo: 'googleCloudRadar'
   },
   {
     title: 'Google Cloud Regions Locator',
-    description: 'Interactive map and directory showing Google Cloud data centers across the globe with precise vs approximate coordinate verification.',
+    description: 'Interactive map of Google Cloud data centers and coordinate accuracy.',
     href: '/projects/google_cloud_region_locator/',
-    category: 'Interactive Map & Tool'
+    logo: 'googleCloud'
+  }
+];
+
+const bottomProjects: ProjectItem[] = [
+  {
+    title: 'Web Almanac: Privacy',
+    description: 'HTTP Archive report on web privacy, tracking, and consent.',
+    href: 'https://almanac.httparchive.org/en/2024/privacy',
+    logo: 'httpArchive',
+    external: true
   },
   {
     title: 'Google Analytics 4 Data Import',
-    description: 'Automated data pipeline connecting BigQuery to Google Analytics 4 via Cloud Storage and SFTP Gateway.',
+    description: 'Automated BigQuery to GA4 pipeline via Cloud Storage and SFTP.',
     href: '/projects/google_analytics_4_data_import/',
-    category: 'Data Engineering & Pipeline'
+    logo: 'googleAnalytics'
+  }
+];
+
+const datahubDatasets = [
+  {
+    title: 'Safe Browsing',
+    description: 'Threat intelligence from Safe Browsing API v5.',
+    href: '/projects/datahub/safe_browsing/'
   },
   {
-    title: 'Datahub: Safe Browsing',
-    description: 'Hash-based threat intelligence dataset from Google Safe Browsing API v5 available directly in BigQuery.',
-    href: '/projects/datahub/safe_browsing/',
-    category: 'BigQuery Analytics Hub'
+    title: 'Abusive Experience',
+    description: 'Websites reviewed for abusive ad experiences.',
+    href: '/projects/datahub/abusive_experience_report/'
   },
   {
-    title: 'Datahub: Abusive Experience Report',
-    description: 'Dataset offering key compliance insights into websites reviewed for abusive advertising experiences.',
-    href: '/projects/datahub/abusive_experience_report/',
-    category: 'BigQuery Analytics Hub'
-  },
-  {
-    title: 'Datahub: Ad Experience Report',
-    description: 'Ad filtering compliance and Better Ads Standards status across desktop and mobile origins.',
-    href: '/projects/datahub/ad_experience_report/',
-    category: 'BigQuery Analytics Hub'
-  },
-  {
-    title: 'Web Almanac - Privacy',
-    description: 'HTTP Archive annual state of the web report chapter on user privacy, tracking prevention, and consent.',
-    href: 'https://almanac.httparchive.org/en/2024/privacy',
-    category: 'HTTP Archive Research',
-    external: true
+    title: 'Ad Experience',
+    description: 'Better Ads Standards & ad-filtering compliance.',
+    href: '/projects/datahub/ad_experience_report/'
   }
 ];
 ---
@@ -78,17 +89,62 @@ const projects = [
     </div>
 
     <div class="projects-grid">
-      {projects.map((proj) => (
-        <div class="project-card">
-          <a href={proj.href} target={proj.external ? '_blank' : '_self'} rel={proj.external ? 'noopener noreferrer' : ''} class="card-link">
-            <span class="project-category">{proj.category}</span>
-            <h2 class="card-title">
-              {proj.title}
-              {proj.external && <span class="external-arrow">↗</span>}
-            </h2>
-            <p class="card-desc">{proj.description}</p>
-          </a>
+      {topProjects.map((proj) => (
+        <a
+          href={proj.href}
+          class="project-card-link"
+          {...(proj.external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
+        >
+          <article class="project-card">
+            <span class="project-icon" aria-hidden="true" set:html={brandLogos[proj.logo]} />
+            <div class="project-body">
+              <h2 class="card-title">
+                {proj.title}
+                {proj.external && <span class="external-arrow" aria-hidden="true">↗</span>}
+              </h2>
+              <p class="card-desc">{proj.description}</p>
+            </div>
+          </article>
+        </a>
+      ))}
+
+      <article class="project-card project-card--group">
+        <div class="group-header">
+          <span class="project-icon" aria-hidden="true" set:html={brandLogos.analyticsHub} />
+          <div class="project-body">
+            <h2 class="card-title">Datahub</h2>
+            <p class="card-desc">Public datasets on BigQuery Analytics Hub.</p>
+          </div>
         </div>
+        <ul class="dataset-list">
+          {datahubDatasets.map((ds) => (
+            <li>
+              <a href={ds.href} class="dataset-link">
+                <span class="dataset-title">{ds.title}</span>
+                <span class="dataset-desc">{ds.description}</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </article>
+
+      {bottomProjects.map((proj) => (
+        <a
+          href={proj.href}
+          class="project-card-link"
+          {...(proj.external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
+        >
+          <article class="project-card">
+            <span class="project-icon" aria-hidden="true" set:html={brandLogos[proj.logo]} />
+            <div class="project-body">
+              <h2 class="card-title">
+                {proj.title}
+                {proj.external && <span class="external-arrow" aria-hidden="true">↗</span>}
+              </h2>
+              <p class="card-desc">{proj.description}</p>
+            </div>
+          </article>
+        </a>
       ))}
     </div>
   </div>
@@ -113,66 +169,173 @@ const projects = [
 
   .projects-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
-    gap: 1.75rem;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.25rem;
     padding-bottom: 4rem;
   }
 
+  .project-card-link {
+    display: block;
+    text-decoration: none;
+    color: inherit;
+    border-radius: var(--radius-md);
+  }
+
+  .project-card-link:hover {
+    text-decoration: none;
+  }
+
+  .project-card-link:focus-visible,
+  .dataset-link:focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
+  }
+
   .project-card {
+    display: flex;
+    align-items: flex-start;
+    gap: 1rem;
+    height: 100%;
+    padding: 1.25rem;
     background-color: var(--color-bg);
     border: 1px solid var(--color-border);
     border-radius: var(--radius-md);
     transition: var(--transition);
-    overflow: hidden;
   }
 
-  .project-card:hover {
+  .project-card--group {
+    grid-column: 1 / -1;
+    flex-direction: column;
+    gap: 1rem;
+  }
+
+  .group-header {
+    display: flex;
+    align-items: flex-start;
+    gap: 1rem;
+    width: 100%;
+  }
+
+  .project-card-link:hover .project-card {
     border-color: var(--color-accent);
     transform: translateY(-2px);
     box-shadow: var(--shadow-md);
   }
 
-  .card-link {
-    display: block;
-    padding: 1.5rem;
-    text-decoration: none;
-    color: inherit;
-    height: 100%;
+  .project-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 44px;
+    height: 44px;
+    border-radius: var(--radius-md);
+    background-color: var(--color-primary-light);
+    color: var(--color-primary);
+    transition: var(--transition);
   }
 
-  .project-category {
-    font-size: 0.8rem;
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
-    color: var(--color-primary);
-    display: block;
-    margin-bottom: 0.5rem;
+  .project-card-link:hover .project-icon {
+    background-color: var(--color-primary);
+    color: #ffffff;
+  }
+
+  .project-body {
+    min-width: 0;
+    flex: 1;
   }
 
   .card-title {
-    font-size: 1.3rem;
+    font-size: 1.1rem;
+    font-weight: 600;
     line-height: 1.35;
-    margin: 0 0 0.5rem 0;
+    margin: 0 0 0.3rem 0;
     border: none;
     padding: 0;
     color: var(--color-text);
   }
 
-  .project-card:hover .card-title {
+  .project-card-link:hover .card-title {
     color: var(--color-primary);
   }
 
   .external-arrow {
-    font-size: 0.9em;
+    font-size: 0.85em;
     color: var(--color-text-muted);
-    margin-left: 4px;
+    margin-left: 0.25rem;
+    font-weight: 400;
   }
 
   .card-desc {
-    font-size: 0.95rem;
+    font-size: 0.92rem;
     color: var(--color-text-muted);
-    line-height: 1.5;
+    line-height: 1.45;
     margin: 0;
+  }
+
+  .dataset-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    width: 100%;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.75rem;
+  }
+
+  .dataset-link {
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+    height: 100%;
+    padding: 0.75rem 0.9rem;
+    background-color: var(--color-bg-subtle);
+    border: 1px solid var(--color-border-light);
+    border-radius: var(--radius-sm);
+    text-decoration: none;
+    color: inherit;
+    transition: var(--transition);
+  }
+
+  .dataset-link:hover {
+    border-color: var(--color-accent);
+    background-color: var(--color-bg);
+    box-shadow: var(--shadow-sm);
+    text-decoration: none;
+  }
+
+  .dataset-title {
+    font-size: 0.95rem;
+    font-weight: 600;
+    color: var(--color-text);
+  }
+
+  .dataset-link:hover .dataset-title {
+    color: var(--color-primary);
+  }
+
+  .dataset-desc {
+    font-size: 0.85rem;
+    color: var(--color-text-muted);
+    line-height: 1.4;
+  }
+
+  @media (max-width: 720px) {
+    .projects-grid,
+    .dataset-list {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .project-card,
+    .project-icon,
+    .dataset-link {
+      transition: none;
+    }
+
+    .project-card-link:hover .project-card {
+      transform: none;
+    }
   }
 </style>

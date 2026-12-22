@@ -4,6 +4,7 @@ import { getCollection } from 'astro:content';
 import { isPublishedPost } from '../lib/contentFilters';
 import JsonLd from '../components/JsonLd.astro';
 import { personSchema, websiteSchema } from '../lib/structuredData';
+import { brandLogos } from '../lib/brandLogos';
 
 const allPosts = await getCollection('posts');
 const recentPosts = allPosts
@@ -65,18 +66,33 @@ const featuredProjects = [
 
     <section class="proof-strip" aria-label="Credentials and focus areas">
       <a href="https://www.mastheadata.com" target="_blank" rel="noopener noreferrer" class="proof-card">
-        <span class="proof-kicker">Data Observability &amp; FinOps</span>
-        <strong class="proof-title">Masthead Data</strong>
+        <div class="proof-header">
+          <span class="proof-logo" aria-hidden="true" set:html={brandLogos.masthead} />
+          <div class="proof-heading">
+            <span class="proof-kicker">Data Observability &amp; FinOps</span>
+            <strong class="proof-title">Masthead Data</strong>
+          </div>
+        </div>
         <span class="proof-desc">Building data products for BigQuery reliability, pipeline health, and cloud cost governance.</span>
       </a>
       <a href="https://httparchive.org" target="_blank" rel="noopener noreferrer" class="proof-card">
-        <span class="proof-kicker">Web-Scale Research</span>
-        <strong class="proof-title">HTTP Archive</strong>
+        <div class="proof-header">
+          <span class="proof-logo" aria-hidden="true" set:html={brandLogos.httpArchive} />
+          <div class="proof-heading">
+            <span class="proof-kicker">Web-Scale Research</span>
+            <strong class="proof-title">HTTP Archive</strong>
+          </div>
+        </div>
         <span class="proof-desc">Maintaining the open dataset and pipelines tracking how the web is built, across millions of sites.</span>
       </a>
       <a href="/projects/" class="proof-card">
-        <span class="proof-kicker">Open Source &amp; Architecture</span>
-        <strong class="proof-title">BigQuery &amp; AI Agents</strong>
+        <div class="proof-header">
+          <span class="proof-logo" aria-hidden="true" set:html={brandLogos.bigquery} />
+          <div class="proof-heading">
+            <span class="proof-kicker">Open Source &amp; Architecture</span>
+            <strong class="proof-title">BigQuery &amp; AI Agents</strong>
+          </div>
+        </div>
         <span class="proof-desc">Production tools including Google Cloud Radar, public Datahub datasets, and MCP workflows.</span>
       </a>
     </section>
@@ -262,6 +278,45 @@ const featuredProjects = [
     background-color: var(--color-bg);
     box-shadow: var(--shadow-sm);
     text-decoration: none;
+  }
+
+  .proof-header {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin-bottom: 0.25rem;
+  }
+
+  .proof-logo {
+    width: 38px;
+    height: 38px;
+    border-radius: var(--radius-md);
+    background-color: var(--color-primary-light);
+    color: var(--color-primary);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    transition: var(--transition);
+  }
+
+  .proof-card:hover .proof-logo {
+    background-color: var(--color-primary);
+    color: #ffffff;
+  }
+
+  .proof-heading {
+    display: flex;
+    flex-direction: column;
+    gap: 0.1rem;
+    min-width: 0;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .proof-card,
+    .proof-logo {
+      transition: none;
+    }
   }
 
   .proof-kicker {
