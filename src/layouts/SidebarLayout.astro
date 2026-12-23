@@ -25,6 +25,7 @@ interface Props {
   schemaKind?: 'dataset' | 'software' | 'article';
   accessUrl?: string;
   keywords?: string[];
+  license?: string;
   markdownUrl?: string;
 }
 
@@ -40,6 +41,7 @@ const {
   schemaKind = 'article',
   accessUrl,
   keywords = [],
+  license,
   markdownUrl
 } = Astro.props;
 
@@ -50,7 +52,7 @@ const sectionUrl = `${SITE}/${section}/`;
 
 const primarySchema =
   schemaKind === 'dataset'
-    ? datasetSchema({ name: title, description, url: canonicalUrl, accessUrl, keywords })
+    ? datasetSchema({ name: title, description, url: canonicalUrl, accessUrl, keywords, license })
     : schemaKind === 'software'
       ? softwareApplicationSchema({ name: title, description, url: canonicalUrl })
       : techArticleSchema({ headline: title, description, url: canonicalUrl, keywords });

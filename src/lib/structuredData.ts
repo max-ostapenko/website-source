@@ -3,6 +3,12 @@ export const PERSON_ID = `${SITE}/#person`;
 export const WEBSITE_ID = `${SITE}/#website`;
 
 const CONTEXT = 'https://schema.org';
+const PERSON_REF = {
+  '@type': 'Person',
+  '@id': PERSON_ID,
+  name: 'Max Ostapenko',
+  url: `${SITE}/about/`,
+};
 
 export function personSchema() {
   return {
@@ -100,8 +106,8 @@ export function blogPostingSchema({
     ...(datePublished ? { datePublished } : {}),
     ...(image ? { image } : {}),
     ...(keywords && keywords.length > 0 ? { keywords } : {}),
-    author: { '@id': PERSON_ID },
-    publisher: { '@id': PERSON_ID },
+    author: PERSON_REF,
+    publisher: PERSON_REF,
     mainEntityOfPage: url,
   };
 }
@@ -112,12 +118,14 @@ export function datasetSchema({
   url,
   accessUrl,
   keywords,
+  license,
 }: {
   name: string;
   description?: string;
   url: string;
   accessUrl?: string;
   keywords?: string[];
+  license?: string;
 }) {
   return {
     '@context': CONTEXT,
@@ -125,8 +133,9 @@ export function datasetSchema({
     name,
     ...(description ? { description } : {}),
     url,
-    creator: { '@id': PERSON_ID },
+    creator: PERSON_REF,
     isAccessibleForFree: true,
+    ...(license ? { license } : {}),
     ...(keywords && keywords.length > 0 ? { keywords } : {}),
     ...(accessUrl
       ? {
@@ -159,7 +168,7 @@ export function softwareApplicationSchema({
     url,
     applicationCategory: 'DeveloperApplication',
     operatingSystem: 'Web',
-    author: { '@id': PERSON_ID },
+    author: PERSON_REF,
     offers: {
       '@type': 'Offer',
       price: '0',
@@ -185,8 +194,8 @@ export function techArticleSchema({
     headline,
     ...(description ? { description } : {}),
     url,
-    author: { '@id': PERSON_ID },
-    publisher: { '@id': PERSON_ID },
+    author: PERSON_REF,
+    publisher: PERSON_REF,
     ...(keywords && keywords.length > 0 ? { keywords } : {}),
   };
 }

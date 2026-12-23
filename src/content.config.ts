@@ -41,6 +41,7 @@ const projects = defineCollection({
     categories: z.array(z.string()).default([]),
     image: z.string().optional(),
     draft: z.boolean().default(false),
+    license: z.string().url().optional(),
     'code-links': z.array(linkSchema).optional(),
     codeLinks: z.array(linkSchema).optional(),
     'other-links': z.array(linkSchema).optional(),
