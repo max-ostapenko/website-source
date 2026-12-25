@@ -64,19 +64,22 @@ All 9 anchored to verified primary partner/colocation campuses (`approximate: tr
 
 ---
 
-## Batch 6 — Americas / MEA / Africa Colocation & Hybrid (12 sites)
-- `northamerica-northeast1` — Montreal, Quebec, Canada (`operational`, Colocation)
-- `northamerica-northeast2` — Toronto, Canada (`operational`, Colocation)
-- `northamerica-south1` — Querétaro, Mexico (`operational`, Hybrid / Verify)
-- `southamerica-east1` — Osasco, São Paulo, Brazil (`operational`, Colocation)
-- `southamerica-eastX-vinhedo` — Vinhedo, São Paulo, Brazil (`operational`, Hybrid / Verify)
-- `us-west2` — Los Angeles, California, USA (`operational`, Colocation)
-- `us-west3` — Salt Lake City, Utah, USA (`operational`, Colocation)
-- `africa-south1` — Johannesburg, South Africa (`operational`, Colocation)
-- `me-central1` — Doha, Qatar (`operational`, Colocation)
-- `me-central2` — Dammam, Kingdom of Saudi Arabia (`operational`, Colocation)
-- `me-west1` — Tel Aviv, Israel (`operational`, Colocation)
-- `me-westX-kuwait` — Kuwait (`construction`, Hybrid / Verify)
+## Batch 6 — Completed (Colocation / Hybrid, kept Approximate)
+All 12 anchored to verified primary partner/colocation campuses (`approximate: true` retained since multi-zone metro regions span multiple AZ facilities):
+- `northamerica-northeast1` (`45.49744, -73.57111`, operational — Cologix MTL3)
+- `northamerica-northeast2` (`43.650854, -79.361951`, operational — Equinix TR2, 45 Parliament St)
+- `northamerica-south1` (`20.567105, -100.25618`, operational — KIO Networks QRO1, El Marqués)
+- `southamerica-east1` (`-23.491855, -46.777544`, operational — Ascenty SP2/SP3 Osasco)
+- `southamerica-eastX-vinhedo` (`-23.071035, -47.011837`, operational — Ascenty VIN01/02)
+- `us-west2` (`34.047941, -118.255659`, operational — CoreSite LA1 / One Wilshire)
+- `us-west3` (`40.586041, -111.969912`, operational — Aligned SLC-01, West Jordan)
+- `africa-south1` (`-26.137944, 28.197546`, operational — Teraco Isando JB1)
+- `me-central1` (`25.310375, 51.503879`, operational — Ooredoo QDC1 POI; QDC5 unlabeled)
+- `me-central2` (`26.243685, 49.984977`, operational — Gulf Data Hub Dammam 2nd Industrial City; center3 unlabeled)
+- `me-west1` (`32.093126, 34.858683`, operational — MedOne Petah Tikva PT1)
+- `me-westX-kuwait` (`29.2856, 47.818`, `planned` — Al-Sulaibiya; ungraded desert/ag land)
+
+---
 
 ## Batch 7 — APAC / ANZ Colocation & Hybrid (11 sites)
 - `asia-east2` — Hong Kong, Hong Kong (`operational`, Colocation)

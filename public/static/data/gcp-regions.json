@@ -1,9 +1,9 @@
 [
   {
     "id": "africa-south1",
-    "locationName": "Johannesburg, South Africa",
-    "lat": -26.2041,
-    "lng": 28.0473,
+    "locationName": "Johannesburg (Teraco Isando JB1), South Africa",
+    "lat": -26.137944,
+    "lng": 28.197546,
     "approximate": true
   },
   {
@@ -346,66 +346,66 @@
   },
   {
     "id": "me-central1",
-    "locationName": "Doha, Qatar",
-    "lat": 25.2854,
-    "lng": 51.531,
+    "locationName": "Doha (Ooredoo QDC1), Qatar",
+    "lat": 25.310375,
+    "lng": 51.503879,
     "approximate": true
   },
   {
     "id": "me-central2",
-    "locationName": "Dammam, Kingdom of Saudi Arabia",
-    "lat": 26.3927,
-    "lng": 50.1983,
+    "locationName": "Dammam (2nd Industrial City / GDH), Kingdom of Saudi Arabia",
+    "lat": 26.243685,
+    "lng": 49.984977,
     "approximate": true
   },
   {
     "id": "me-west1",
-    "locationName": "Tel Aviv, Israel",
-    "lat": 32.0853,
-    "lng": 34.7818,
+    "locationName": "Tel Aviv (MedOne Petah Tikva), Israel",
+    "lat": 32.093126,
+    "lng": 34.858683,
     "approximate": true
   },
   {
     "id": "me-westX-kuwait",
-    "locationName": "Kuwait",
-    "lat": 29.3759,
-    "lng": 47.9774,
+    "locationName": "Al-Sulaibiya, Kuwait",
+    "lat": 29.2856,
+    "lng": 47.818,
     "approximate": true,
-    "status": "construction"
+    "status": "planned"
   },
   {
     "id": "northamerica-northeast1",
-    "locationName": "Montreal, Quebec, Canada",
-    "lat": 45.5019,
-    "lng": -73.5674,
+    "locationName": "Montreal (Cologix MTL3), Quebec, Canada",
+    "lat": 45.49744,
+    "lng": -73.57111,
     "approximate": true
   },
   {
     "id": "northamerica-northeast2",
-    "locationName": "Toronto, Canada",
-    "lat": 43.6532,
-    "lng": -79.3832,
+    "locationName": "Toronto (Equinix TR2), Canada",
+    "lat": 43.650854,
+    "lng": -79.361951,
     "approximate": true
   },
   {
     "id": "northamerica-south1",
-    "locationName": "Querétaro, Mexico",
-    "lat": 20.5888,
-    "lng": -100.3899,
+    "locationName": "Querétaro (KIO QRO1), Mexico",
+    "lat": 20.567105,
+    "lng": -100.25618,
     "approximate": true
   },
   {
     "id": "southamerica-east1",
-    "locationName": "Osasco, São Paulo, Brazil",
-    "lat": -23.5505,
-    "lng": -46.6333,
+    "locationName": "Osasco (Ascenty SP2/SP3), São Paulo, Brazil",
+    "lat": -23.491855,
+    "lng": -46.777544,
     "approximate": true
   },
   {
     "id": "southamerica-eastX-vinhedo",
-    "locationName": "Vinhedo, São Paulo, Brazil",
-    "lat": -23.03,
-    "lng": -46.975,
+    "locationName": "Vinhedo (Ascenty VIN01/02), São Paulo, Brazil",
+    "lat": -23.071035,
+    "lng": -47.011837,
     "approximate": true
   },
   {
@@ -732,16 +732,16 @@
   },
   {
     "id": "us-west2",
-    "locationName": "Los Angeles, California, USA",
-    "lat": 34.0522,
-    "lng": -118.2437,
+    "locationName": "Los Angeles (CoreSite LA1 / One Wilshire), California, USA",
+    "lat": 34.047941,
+    "lng": -118.255659,
     "approximate": true
   },
   {
     "id": "us-west3",
-    "locationName": "Salt Lake City, Utah, USA",
-    "lat": 40.7608,
-    "lng": -111.891,
+    "locationName": "Salt Lake City (Aligned SLC-01, West Jordan), Utah, USA",
+    "lat": 40.586041,
+    "lng": -111.969912,
     "approximate": true
   },
   {
