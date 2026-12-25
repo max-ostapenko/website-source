@@ -1,6 +1,9 @@
 # Approximate Regions Triage Backlog
 
-Current dataset snapshot: **113 total** (**63 Exact**, **50 Approximate**).
+Current dataset snapshot: **113 total** (**63 Exact**, **50 Approximate**).  
+**All 7 initial triage batches are complete!** Remaining `approximate: true` entries are either:
+- **Multi-zone colocation metro regions** (anchored to a verified primary host/partner campus), or
+- **Imagery-gated `planned` / `construction` parcels** (re-check periodically as newer satellite imagery lands).
 
 ## Batch 1 — Completed / Imagery-Gated
 Promoted to Exact:
@@ -81,18 +84,21 @@ All 12 anchored to verified primary partner/colocation campuses (`approximate: t
 
 ---
 
-## Batch 7 — APAC / ANZ Colocation & Hybrid (11 sites)
-- `asia-east2` — Hong Kong, Hong Kong (`operational`, Colocation)
-- `asia-northeast1` — Koto-Ku, Tokyo, Japan (`operational`, Colocation)
-- `asia-northeast2` — Osaka, Japan (`operational`, Colocation)
-- `asia-northeast3` — Seoul, South Korea (`operational`, Colocation)
-- `asia-south1` — Mumbai, India (`operational`, Colocation)
-- `asia-south2` — Delhi, India (`operational`, Colocation)
-- `asia-southeast2` — Jakarta, Indonesia (`operational`, Colocation)
-- `asia-southeast3` — Bangkok, Thailand (`operational`, Hybrid / Verify)
-- `australia-southeast1` — Sydney, Australia (`operational`, Colocation)
-- `australia-southeast2` — Melbourne, Australia (`operational`, Colocation)
-- `australia-southeastX-auckland` — Auckland, New Zealand (`construction`, Hybrid / Verify)
+## Batch 7 — Completed (Colocation / Hybrid, kept Approximate)
+All 11 anchored to verified primary partner/colocation campuses (`approximate: true` retained since multi-zone metro regions span multiple AZ facilities):
+- `asia-east2` (`22.266065, 114.246628`, operational — MEGA-i Chai Wan, Hong Kong)
+- `asia-northeast1` (`35.688373, 139.765809`, operational — Equinix TY4 Otemachi, Tokyo)
+- `asia-northeast2` (`34.694779, 135.492125`, operational — NTT Telepark Dojima Bldg 2, Osaka)
+- `asia-northeast3` (`37.583063, 126.886938`, operational — Equinix SL1 Mapo-gu, Seoul)
+- `asia-south1` (`19.113963, 72.892902`, operational — Equinix MB1 / Boomerang, Mumbai)
+- `asia-south2` (`28.552504, 77.483199`, operational — Yotta D1 Greater Noida, Delhi NCR)
+- `asia-southeast2` (`-6.304523, 107.097716`, operational — DCI Indonesia H1 / MM2100 Cibitung, Jakarta)
+- `asia-southeast3` (`13.663224, 100.651703`, operational — TCC Technology BNDC, Bang Na, Bangkok)
+- `australia-southeast1` (`-33.918205, 151.189362`, operational — Equinix SY4 Alexandria, Sydney)
+- `australia-southeast2` (`-37.821708, 144.915592`, operational — Equinix ME1/ME2 Port Melbourne)
+- `australia-southeastX-auckland` (`-36.614482, 174.664079`, `planned` — CDC Silverdale; host campus built, GCP region not yet GA)
+
+---
 
 ## TDC Bulk Diff Additions — Completed / Imagery-Gated
 Added & Exact:

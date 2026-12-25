@@ -14,9 +14,9 @@
   },
   {
     "id": "asia-east2",
-    "locationName": "Hong Kong, Hong Kong",
-    "lat": 22.3193,
-    "lng": 114.1694,
+    "locationName": "Hong Kong (MEGA-i Chai Wan), Hong Kong",
+    "lat": 22.266065,
+    "lng": 114.246628,
     "approximate": true
   },
   {
@@ -43,37 +43,37 @@
   },
   {
     "id": "asia-northeast1",
-    "locationName": "Koto-Ku, Tokyo, Japan",
-    "lat": 35.6895,
-    "lng": 139.6917,
+    "locationName": "Tokyo (Equinix TY4 Otemachi), Japan",
+    "lat": 35.688373,
+    "lng": 139.765809,
     "approximate": true
   },
   {
     "id": "asia-northeast2",
-    "locationName": "Osaka, Japan",
-    "lat": 34.6937,
-    "lng": 135.5023,
+    "locationName": "Osaka (NTT Telepark Dojima Bldg 2), Japan",
+    "lat": 34.694779,
+    "lng": 135.492125,
     "approximate": true
   },
   {
     "id": "asia-northeast3",
-    "locationName": "Seoul, South Korea",
-    "lat": 37.5665,
-    "lng": 126.978,
+    "locationName": "Seoul (Equinix SL1 Mapo-gu), South Korea",
+    "lat": 37.583063,
+    "lng": 126.886938,
     "approximate": true
   },
   {
     "id": "asia-south1",
-    "locationName": "Mumbai, India",
-    "lat": 19.076,
-    "lng": 72.8777,
+    "locationName": "Mumbai (Equinix MB1 / Boomerang), India",
+    "lat": 19.113963,
+    "lng": 72.892902,
     "approximate": true
   },
   {
     "id": "asia-south2",
-    "locationName": "Delhi, India",
-    "lat": 28.7041,
-    "lng": 77.1025,
+    "locationName": "Delhi NCR (Yotta D1, Greater Noida), India",
+    "lat": 28.552504,
+    "lng": 77.483199,
     "approximate": true
   },
   {
@@ -90,16 +90,16 @@
   },
   {
     "id": "asia-southeast2",
-    "locationName": "Jakarta, Indonesia",
-    "lat": -6.2088,
-    "lng": 106.8456,
+    "locationName": "Jakarta (DCI Indonesia H1, MM2100 Cibitung), Indonesia",
+    "lat": -6.304523,
+    "lng": 107.097716,
     "approximate": true
   },
   {
     "id": "asia-southeast3",
-    "locationName": "Bangkok, Thailand",
-    "lat": 13.7563,
-    "lng": 100.5018,
+    "locationName": "Bangkok (TCC Technology BNDC), Thailand",
+    "lat": 13.663224,
+    "lng": 100.651703,
     "approximate": true
   },
   {
@@ -127,25 +127,25 @@
   },
   {
     "id": "australia-southeast1",
-    "locationName": "Sydney, Australia",
-    "lat": -33.8688,
-    "lng": 151.2093,
+    "locationName": "Sydney (Equinix SY4 Alexandria), Australia",
+    "lat": -33.918205,
+    "lng": 151.189362,
     "approximate": true
   },
   {
     "id": "australia-southeast2",
-    "locationName": "Melbourne, Australia",
-    "lat": -37.8136,
-    "lng": 144.9631,
+    "locationName": "Melbourne (Equinix ME1/ME2 Port Melbourne), Australia",
+    "lat": -37.821708,
+    "lng": 144.915592,
     "approximate": true
   },
   {
     "id": "australia-southeastX-auckland",
-    "locationName": "Auckland, New Zealand",
-    "lat": -36.8485,
-    "lng": 174.7633,
+    "locationName": "Auckland (CDC Silverdale), New Zealand",
+    "lat": -36.614482,
+    "lng": 174.664079,
     "approximate": true,
-    "status": "construction"
+    "status": "planned"
   },
   {
     "id": "europe-central2",
