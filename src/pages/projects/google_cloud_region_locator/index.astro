@@ -47,7 +47,7 @@ const related = await getRelated({
       <p class="page-desc">Interactive map showing Google Cloud data centers across the globe.</p>
 
       <Callout type="note">
-        Green markers are operational and amber markers are under construction. Solid dots mark exact coordinates; dashed rings mark approximate coordinates. Know the exact coordinates? <a href="https://github.com/max-ostapenko/website-source/issues/new" target="_blank" rel="noopener noreferrer">Contribute coordinates on GitHub</a>.
+        Green markers are operational, amber markers are under construction, and purple markers are planned. Solid dots mark exact coordinates; dashed rings mark approximate coordinates. Know the exact coordinates? <a href="https://github.com/max-ostapenko/website-source/issues/new" target="_blank" rel="noopener noreferrer">Contribute coordinates on GitHub</a>.
       </Callout>
     </div>
 
@@ -72,6 +72,7 @@ const related = await getRelated({
             <option value="">All Statuses</option>
             <option value="operational">Operational</option>
             <option value="construction">Construction</option>
+            <option value="planned">Planned</option>
           </select>
           <label class="sr-only" for="region-search">Search regions</label>
           <input
@@ -100,7 +101,8 @@ const related = await getRelated({
             {sortedRegions.map((region) => {
               const continent = getContinent(region.id);
               const status = getRegionStatus(region);
-              const statusLabel = status === 'construction' ? 'Construction' : 'Operational';
+              const statusLabel =
+                status === 'planned' ? 'Planned' : status === 'construction' ? 'Construction' : 'Operational';
               const precision = region.approximate ? 'Approximate' : 'Exact';
               return (
                 <tr
@@ -288,6 +290,11 @@ const related = await getRelated({
   .status-badge.construction {
     background-color: #fef7e0;
     color: #b06000;
+  }
+
+  .status-badge.planned {
+    background-color: #f3e8fd;
+    color: #7627bb;
   }
 
   .precision-badge.exact {

@@ -9,9 +9,8 @@
   {
     "id": "asia-east1",
     "locationName": "Changhua County, Taiwan",
-    "lat": 23.9654991,
-    "lng": 120.4720765,
-    "approximate": true
+    "lat": 24.139163,
+    "lng": 120.424861
   },
   {
     "id": "asia-east2",
@@ -29,17 +28,18 @@
   {
     "id": "asia-eastX-tainan-city",
     "locationName": "Tainan City, Taiwan",
-    "lat": 22.9997,
-    "lng": 120.227,
-    "approximate": true
+    "lat": 23.032005,
+    "lng": 120.13697,
+    "approximate": true,
+    "status": "planned"
   },
   {
     "id": "asia-eastX-yunlin-county",
     "locationName": "Yunlin County, Taiwan",
-    "lat": 23.7081,
-    "lng": 120.543,
+    "lat": 23.723163,
+    "lng": 120.504071,
     "approximate": true,
-    "status": "construction"
+    "status": "planned"
   },
   {
     "id": "asia-northeast1",
@@ -105,26 +105,25 @@
   {
     "id": "asia-southeastX-chonburi",
     "locationName": "Chonburi, Thailand",
-    "lat": 13.2016,
-    "lng": 101.2523,
+    "lat": 13.0948,
+    "lng": 101.1081,
     "approximate": true,
-    "status": "construction"
+    "status": "planned"
   },
   {
     "id": "asia-southeastX-malaysia",
-    "locationName": "Selangor, Malaysia",
-    "lat": 4.2105,
-    "lng": 101.9758,
-    "approximate": true,
+    "locationName": "Elmina Business Park, Selangor, Malaysia",
+    "lat": 3.222513,
+    "lng": 101.517405,
     "status": "construction"
   },
   {
     "id": "asia-southX-visakhapatnam",
-    "locationName": "Visakhapatnam, Andhra Pradesh, India",
-    "lat": 17.6868,
-    "lng": 83.2185,
+    "locationName": "Tarluvada (Visakhapatnam), Andhra Pradesh, India",
+    "lat": 17.897742,
+    "lng": 83.322064,
     "approximate": true,
-    "status": "construction"
+    "status": "planned"
   },
   {
     "id": "australia-southeast1",
@@ -150,9 +149,9 @@
   },
   {
     "id": "europe-central2",
-    "locationName": "Warsaw, Poland",
-    "lat": 52.2297,
-    "lng": 21.0122,
+    "locationName": "Warsaw (Atman WAW-1), Poland",
+    "lat": 52.236467,
+    "lng": 21.116726,
     "approximate": true
   },
   {
@@ -163,9 +162,9 @@
   },
   {
     "id": "europe-north2",
-    "locationName": "Stockholm, Sweden",
-    "lat": 60.1282,
-    "lng": 18.6435,
+    "locationName": "Stockholm (Equinix SK1), Sweden",
+    "lat": 59.362826,
+    "lng": 17.955618,
     "approximate": true
   },
   {
@@ -177,26 +176,25 @@
   {
     "id": "europe-northX-horndal",
     "locationName": "Horndal, Sweden",
-    "lat": 60.2994,
-    "lng": 16.4167,
-    "approximate": true,
+    "lat": 60.316,
+    "lng": 16.405,
     "status": "construction"
   },
   {
     "id": "europe-northX-kajaani",
-    "locationName": "Kajaani, Finland",
-    "lat": 64.2273,
-    "lng": 27.7285,
+    "locationName": "Otanmäki (Kajaani), Finland",
+    "lat": 64.111,
+    "lng": 27.105,
     "approximate": true,
-    "status": "construction"
+    "status": "planned"
   },
   {
     "id": "europe-northX-muhos",
-    "locationName": "Muhos, Finland",
-    "lat": 64.8081,
-    "lng": 25.9931,
+    "locationName": "Pyhänsivu (Muhos), Finland",
+    "lat": 64.835695,
+    "lng": 26.128382,
     "approximate": true,
-    "status": "construction"
+    "status": "planned"
   },
   {
     "id": "europe-northX-skien",
@@ -206,19 +204,19 @@
   },
   {
     "id": "europe-northX-vaala",
-    "locationName": "Vaala, Finland",
-    "lat": 64.5492,
-    "lng": 26.8406,
+    "locationName": "Nuojua (Vaala), Finland",
+    "lat": 64.5795,
+    "lng": 26.693,
     "approximate": true,
-    "status": "construction"
+    "status": "planned"
   },
   {
     "id": "europe-southeastX-ankara",
-    "locationName": "Ankara, Türkiye",
-    "lat": 39.9334,
-    "lng": 32.8597,
+    "locationName": "Ankara (Turkcell Temelli), Türkiye",
+    "lat": 39.798156,
+    "lng": 32.419173,
     "approximate": true,
-    "status": "construction"
+    "status": "planned"
   },
   {
     "id": "europe-southwest1",
@@ -228,11 +226,11 @@
   },
   {
     "id": "europe-southX-athens",
-    "locationName": "Athens, Greece",
-    "lat": 37.9838,
-    "lng": 23.7275,
+    "locationName": "Athens (Koropi / Digital Realty), Greece",
+    "lat": 37.871147,
+    "lng": 23.870759,
     "approximate": true,
-    "status": "construction"
+    "status": "planned"
   },
   {
     "id": "europe-west1",
@@ -242,9 +240,9 @@
   },
   {
     "id": "europe-west10",
-    "locationName": "Berlin, Germany",
-    "lat": 52.2733263,
-    "lng": 13.5905272,
+    "locationName": "Berlin (NTT BER1), Germany",
+    "lat": 52.538207,
+    "lng": 13.237968,
     "approximate": true
   },
   {
@@ -255,14 +253,14 @@
   },
   {
     "id": "europe-west2",
-    "locationName": "London, United Kingdom",
-    "lat": 51.5074,
-    "lng": -0.1278,
+    "locationName": "London (Equinix Slough LD5), United Kingdom",
+    "lat": 51.522463,
+    "lng": -0.62905,
     "approximate": true
   },
   {
     "id": "europe-west3",
-    "locationName": "Frankfurt, Germany",
+    "locationName": "Hanau (Frankfurt), Germany",
     "lat": 50.1225,
     "lng": 8.974167
   },
@@ -280,32 +278,32 @@
   },
   {
     "id": "europe-west6",
-    "locationName": "Zürich, Switzerland",
-    "lat": 47.445833,
-    "lng": 8.210833,
+    "locationName": "Zürich (Green Lupfig), Switzerland",
+    "lat": 47.446408,
+    "lng": 8.210975,
     "approximate": true
   },
   {
     "id": "europe-west8",
-    "locationName": "Milan, Italy",
-    "lat": 45.4642,
-    "lng": 9.19,
+    "locationName": "Milan (Noovle / TIM Cassina de' Pecchi), Italy",
+    "lat": 45.504668,
+    "lng": 9.349725,
     "approximate": true
   },
   {
     "id": "europe-west9",
-    "locationName": "Paris, France",
-    "lat": 48.8566,
-    "lng": 2.3522,
+    "locationName": "Paris (Equinix PA2/PA3 Saint-Denis), France",
+    "lat": 48.92759,
+    "lng": 2.35165,
     "approximate": true
   },
   {
     "id": "europe-westX-dietzenbach",
     "locationName": "Dietzenbach, Germany",
-    "lat": 50.0173,
-    "lng": 8.787,
+    "lat": 50.008,
+    "lng": 8.792,
     "approximate": true,
-    "status": "construction"
+    "status": "planned"
   },
   {
     "id": "europe-westX-dublin",
@@ -315,10 +313,9 @@
   },
   {
     "id": "europe-westX-farciennes",
-    "locationName": "Farciennes, Belgium",
-    "lat": 50.431226,
-    "lng": 4.547609,
-    "approximate": true,
+    "locationName": "Farciennes (Charleroi SAM 3A), Belgium",
+    "lat": 50.4372,
+    "lng": 4.573,
     "status": "construction"
   },
   {
@@ -416,7 +413,8 @@
     "locationName": "Cerrillos, Santiago, Chile",
     "lat": -33.520556,
     "lng": -70.721667,
-    "approximate": true
+    "approximate": true,
+    "status": "planned"
   },
   {
     "id": "southamerica-westX-canelones",
@@ -464,24 +462,44 @@
   {
     "id": "us-centralX-kansas-city",
     "locationName": "Kansas City, Missouri, USA",
-    "lat": 39.0997,
-    "lng": -94.5786,
-    "approximate": true,
+    "lat": 39.174524,
+    "lng": -94.461885,
     "status": "construction"
   },
   {
     "id": "us-centralX-lincoln",
     "locationName": "Lincoln, Nebraska, USA",
-    "lat": 40.901,
-    "lng": -96.6485,
+    "lat": 40.905172,
+    "lng": -96.654211,
     "status": "construction"
+  },
+  {
+    "id": "us-centralX-omaha",
+    "locationName": "Omaha, Nebraska, USA",
+    "lat": 41.3386,
+    "lng": -96.0883
   },
   {
     "id": "us-centralX-pine-island",
     "locationName": "Pine Island, Minnesota, USA",
-    "lat": 44.2008,
-    "lng": -92.6463,
+    "lat": 44.22483,
+    "lng": -92.6442,
     "approximate": true,
+    "status": "planned"
+  },
+  {
+    "id": "us-centralX-project-clydesdale",
+    "locationName": "Project Clydesdale (Owasso), Oklahoma, USA",
+    "lat": 36.273761,
+    "lng": -95.90849,
+    "approximate": true,
+    "status": "planned"
+  },
+  {
+    "id": "us-centralX-project-mica",
+    "locationName": "Project Mica (12701 N Arrowhead Trafficway), Kansas City, Missouri, USA",
+    "lat": 39.320373,
+    "lng": -94.578824,
     "status": "construction"
   },
   {
@@ -493,18 +511,17 @@
   {
     "id": "us-centralX-stillwater",
     "locationName": "Stillwater, Oklahoma, USA",
-    "lat": 36.1436,
-    "lng": -97.0517,
-    "approximate": true,
+    "lat": 36.171469,
+    "lng": -97.039187,
     "status": "construction"
   },
   {
     "id": "us-centralX-west-memphis",
     "locationName": "West Memphis, Arkansas, USA",
-    "lat": 35.1465,
-    "lng": -90.1848,
+    "lat": 35.108877,
+    "lng": -90.216323,
     "approximate": true,
-    "status": "construction"
+    "status": "planned"
   },
   {
     "id": "us-east1-1",
@@ -537,6 +554,24 @@
     "lng": -85.0422
   },
   {
+    "id": "us-eastX-lake-mariner",
+    "locationName": "Lake Mariner Data Center (Barker), New York, USA",
+    "lat": 43.3595,
+    "lng": -78.605
+  },
+  {
+    "id": "us-eastX-lancaster",
+    "locationName": "Lancaster, Ohio, USA",
+    "lat": 39.7206,
+    "lng": -82.6884
+  },
+  {
+    "id": "us-eastX-mango-farms",
+    "locationName": "Google Mango Farms (Bristow), Virginia, USA",
+    "lat": 38.776352,
+    "lng": -77.585683
+  },
+  {
     "id": "us-eastX-new-albany",
     "locationName": "New Albany, Ohio, USA",
     "lat": 40.061389,
@@ -550,11 +585,34 @@
     "status": "construction"
   },
   {
+    "id": "us-eastX-project-louie",
+    "locationName": "Project Louie (Monroe Township), Indiana, USA",
+    "lat": 39.592748,
+    "lng": -86.463433,
+    "approximate": true,
+    "status": "planned"
+  },
+  {
+    "id": "us-eastX-project-maize",
+    "locationName": "Project Maize (Michigan City), Indiana, USA",
+    "lat": 41.713526,
+    "lng": -86.842885,
+    "status": "construction"
+  },
+  {
     "id": "us-eastX-project-peanut",
     "locationName": "Project Peanut (Bermuda Hundred), Chesterfield County, Virginia, USA",
     "lat": 37.346461,
     "lng": -77.305963,
     "status": "construction"
+  },
+  {
+    "id": "us-eastX-project-raspberry",
+    "locationName": "Project Raspberry (Daleville), Virginia, USA",
+    "lat": 37.44555,
+    "lng": -79.9223,
+    "approximate": true,
+    "status": "planned"
   },
   {
     "id": "us-eastX-project-skye",
@@ -566,8 +624,8 @@
   {
     "id": "us-eastX-ridgeville",
     "locationName": "Ridgeville, South Carolina, USA",
-    "lat": 36.962,
-    "lng": -80.3064,
+    "lat": 32.9575,
+    "lng": -80.3095,
     "status": "construction"
   },
   {
@@ -598,10 +656,10 @@
   {
     "id": "us-southeastX-columbia-county",
     "locationName": "Columbia County, Georgia, USA",
-    "lat": 33.55,
-    "lng": -82.26,
+    "lat": 33.51421,
+    "lng": -82.34112,
     "approximate": true,
-    "status": "construction"
+    "status": "planned"
   },
   {
     "id": "us-southeastX-lenoir",
@@ -610,50 +668,61 @@
     "lng": -81.547383
   },
   {
+    "id": "us-southeastX-project-pegasus",
+    "locationName": "Project Pegasus (411 Pegasus Pkwy, LaGrange), Georgia, USA",
+    "lat": 32.985152,
+    "lng": -85.055593,
+    "status": "construction"
+  },
+  {
     "id": "us-southeastX-widows-creek",
     "locationName": "Widows Creek (Bridgeport), Alabama, USA",
     "lat": 34.913444,
     "lng": -85.748083
   },
   {
-    "id": "us-southX-lueders",
-    "locationName": "Lueders Campus, Haskell County, Texas, USA",
-    "lat": 32.7951,
-    "lng": -99.6245,
-    "approximate": true,
-    "status": "construction"
-  },
-  {
     "id": "us-southX-meitner-energy-center",
-    "locationName": "Meitner Energy Center (Pampa), Gray County, Texas, USA",
-    "lat": 35.5362,
-    "lng": -100.9599,
-    "approximate": true,
+    "locationName": "Meitner Energy Center (PKN / 8830 Co Rd 21), Miami, Texas, USA",
+    "lat": 35.589576,
+    "lng": -100.717894,
     "status": "construction"
   },
   {
     "id": "us-southX-project-goodnight",
-    "locationName": "Project Goodnight (Claude), Armstrong County, Texas, USA",
-    "lat": 35.1095,
-    "lng": -101.3638,
-    "approximate": true,
+    "locationName": "Project Goodnight (10001 Lima Rd, Claude), Armstrong County, Texas, USA",
+    "lat": 35.018445,
+    "lng": -101.311516,
+    "status": "construction"
+  },
+  {
+    "id": "us-southX-project-journey",
+    "locationName": "Project Journey (1362 Red Creek Rd, Haskell), Texas, USA",
+    "lat": 33.135277,
+    "lng": -99.567624,
     "status": "construction"
   },
   {
     "id": "us-southX-project-rise",
-    "locationName": "Project Rise (Vernon), Wilbarger County, Texas, USA",
-    "lat": 34.1545,
-    "lng": -99.289,
+    "locationName": "Project Rise (Vernon / Oklaunion), Wilbarger County, Texas, USA",
+    "lat": 34.0735,
+    "lng": -99.1494,
     "approximate": true,
     "status": "construction"
   },
   {
     "id": "us-southX-project-thelma",
-    "locationName": "Project Thelma (Haskell), Haskell County, Texas, USA",
-    "lat": 33.1584,
-    "lng": -99.7331,
-    "approximate": true,
+    "locationName": "Project Thelma / Lueders (GCTHM, 10357 Loop Rd), Haskell County, Texas, USA",
+    "lat": 32.992113,
+    "lng": -99.578608,
     "status": "construction"
+  },
+  {
+    "id": "us-southX-river-bend",
+    "locationName": "Hut 8 River Bend (St. Francisville), Louisiana, USA",
+    "lat": 30.757864,
+    "lng": -91.330917,
+    "approximate": true,
+    "status": "planned"
   },
   {
     "id": "us-west1",
@@ -684,17 +753,16 @@
   {
     "id": "us-westX-cheyenne",
     "locationName": "Cheyenne, Wyoming, USA",
-    "lat": 41.14,
-    "lng": -104.8202,
+    "lat": 41.031694,
+    "lng": -104.7964,
     "approximate": true,
-    "status": "construction"
+    "status": "planned"
   },
   {
     "id": "us-westX-mesa",
     "locationName": "Mesa, Arizona, USA",
-    "lat": 33.3431,
-    "lng": -111.6716,
-    "approximate": true
+    "lat": 33.35326,
+    "lng": -111.673903
   },
   {
     "id": "us-westX-reno",

@@ -14,6 +14,7 @@ const continentGroups = groupRegionsByContinent(regions);
         <div class="legend-row">
           <span class="legend-item"><span class="marker-dot operational exact"></span> Operational</span>
           <span class="legend-item"><span class="marker-dot construction exact"></span> Construction</span>
+          <span class="legend-item"><span class="marker-dot planned exact"></span> Planned</span>
         </div>
         <div class="legend-row">
           <span class="legend-item"><span class="marker-dot neutral exact"></span> Exact</span>
@@ -51,11 +52,12 @@ const continentGroups = groupRegionsByContinent(regions);
                 {groupRegions.map((region) => {
                   const status = getRegionStatus(region);
                   const precision = region.approximate ? 'approximate' : 'exact';
-                  const statusLabel = status === 'construction' ? 'Under construction' : 'Operational';
+                  const statusLabel =
+                    status === 'planned' ? 'Planned' : status === 'construction' ? 'Under construction' : 'Operational';
                   const precisionLabel = region.approximate ? 'Approximate location' : 'Exact location';
                   return (
                   <div
-                    class={`region-item${region.approximate ? ' approximate' : ''}${status === 'construction' ? ' construction' : ''}`}
+                    class={`region-item${region.approximate ? ' approximate' : ''}${status === 'construction' ? ' construction' : ''}${status === 'planned' ? ' planned' : ''}`}
                     data-region-id={region.id}
                     data-search={`${region.id} ${region.locationName} ${status} ${precision}`.toLowerCase()}
                   >
@@ -198,6 +200,8 @@ const continentGroups = groupRegionsByContinent(regions);
   .region-marker-badge.operational { --dot-color: #34a853; }
   .marker-dot.construction,
   .region-marker-badge.construction { --dot-color: #f29900; }
+  .marker-dot.planned,
+  .region-marker-badge.planned { --dot-color: #8430ce; }
   .marker-dot.neutral,
   .region-marker-badge.neutral { --dot-color: #5f6368; }
   .marker-dot.exact,
@@ -477,7 +481,7 @@ const continentGroups = groupRegionsByContinent(regions);
     lat: number;
     lng: number;
     approximate?: boolean;
-    status?: 'operational' | 'construction';
+    status?: 'operational' | 'construction' | 'planned';
   }
 
   let gcpRegions: GcpRegion[] = [];
@@ -666,10 +670,11 @@ const continentGroups = groupRegionsByContinent(regions);
     meta.style.fontSize = '11px';
 
     const statusSpan = document.createElement('span');
+    const isPlanned = region.status === 'planned';
     const isConstruction = region.status === 'construction';
-    statusSpan.style.color = isConstruction ? '#b06000' : '#137333';
+    statusSpan.style.color = isPlanned ? '#7627bb' : isConstruction ? '#b06000' : '#137333';
     statusSpan.style.fontWeight = '600';
-    statusSpan.textContent = isConstruction ? 'Under construction' : 'Operational';
+    statusSpan.textContent = isPlanned ? 'Planned' : isConstruction ? 'Under construction' : 'Operational';
     meta.appendChild(statusSpan);
 
     const sep = document.createElement('span');
@@ -725,9 +730,10 @@ const continentGroups = groupRegionsByContinent(regions);
     });
 
     gcpRegions.forEach((region) => {
+      const isPlanned = region.status === 'planned';
       const isConstruction = region.status === 'construction';
       const isApprox = Boolean(region.approximate);
-      const statusColor = isConstruction ? '#f29900' : '#34a853';
+      const statusColor = isPlanned ? '#8430ce' : isConstruction ? '#f29900' : '#34a853';
 
       const marker = L.circleMarker([region.lat, region.lng], isApprox
         ? {

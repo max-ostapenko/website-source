@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 
-export type RegionStatus = 'operational' | 'construction';
+export type RegionStatus = 'operational' | 'construction' | 'planned';
 
 export interface GcpRegion {
   id: string;
