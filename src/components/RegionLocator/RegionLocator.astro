@@ -17,7 +17,7 @@ const sortedRegions = continentGroups.flatMap((g) => g.regions);
 ---
 
 <div class="region-locator-dashboard">
-  <!-- Unified Filter & View Toolbar -->
+  <!-- Unified Single-Row Filter & View Toolbar -->
   <div class="locator-toolbar" role="region" aria-label="Filter and view controls">
     <div class="toolbar-primary">
       <div class="toolbar-search-wrap">
@@ -26,7 +26,7 @@ const sortedRegions = continentGroups.flatMap((g) => g.regions);
           id="region-search"
           type="search"
           class="toolbar-search-input"
-          placeholder={`Search ${regions.length} regions, cities, or codenames…`}
+          placeholder={`Search ${regions.length} regions, cities, or accelerators…`}
           aria-label="Search Google Cloud regions"
         />
       </div>
@@ -39,27 +39,44 @@ const sortedRegions = continentGroups.flatMap((g) => g.regions);
         ))}
       </select>
 
-      <label class="sr-only" for="role-filter">Filter by GCP role</label>
+      <label class="sr-only" for="phase-filter">Filter by phase</label>
+      <select id="phase-filter" class="toolbar-select">
+        <option value="">All Phases</option>
+        <option value="operational">Operational</option>
+        <option value="construction">Construction</option>
+        <option value="planned">Planned</option>
+      </select>
+
+      <label class="sr-only" for="role-filter">Filter by type</label>
       <select id="role-filter" class="toolbar-select">
-        <option value="">All Roles</option>
+        <option value="">All Types</option>
         <option value="public-region">GCP Region</option>
         <option value="specialized-region">GCP AI / Specialized</option>
         <option value="announced-region">Announced GCP Region</option>
         <option value="google-dc">Google Data Center</option>
       </select>
 
-      <label class="sr-only" for="color-mode-select">Color map markers by</label>
-      <select id="color-mode-select" class="toolbar-select">
-        <option value="phase">Color: Phase</option>
-        <option value="energy">Color: Energy (CFE%)</option>
-        <option value="ownership">Color: Ownership</option>
-        <option value="role">Color: GCP Role</option>
-        <option value="accelerators">Color: Accelerators</option>
+      <label class="sr-only" for="ownership-filter">Filter by ownership</label>
+      <select id="ownership-filter" class="toolbar-select">
+        <option value="">All Ownership</option>
+        <option value="self-built">Self-built</option>
+        <option value="colocation">Colocation</option>
+        <option value="partner">Partner</option>
       </select>
+
+      <button
+        id="precision-filter-btn"
+        type="button"
+        class="filter-chip"
+        data-filter-precision="exact"
+        aria-pressed="false"
+      >
+        Exact only
+      </button>
 
       <div class="toolbar-meta">
         <span id="filter-count-label" class="filter-count-label" role="status" aria-live="polite">
-          Showing {regions.length} of {regions.length}
+          {regions.length} / {regions.length}
         </span>
         <button id="clear-filters-btn" type="button" class="clear-filters-btn" hidden>
           Clear
@@ -87,42 +104,6 @@ const sortedRegions = continentGroups.flatMap((g) => g.regions);
         >
           Table
         </button>
-      </div>
-    </div>
-
-    <div class="toolbar-chips" role="group" aria-label="Filter regions by phase, precision, and ownership">
-      <div class="filter-chip-group">
-        <button type="button" class="filter-chip" data-filter-phase="operational" aria-pressed="false">
-          Operational
-        </button>
-        <button type="button" class="filter-chip" data-filter-phase="construction" aria-pressed="false">
-          Construction
-        </button>
-        <button type="button" class="filter-chip" data-filter-phase="planned" aria-pressed="false">
-          Planned
-        </button>
-      </div>
-
-      <span class="chip-divider" aria-hidden="true"></span>
-
-      <div class="filter-chip-group">
-        <button type="button" class="filter-chip" data-filter-precision="exact" aria-pressed="false">
-          Exact only
-        </button>
-        <button type="button" class="filter-chip" data-filter-ownership="self-built" aria-pressed="false">
-          Self-built
-        </button>
-        <button type="button" class="filter-chip" data-filter-ownership="colocation" aria-pressed="false">
-          Colocation
-        </button>
-        <button type="button" class="filter-chip" data-filter-ownership="partner" aria-pressed="false">
-          Partner
-        </button>
-      </div>
-
-      <div class="legend-hint" aria-hidden="true">
-        <span class="legend-item"><span class="marker-dot neutral exact"></span> Exact</span>
-        <span class="legend-item"><span class="marker-dot neutral approximate"></span> Approx</span>
       </div>
     </div>
   </div>
@@ -250,7 +231,22 @@ const sortedRegions = continentGroups.flatMap((g) => g.regions);
         </div>
 
         <div id="leaflet-map" class="leaflet-map-canvas"></div>
-        <div id="map-color-legend" class="map-color-legend" aria-live="polite"></div>
+        <div class="map-legend-card" role="region" aria-label="Map color and precision legend">
+          <label class="sr-only" for="color-mode-select">Color map markers by</label>
+          <select id="color-mode-select" class="map-legend-select">
+            <option value="phase">Color: Phase</option>
+            <option value="energy">Color: Energy (CFE%)</option>
+            <option value="ownership">Color: Ownership</option>
+            <option value="role">Color: Type</option>
+            <option value="accelerators">Color: Accelerators</option>
+          </select>
+          <div id="map-color-legend" class="map-color-legend-swatches" aria-live="polite"></div>
+          <span class="map-legend-divider" aria-hidden="true"></span>
+          <div class="map-legend-precision" aria-hidden="true">
+            <span class="map-legend-item"><span class="marker-dot neutral exact"></span> Exact</span>
+            <span class="map-legend-item"><span class="marker-dot neutral approximate"></span> Approx</span>
+          </div>
+        </div>
       </div>
     </div>
   </div>
@@ -643,7 +639,7 @@ const sortedRegions = continentGroups.flatMap((g) => g.regions);
   .locator-map-grid {
     display: grid;
     grid-template-columns: 310px 1fr;
-    height: calc(100vh - 200px);
+    height: calc(100vh - 165px);
     min-height: 540px;
     transition: grid-template-columns 0.2s ease;
   }
@@ -747,7 +743,7 @@ const sortedRegions = continentGroups.flatMap((g) => g.regions);
     gap: 8px;
   }
 
-  .map-color-legend {
+  .map-legend-card {
     position: absolute;
     bottom: 12px;
     left: 12px;
@@ -756,14 +752,39 @@ const sortedRegions = continentGroups.flatMap((g) => g.regions);
     flex-wrap: wrap;
     align-items: center;
     gap: 6px 10px;
-    max-width: calc(100% - 180px);
-    padding: 5px 9px;
+    max-width: calc(100% - 170px);
+    padding: 5px 8px;
     border-radius: var(--radius-sm);
-    background: rgba(255, 255, 255, 0.94);
+    background: rgba(255, 255, 255, 0.95);
     box-shadow: 0 1px 4px rgba(0, 0, 0, 0.28);
     font-size: 11px;
     color: #202124;
-    pointer-events: none;
+    pointer-events: auto;
+  }
+
+  .map-legend-select {
+    padding: 2px 6px;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-sm);
+    background: #ffffff;
+    color: #202124;
+    font-size: 11px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .map-color-legend-swatches,
+  .map-legend-precision {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 10px;
+  }
+
+  .map-legend-divider {
+    width: 1px;
+    height: 14px;
+    background-color: var(--color-border);
   }
 
   :global(.map-legend-item) {
@@ -2001,12 +2022,16 @@ const sortedRegions = continentGroups.flatMap((g) => g.regions);
     }
     if (phase === 'operational' || phase === 'construction' || phase === 'planned') {
       filterState.phase = phase;
+      const phaseSelect = document.getElementById('phase-filter') as HTMLSelectElement | null;
+      if (phaseSelect) phaseSelect.value = phase;
     }
     if (precision === 'exact') {
       filterState.precision = precision;
     }
     if (ownership === 'self-built' || ownership === 'colocation' || ownership === 'partner') {
       filterState.ownership = ownership;
+      const ownershipSelect = document.getElementById('ownership-filter') as HTMLSelectElement | null;
+      if (ownershipSelect) ownershipSelect.value = ownership;
     }
     if (q) {
       filterState.q = q.trim().toLowerCase();
@@ -2299,7 +2324,7 @@ const sortedRegions = continentGroups.flatMap((g) => g.regions);
     // 3. Summary & clear button
     const countLabel = document.getElementById('filter-count-label');
     if (countLabel) {
-      countLabel.textContent = `Showing ${totalVisible} of ${gcpRegions.length}`;
+      countLabel.textContent = `${totalVisible} / ${gcpRegions.length}`;
     }
     const clearBtn = document.getElementById('clear-filters-btn');
     if (clearBtn) {
@@ -2450,9 +2475,21 @@ const sortedRegions = continentGroups.flatMap((g) => g.regions);
       applyFilters(true);
     });
 
+    const phaseSelect = document.getElementById('phase-filter') as HTMLSelectElement | null;
+    phaseSelect?.addEventListener('change', () => {
+      filterState.phase = phaseSelect.value;
+      applyFilters(true);
+    });
+
     const roleSelect = document.getElementById('role-filter') as HTMLSelectElement | null;
     roleSelect?.addEventListener('change', () => {
       filterState.role = roleSelect.value;
+      applyFilters(true);
+    });
+
+    const ownershipSelect = document.getElementById('ownership-filter') as HTMLSelectElement | null;
+    ownershipSelect?.addEventListener('change', () => {
+      filterState.ownership = ownershipSelect.value;
       applyFilters(true);
     });
 
@@ -2474,15 +2511,9 @@ const sortedRegions = continentGroups.flatMap((g) => g.regions);
 
     document.querySelectorAll<HTMLButtonElement>('.filter-chip').forEach((btn) => {
       btn.addEventListener('click', () => {
-        const s = btn.dataset.filterPhase;
         const p = btn.dataset.filterPrecision;
-        const o = btn.dataset.filterOwnership;
-        if (s !== undefined) {
-          filterState.phase = filterState.phase === s ? '' : s;
-        } else if (p !== undefined) {
+        if (p !== undefined) {
           filterState.precision = filterState.precision === p ? '' : p;
-        } else if (o !== undefined) {
-          filterState.ownership = filterState.ownership === o ? '' : o;
         }
         syncFilterChipUI();
         applyFilters(true);
@@ -2504,7 +2535,9 @@ const sortedRegions = continentGroups.flatMap((g) => g.regions);
       filterState.ownership = '';
       filterState.q = '';
       if (continentSelect) continentSelect.value = '';
+      if (phaseSelect) phaseSelect.value = '';
       if (roleSelect) roleSelect.value = '';
+      if (ownershipSelect) ownershipSelect.value = '';
       if (searchInput) searchInput.value = '';
       syncFilterChipUI();
       applyFilters(true);
