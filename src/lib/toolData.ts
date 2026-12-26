@@ -48,7 +48,7 @@ export function formatGcpRole(role: GcpRole): string {
     case 'announced-region':
       return 'Announced GCP Region';
     case 'google-dc':
-      return 'Google Fleet / AI';
+      return 'Google Data Center';
   }
 }
 

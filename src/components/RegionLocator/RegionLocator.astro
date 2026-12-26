@@ -45,7 +45,7 @@ const sortedRegions = continentGroups.flatMap((g) => g.regions);
         <option value="public-region">GCP Region</option>
         <option value="specialized-region">GCP AI / Specialized</option>
         <option value="announced-region">Announced GCP Region</option>
-        <option value="google-dc">Google Fleet / AI</option>
+        <option value="google-dc">Google Data Center</option>
       </select>
 
       <label class="sr-only" for="color-mode-select">Color map markers by</label>
@@ -1576,7 +1576,7 @@ const sortedRegions = continentGroups.flatMap((g) => g.regions);
       ['#34a853', 'GCP Region'],
       ['#1a73e8', 'AI / Specialized'],
       ['#8430ce', 'Announced'],
-      ['#5f6368', 'Google Fleet'],
+      ['#5f6368', 'Google Data Center'],
     ],
     accelerators: [
       ['#9334e6', 'Flagship AI'],
@@ -1609,7 +1609,7 @@ const sortedRegions = continentGroups.flatMap((g) => g.regions);
       case 'announced-region':
         return 'Announced GCP Region';
       case 'google-dc':
-        return 'Google Fleet / AI';
+        return 'Google Data Center';
     }
   }
 
@@ -2664,7 +2664,7 @@ const sortedRegions = continentGroups.flatMap((g) => g.regions);
     } else if (gcpRole === 'announced-region') {
       gcpRow.textContent = 'Announced GCP Region (not yet in cloud.json)';
     } else {
-      gcpRow.textContent = 'Google Fleet / AI Campus (not a public Compute Engine region)';
+      gcpRow.textContent = 'Google Data Center (no public GCP region ID)';
     }
     wrap.appendChild(gcpRow);
 
