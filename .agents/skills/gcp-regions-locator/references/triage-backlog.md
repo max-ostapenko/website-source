@@ -113,5 +113,5 @@ Added & Kept Approximate pending newer satellite imagery:
 - `us-project-raspberry` (`37.44555, -79.9223` — ungraded pasture N of Munters Corp; same Botetourt park as `Greenfield`)
 
 ## Partner / Lease-Backstop Sites Added
-- `us-lake-mariner` (`43.3595, -78.605`, exact, operational — TeraWulf / Fluidstack / Google lease, 500 MW)
+- `us-lake-mariner` (`43.359, -78.5983`, exact, operational — TeraWulf / Fluidstack / Google lease, 500 MW)
 - `us-river-bend` (`30.757864, -91.330917`, approximate, `planned` — Hut 8 / Fluidstack lease backstop, 245 MW)

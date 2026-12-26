@@ -1759,8 +1759,8 @@
   {
     "id": "us-lake-mariner",
     "locationName": "Lake Mariner Data Center (Barker), New York, USA",
-    "lat": 43.3595,
-    "lng": -78.605,
+    "lat": 43.359,
+    "lng": -78.5983,
     "ownership": "partner",
     "gcpRole": "google-dc",
     "capacityMW": 500,
