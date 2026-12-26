@@ -601,29 +601,6 @@
     "verifiedAt": "2026-12"
   },
   {
-    "id": "europe-s3ns-france",
-    "locationName": "Paris / Île-de-France (Thales S3NS Sovereign Cloud), France",
-    "lat": 48.8,
-    "lng": 2.28,
-    "approximate": true,
-    "ownership": "partner",
-    "gcpRole": "specialized-region",
-    "zones": 3,
-    "verifiedAt": "2026-12"
-  },
-  {
-    "id": "europe-s3ns-germany",
-    "locationName": "Berlin-Brandenburg (Thales S3NS Sovereign Cloud), Germany",
-    "lat": 52.42,
-    "lng": 13.45,
-    "approximate": true,
-    "phase": "construction",
-    "ownership": "partner",
-    "gcpRole": "specialized-region",
-    "zones": 3,
-    "verifiedAt": "2026-12"
-  },
-  {
     "id": "europe-skien",
     "locationName": "Skien, Norway",
     "lat": 59.2697,

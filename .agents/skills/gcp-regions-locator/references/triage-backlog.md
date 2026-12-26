@@ -1,6 +1,6 @@
 # Approximate Regions Triage Backlog
 
-Current dataset snapshot: **116 total** (**63 Exact**, **53 Approximate** — includes `europe-west15` restricted/geofeed anchor and Thales S3NS Germany/France sovereign cloud regions).  
+Current dataset snapshot: **114 total** (**63 Exact**, **51 Approximate** — includes `europe-west15` restricted/geofeed anchor).  
 **All 7 initial triage batches are complete!** Remaining `approximate: true` entries are either:
 - **Multi-zone colocation metro regions** (anchored to a verified primary host/partner campus), or
 - **Imagery-gated `planned` / `construction` parcels** (re-check periodically as newer satellite imagery lands).
@@ -113,7 +113,5 @@ Added & Kept Approximate pending newer satellite imagery:
 - `us-project-raspberry` (`37.44555, -79.9223` — ungraded pasture N of Munters Corp; same Botetourt park as `Greenfield`)
 
 ## Partner / Lease-Backstop Sites Added
-- `europe-s3ns-france` (`48.8, 2.28`, approximate, operational — Thales S3NS sovereign cloud in Île-de-France; revisit in 2027 for exact host details)
-- `europe-s3ns-germany` (`52.42, 13.45`, approximate, `construction` — Thales Secure Cloud Deutschland / S3NS across 3 isolated Berlin-Brandenburg facilities; early access Dec 2026, commercial launch targeted early 2027; revisit in 2027)
 - `us-lake-mariner` (`43.3595, -78.605`, exact, operational — TeraWulf / Fluidstack / Google lease, 500 MW)
 - `us-river-bend` (`30.757864, -91.330917`, approximate, `planned` — Hut 8 / Fluidstack lease backstop, 245 MW)
