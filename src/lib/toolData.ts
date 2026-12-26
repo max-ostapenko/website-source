@@ -2,6 +2,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 export type RegionStatus = 'operational' | 'construction' | 'planned';
+export type RegionOwnership = 'self-built' | 'colocation' | 'partner';
+export type GcpRole = 'public-region' | 'specialized-region' | 'announced-region' | 'google-dc';
 
 export interface GcpRegion {
   id: string;
@@ -10,10 +12,60 @@ export interface GcpRegion {
   lng: number;
   approximate?: boolean;
   status?: RegionStatus;
+  ownership?: RegionOwnership;
+  gcpRole?: GcpRole;
+  parentRegion?: string;
+  zones?: number;
+  aiZones?: number;
+  ipv4Prefixes?: number;
+  ipv6Prefixes?: number;
+  codename?: string;
+  capacityMW?: number;
+  verifiedAt?: string;
 }
 
 export function getRegionStatus(region: GcpRegion): RegionStatus {
   return region.status ?? 'operational';
+}
+
+export function getRegionOwnership(region: GcpRegion): RegionOwnership {
+  return region.ownership ?? 'self-built';
+}
+
+export function getGcpRole(region: GcpRegion): GcpRole {
+  return region.gcpRole ?? 'google-dc';
+}
+
+export function formatGcpRole(role: GcpRole): string {
+  switch (role) {
+    case 'public-region':
+      return 'GCP Region';
+    case 'specialized-region':
+      return 'GCP AI / Specialized';
+    case 'announced-region':
+      return 'Announced GCP Region';
+    case 'google-dc':
+      return 'Google Fleet / AI';
+  }
+}
+
+export function getRegionGroupKey(region: GcpRegion): string {
+  return region.parentRegion ?? region.id;
+}
+
+const MONTH_NAMES = [
+  'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
+  'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec',
+] as const;
+
+export function formatVerifiedAt(ym?: string): string | null {
+  if (!ym) return null;
+  const match = /^(\d{4})-(\d{2})$/.exec(ym);
+  if (!match) return null;
+  const year = match[1];
+  const monthIdx = Number(match[2]) - 1;
+  if (monthIdx < 0 || monthIdx > 11) return null;
+  return `${MONTH_NAMES[monthIdx]} ${year}`;
 }
 
 export interface RadarBlip {
@@ -71,10 +123,12 @@ export function groupRegionsByContinent(
     grouped[c].push(r);
   }
 
-  return CONTINENT_ORDER.filter((c) => grouped[c]?.length).map((continent) => ({
-    continent,
-    regions: [...grouped[continent]].sort((a, b) => a.id.localeCompare(b.id)),
-  }));
+  return CONTINENT_ORDER.filter((c) => grouped[c]?.length)
+    .map((continent) => ({
+      continent,
+      regions: [...grouped[continent]].sort((a, b) => a.id.localeCompare(b.id)),
+    }))
+    .sort((a, b) => b.regions.length - a.regions.length || a.continent.localeCompare(b.continent));
 }
 
 export function loadRadarBlips(): RadarBlip[] {

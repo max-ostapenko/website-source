@@ -19,20 +19,31 @@ Defined by the `GcpRegion` interface in [src/lib/toolData.ts](../../../src/lib/t
   lng: number;                             // WGS84 (EPSG:4326), up to 6 decimals
   approximate?: boolean;                           // omit when exact
   status?: 'operational' | 'construction' | 'planned'; // omit when operational
+  ownership?: 'self-built' | 'colocation' | 'partner'; // defaults to "self-built"
+  gcpRole?: 'public-region' | 'specialized-region' | 'announced-region' | 'google-dc';
+  parentRegion?: string;                   // official GCP region backed by this campus
+  zones?: number;                          // Compute Engine zone count for public regions
+  ipv4Prefixes?: number;                   // IPv4 prefix count from gstatic cloud.json
+  ipv6Prefixes?: number;                   // IPv6 prefix count from gstatic cloud.json
+  codename?: string;                       // verified project codename (e.g. "Project Loch")
+  capacityMW?: number;                     // reported MW capacity when available
+  verifiedAt?: string;                     // ISO YYYY-MM of last satellite verification
 }
 ```
 
 Rules:
 - Keep entries sorted alphabetically by `id` (`localeCompare`).
 - Omit `approximate` when visually confirmed exact; omit `status` when operational.
+- Keep `ownership` explicit (`self-built`, `colocation`, or `partner`) and update `verifiedAt` (`YYYY-MM`) after re-verifying on satellite imagery.
 - Never duplicate an `id`.
 
 ## 5-Step Workflow
 
 ### Step 1 — Audit & Triage (Read-Only)
-1. Compare against live GCP regions:
+1. Compare against live GCP regions and published Cloud IP ranges (unauthenticated):
    ```bash
    gcloud compute regions list --format="value(name)" --quiet
+   curl -sS https://www.gstatic.com/ipranges/cloud.json | jq -r '.prefixes[].scope' | sort -u
    ```
 2. Cross-check `datacenters.google/locations` and recent Google press releases for newly announced or newly operational campuses.
    - **US shell-entity bulk diff:** Query `https://trackdatacenters.com/` public paginated API (`/api/data/data-centers?limit=500&cursor={n}&fields=complete` with header `X-App-Request: 1`) via the `browser` subagent, filter for `/google|alphabet/i` across `name`, `alternateNames`, `stakeholders`, `companies`, and `info`, and Haversine-diff against all `us-*` entries in `public/static/data/gcp-regions.json` to catch LLC-shell campuses not yet listed on `datacenters.google`.
@@ -119,3 +130,10 @@ console.log("DUPES:", dupes, "| ALPHABETICAL:", ids.every((id, i) => id === sort
 ```
 
 Update [references/triage-backlog.md](references/triage-backlog.md) whenever a batch completes or entries are promoted to exact.
+
+For ongoing drift monitoring against `trackdatacenters.com` (and optionally `gcloud compute regions list`), run:
+
+```bash
+npm run check:regions-drift
+node scripts/check-gcp-regions-drift.mjs --with-gcloud --markdown
+```

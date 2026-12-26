@@ -1,0 +1,48 @@
+name: Check GCP Regions Drift
+
+on:
+  schedule:
+    - cron: '0 9 1 * *'
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  drift-check:
+    name: Diff Regions vs trackdatacenters.com
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: '24'
+          cache: 'npm'
+      - name: Run drift check
+        id: drift
+        run: |
+          set +e
+          node scripts/check-gcp-regions-drift.mjs --markdown --exit-code > drift-report.md
+          EXIT_CODE=$?
+          set -e
+          echo "exit_code=${EXIT_CODE}" >> "$GITHUB_OUTPUT"
+          cat drift-report.md >> "$GITHUB_STEP_SUMMARY"
+          if [ "$EXIT_CODE" -eq 1 ]; then
+            cat drift-report.md
+            exit 1
+          fi
+      - name: Open or update tracking issue
+        if: steps.drift.outputs.exit_code == '2'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          EXISTING=$(gh issue list --state open --search "in:title [GCP Regions Drift] Monthly Report" --json number --jq '.[0].number // empty')
+          if [ -n "$EXISTING" ]; then
+            gh issue comment "$EXISTING" --body-file drift-report.md
+          else
+            gh issue create \
+              --title "[GCP Regions Drift] Monthly Report" \
+              --body-file drift-report.md
+          fi

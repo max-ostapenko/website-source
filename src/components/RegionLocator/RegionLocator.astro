@@ -1,109 +1,351 @@
 ---
-import { getRegionStatus, groupRegionsByContinent, loadGcpRegions } from '../../lib/toolData';
+import {
+  formatGcpRole,
+  formatVerifiedAt,
+  getContinent,
+  getGcpRole,
+  getRegionGroupKey,
+  getRegionOwnership,
+  getRegionStatus,
+  groupRegionsByContinent,
+  loadGcpRegions,
+} from '../../lib/toolData';
 
 const regions = loadGcpRegions();
 const continentGroups = groupRegionsByContinent(regions);
+const sortedRegions = continentGroups.flatMap((g) => g.regions);
 ---
 
 <div class="region-locator-dashboard">
-  <!-- Sidebar -->
-  <aside class="dashboard-sidebar" aria-label="Google Cloud Regions list">
-    <div class="sidebar-header">
-      <h2 class="sidebar-title">GCP Regions ({regions.length})</h2>
-      <div class="sidebar-legend">
-        <div class="legend-row">
-          <span class="legend-item"><span class="marker-dot operational exact"></span> Operational</span>
-          <span class="legend-item"><span class="marker-dot construction exact"></span> Construction</span>
-          <span class="legend-item"><span class="marker-dot planned exact"></span> Planned</span>
-        </div>
-        <div class="legend-row">
-          <span class="legend-item"><span class="marker-dot neutral exact"></span> Exact</span>
-          <span class="legend-item"><span class="marker-dot neutral approximate"></span> Approximate</span>
-        </div>
-      </div>
-      <div class="sidebar-search-wrap">
-        <label for="sidebar-region-search" class="sr-only">Filter Google Cloud regions</label>
+  <!-- Unified Filter & View Toolbar -->
+  <div class="locator-toolbar" role="region" aria-label="Filter and view controls">
+    <div class="toolbar-primary">
+      <div class="toolbar-search-wrap">
+        <label for="region-search" class="sr-only">Search Google Cloud regions</label>
         <input
-          id="sidebar-region-search"
+          id="region-search"
           type="search"
-          class="sidebar-search-input"
-          placeholder={`Filter ${regions.length} regions…`}
-          aria-label="Filter Google Cloud regions"
+          class="toolbar-search-input"
+          placeholder={`Search ${regions.length} regions, cities, or codenames…`}
+          aria-label="Search Google Cloud regions"
         />
       </div>
-    </div>
-    <div id="region-list" class="region-list-container">
-      {continentGroups.map(({ continent, regions: groupRegions }) => {
-        const continentSlug = continent.toLowerCase().replace(/[^a-z0-9]+/g, '-');
-        const listId = `continent-${continentSlug}`;
-        return (
-          <div class="continent-group" data-continent={continent}>
-            <button
-              type="button"
-              class="continent-header"
-              aria-expanded="false"
-              aria-controls={listId}
-            >
-              <span class="continent-title-text">{continent} ({groupRegions.length})</span>
-              <span class="continent-toggle" aria-hidden="true">▶</span>
-            </button>
-            <div id={listId} class="continent-regions">
-              <div class="continent-regions-inner">
-                {groupRegions.map((region) => {
-                  const status = getRegionStatus(region);
-                  const precision = region.approximate ? 'approximate' : 'exact';
-                  const statusLabel =
-                    status === 'planned' ? 'Planned' : status === 'construction' ? 'Under construction' : 'Operational';
-                  const precisionLabel = region.approximate ? 'Approximate location' : 'Exact location';
-                  return (
-                  <div
-                    class={`region-item${region.approximate ? ' approximate' : ''}${status === 'construction' ? ' construction' : ''}${status === 'planned' ? ' planned' : ''}`}
-                    data-region-id={region.id}
-                    data-search={`${region.id} ${region.locationName} ${status} ${precision}`.toLowerCase()}
-                  >
-                    <button
-                      type="button"
-                      class="region-select-btn"
-                      aria-pressed="false"
-                    >
-                      <span class="region-text-main">{region.id}</span>
-                      <span class="region-text-sub">{region.locationName}</span>
-                    </button>
-                    <div class="region-actions">
-                      <button
-                        class="copy-link-btn"
-                        title={`Copy direct link to ${region.id}`}
-                        aria-label={`Copy direct link to ${region.id}`}
-                        type="button"
-                      >
-                        <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                          <path d="M16 1H4c-1.1 0-2 .9-2 2v14h2V3h12V1zm3 4H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 16H8V7h11v14z"/>
-                        </svg>
-                      </button>
-                      <span
-                        class={`region-marker-badge ${status} ${precision}`}
-                        title={`${statusLabel} · ${precisionLabel}`}
-                        aria-hidden="true"
-                      />
-                    </div>
-                  </div>
-                  );
-                })}
-              </div>
-            </div>
-          </div>
-        );
-      })}
-    </div>
-  </aside>
 
-  <!-- Map Container -->
-  <div class="dashboard-map-wrapper" role="region" aria-label="Interactive Google Cloud Regions map">
-    <div class="map-controls">
-      <button id="satellite-btn" class="map-btn active" type="button" aria-pressed="true">Satellite</button>
-      <button id="street-btn" class="map-btn" type="button" aria-pressed="false">Street</button>
+      <label class="sr-only" for="continent-filter">Filter by continent</label>
+      <select id="continent-filter" class="toolbar-select">
+        <option value="">All Continents ({regions.length})</option>
+        {continentGroups.map((g) => (
+          <option value={g.continent}>{g.continent} ({g.regions.length})</option>
+        ))}
+      </select>
+
+      <label class="sr-only" for="role-filter">Filter by GCP role</label>
+      <select id="role-filter" class="toolbar-select">
+        <option value="">All Roles</option>
+        <option value="public-region">GCP Region</option>
+        <option value="specialized-region">GCP AI / Specialized</option>
+        <option value="announced-region">Announced GCP Region</option>
+        <option value="google-dc">Google Fleet / AI</option>
+      </select>
+
+      <div class="toolbar-meta">
+        <span id="filter-count-label" class="filter-count-label" role="status" aria-live="polite">
+          Showing {regions.length} of {regions.length}
+        </span>
+        <button id="clear-filters-btn" type="button" class="clear-filters-btn" hidden>
+          Clear
+        </button>
+      </div>
+
+      <div class="view-switcher" role="tablist" aria-label="Display mode">
+        <button
+          id="view-map-btn"
+          type="button"
+          role="tab"
+          aria-selected="true"
+          aria-controls="locator-map-panel"
+          class="view-tab active"
+        >
+          Map
+        </button>
+        <button
+          id="view-table-btn"
+          type="button"
+          role="tab"
+          aria-selected="false"
+          aria-controls="locator-table-panel"
+          class="view-tab"
+        >
+          Table
+        </button>
+      </div>
     </div>
-    <div id="leaflet-map" class="leaflet-map-canvas"></div>
+
+    <div class="toolbar-chips" role="group" aria-label="Filter regions by status, precision, and ownership">
+      <div class="filter-chip-group">
+        <button type="button" class="filter-chip" data-filter-status="operational" aria-pressed="false">
+          <span class="marker-dot operational exact" aria-hidden="true"></span>
+          Operational
+        </button>
+        <button type="button" class="filter-chip" data-filter-status="construction" aria-pressed="false">
+          <span class="marker-dot construction exact" aria-hidden="true"></span>
+          Construction
+        </button>
+        <button type="button" class="filter-chip" data-filter-status="planned" aria-pressed="false">
+          <span class="marker-dot planned exact" aria-hidden="true"></span>
+          Planned
+        </button>
+      </div>
+
+      <span class="chip-divider" aria-hidden="true"></span>
+
+      <div class="filter-chip-group">
+        <button type="button" class="filter-chip" data-filter-precision="exact" aria-pressed="false">
+          <span class="marker-dot neutral exact" aria-hidden="true"></span>
+          Exact only
+        </button>
+        <button type="button" class="filter-chip" data-filter-ownership="self-built" aria-pressed="false">
+          Self-built
+        </button>
+        <button type="button" class="filter-chip" data-filter-ownership="colocation" aria-pressed="false">
+          Colocation
+        </button>
+        <button type="button" class="filter-chip" data-filter-ownership="partner" aria-pressed="false">
+          Partner
+        </button>
+      </div>
+
+      <div class="legend-hint" aria-hidden="true">
+        <span class="legend-item"><span class="marker-dot neutral exact"></span> Exact</span>
+        <span class="legend-item"><span class="marker-dot neutral approximate"></span> Approx</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Map View Panel -->
+  <div id="locator-map-panel" role="tabpanel" aria-labelledby="view-map-btn" class="locator-map-panel">
+    <div id="locator-map-grid" class="locator-map-grid">
+      <aside id="dashboard-sidebar" class="dashboard-sidebar" aria-label="Google Cloud Regions list">
+        <div id="region-list" class="region-list-container">
+          {continentGroups.map(({ continent, regions: groupRegions }) => {
+            const continentSlug = continent.toLowerCase().replace(/[^a-z0-9]+/g, '-');
+            const listId = `continent-${continentSlug}`;
+            return (
+              <div class="continent-group" data-continent={continent} data-total-count={groupRegions.length}>
+                <button
+                  type="button"
+                  class="continent-header"
+                  aria-expanded="false"
+                  aria-controls={listId}
+                >
+                  <span class="continent-title-text">{continent} ({groupRegions.length})</span>
+                  <span class="continent-toggle" aria-hidden="true">▶</span>
+                </button>
+                <div id={listId} class="continent-regions">
+                  <div class="continent-regions-inner">
+                    {groupRegions.map((region) => {
+                      const status = getRegionStatus(region);
+                      const ownership = getRegionOwnership(region);
+                      const gcpRole = getGcpRole(region);
+                      const groupKey = getRegionGroupKey(region);
+                      const precision = region.approximate ? 'approximate' : 'exact';
+                      const statusLabel =
+                        status === 'planned' ? 'Planned' : status === 'construction' ? 'Under construction' : 'Operational';
+                      const precisionLabel = region.approximate ? 'Approximate location' : 'Exact location';
+                      const ownershipLabel =
+                        ownership === 'colocation' ? 'Colocation' : ownership === 'partner' ? 'Partner' : 'Self-built';
+                      const roleLabel = formatGcpRole(gcpRole);
+                      const searchTokens = [
+                        region.id,
+                        region.locationName,
+                        continent,
+                        status,
+                        precision,
+                        ownership,
+                        gcpRole,
+                        roleLabel,
+                        region.parentRegion ?? '',
+                        region.codename ?? '',
+                      ]
+                        .filter(Boolean)
+                        .join(' ')
+                        .toLowerCase();
+                      return (
+                        <div
+                          class={`region-item${region.approximate ? ' approximate' : ''}${status === 'construction' ? ' construction' : ''}${status === 'planned' ? ' planned' : ''}`}
+                          data-region-id={region.id}
+                          data-continent={continent}
+                          data-status={status}
+                          data-precision={precision}
+                          data-ownership={ownership}
+                          data-role={gcpRole}
+                          data-group-key={groupKey}
+                          data-search={searchTokens}
+                        >
+                          <button
+                            type="button"
+                            class="region-select-btn"
+                            aria-pressed="false"
+                          >
+                            <span class="region-text-main">{region.id}</span>
+                            <span class="region-text-sub">{region.locationName}</span>
+                          </button>
+                          <div class="region-actions">
+                            <button
+                              class="copy-link-btn"
+                              title={`Copy direct link to ${region.id}`}
+                              aria-label={`Copy direct link to ${region.id}`}
+                              type="button"
+                            >
+                              <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                                <path d="M16 1H4c-1.1 0-2 .9-2 2v14h2V3h12V1zm3 4H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 16H8V7h11v14z"/>
+                              </svg>
+                            </button>
+                            <span
+                              class={`region-marker-badge ${status} ${precision}`}
+                              title={`${statusLabel} · ${ownershipLabel} · ${precisionLabel}`}
+                              aria-hidden="true"
+                            />
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
+              </div>
+            );
+          })}
+          <p id="sidebar-empty-state" class="sidebar-empty-state" hidden>
+            No regions match the current filters.
+          </p>
+        </div>
+      </aside>
+
+      <div class="dashboard-map-wrapper" role="region" aria-label="Interactive Google Cloud Regions map">
+        <button
+          id="toggle-sidebar-btn"
+          type="button"
+          class="map-sidebar-toggle"
+          aria-expanded="true"
+          aria-controls="dashboard-sidebar"
+        >
+          Hide list
+        </button>
+
+        <div class="map-controls-bar">
+          <div class="map-controls" role="group" aria-label="Map layer switcher">
+            <button id="satellite-btn" class="map-btn active" type="button" aria-pressed="true">Satellite</button>
+            <button id="street-btn" class="map-btn" type="button" aria-pressed="false">Street</button>
+          </div>
+          <div class="map-controls" role="group" aria-label="Map view actions">
+            <button id="fit-bounds-btn" class="map-btn" type="button" title="Fit visible markers in view">Fit</button>
+            <button id="reset-view-btn" class="map-btn" type="button" title="Reset to world view">Reset</button>
+          </div>
+        </div>
+
+        <div id="leaflet-map" class="leaflet-map-canvas"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Table View Panel -->
+  <div id="locator-table-panel" role="tabpanel" aria-labelledby="view-table-btn" class="locator-table-panel" hidden>
+    <div class="directory-table-wrap">
+      <table class="directory-table">
+        <thead>
+          <tr>
+            <th scope="col">Region ID</th>
+            <th scope="col">Location</th>
+            <th scope="col">Continent</th>
+            <th scope="col">Status</th>
+            <th scope="col">Ownership</th>
+            <th scope="col">GCP Role</th>
+            <th scope="col">Coordinates</th>
+            <th scope="col">Precision</th>
+            <th scope="col">Map</th>
+          </tr>
+        </thead>
+        <tbody id="region-table-body">
+          {sortedRegions.map((region) => {
+            const continent = getContinent(region.id);
+            const status = getRegionStatus(region);
+            const ownership = getRegionOwnership(region);
+            const gcpRole = getGcpRole(region);
+            const roleLabel = formatGcpRole(gcpRole);
+            const statusLabel =
+              status === 'planned' ? 'Planned' : status === 'construction' ? 'Construction' : 'Operational';
+            const ownershipLabel =
+              ownership === 'colocation' ? 'Colocation' : ownership === 'partner' ? 'Partner' : 'Self-built';
+            const precision = region.approximate ? 'Approximate' : 'Exact';
+            const precisionKey = region.approximate ? 'approximate' : 'exact';
+            const verifiedLabel = formatVerifiedAt(region.verifiedAt);
+            const showCodename =
+              region.codename &&
+              !region.locationName.toLowerCase().includes(region.codename.toLowerCase());
+            const cloudScaleParts: string[] = [];
+            if (region.zones != null) {
+              cloudScaleParts.push(`${region.zones}z${region.aiZones ? `+${region.aiZones}AI` : ''}`);
+            }
+            if (region.ipv4Prefixes != null) cloudScaleParts.push(`${region.ipv4Prefixes} IPv4`);
+            const cloudScaleText = cloudScaleParts.join(' · ');
+            return (
+              <tr
+                data-region-id={region.id}
+                data-continent={continent}
+                data-status={status}
+                data-ownership={ownership}
+                data-role={gcpRole}
+                data-precision={precisionKey}
+              >
+                <td><code>{region.id}</code></td>
+                <td class="location-cell">
+                  {region.locationName}
+                  {showCodename && <span class="codename-note"> ({region.codename})</span>}
+                </td>
+                <td>{continent}</td>
+                <td>
+                  <span class={`status-badge ${status}`}>{statusLabel}</span>
+                </td>
+                <td>
+                  <span class={`ownership-badge ${ownership}`}>{ownershipLabel}</span>
+                </td>
+                <td>
+                  <span
+                    class={`role-badge ${gcpRole}`}
+                    title={cloudScaleText ? `${roleLabel} (${cloudScaleText})` : roleLabel}
+                  >
+                    {roleLabel}
+                  </span>
+                  {cloudScaleText && <> <span class="cloud-scale-note">{cloudScaleText}</span></>}
+                </td>
+                <td><code>{region.lat.toFixed(4)}, {region.lng.toFixed(4)}</code></td>
+                <td>
+                  <span
+                    class={`precision-badge ${precisionKey}`}
+                    title={verifiedLabel ? `Verified ${verifiedLabel}` : undefined}
+                  >
+                    {precision}
+                  </span>
+                  {verifiedLabel && <> <span class="verified-note">{verifiedLabel}</span></>}
+                </td>
+                <td>
+                  <button
+                    type="button"
+                    class="jump-map-btn"
+                    data-region-id={region.id}
+                  >
+                    View on map
+                  </button>
+                </td>
+              </tr>
+            );
+          })}
+          <tr id="table-empty-row" hidden>
+            <td colspan="9" class="table-empty-cell">No regions match the current filters.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
   </div>
 </div>
 
@@ -132,65 +374,207 @@ const continentGroups = groupRegionsByContinent(regions);
   }
 
   .region-locator-dashboard {
-    display: grid;
-    grid-template-columns: 320px 1fr;
-    height: calc(100vh - 120px);
-    min-height: 600px;
+    position: relative;
+    z-index: 1;
+    isolation: isolate;
     border: 1px solid var(--color-border);
     border-radius: var(--radius-lg);
     overflow: hidden;
-    margin: 1rem 0 2rem 0;
+    margin: 0.75rem 0 2rem 0;
     box-shadow: var(--shadow-md);
     background: #ffffff;
   }
 
-  /* Sidebar */
-  .dashboard-sidebar {
-    background-color: #ffffff;
-    border-right: 1px solid var(--color-border);
+  /* Unified Toolbar */
+  .locator-toolbar {
     display: flex;
     flex-direction: column;
-    overflow: hidden;
-  }
-
-  .sidebar-header {
-    padding: 1rem 1.25rem;
-    border-bottom: 1px solid var(--color-border-light);
+    gap: 0.55rem;
+    padding: 0.75rem 1rem;
+    border-bottom: 1px solid var(--color-border);
     background-color: var(--color-bg-subtle);
   }
 
-  .sidebar-title {
-    font-size: 1.1rem;
-    font-weight: 600;
-    margin: 0 0 0.5rem 0;
-    border: none;
-    padding: 0;
-  }
-
-  .sidebar-legend {
+  .toolbar-primary {
     display: flex;
     flex-wrap: wrap;
-    gap: 6px 14px;
-    font-size: 0.8rem;
-    color: var(--color-text-muted);
-    margin-bottom: 0.65rem;
+    align-items: center;
+    gap: 0.6rem;
   }
 
-  .legend-row {
+  .toolbar-search-wrap {
+    flex: 1 1 240px;
+    min-width: 180px;
+  }
+
+  .toolbar-search-input {
+    width: 100%;
+    padding: 0.42rem 0.7rem;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-sm);
+    font-size: 0.88rem;
+    color: var(--color-text);
+    background-color: #ffffff;
+  }
+
+  .toolbar-select {
+    padding: 0.42rem 0.65rem;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-sm);
+    font-size: 0.86rem;
+    color: var(--color-text);
+    background-color: #ffffff;
+  }
+
+  .toolbar-meta {
     display: flex;
-    gap: 12px;
+    align-items: center;
+    gap: 0.4rem;
+    font-size: 0.8rem;
+    color: var(--color-text-muted);
+    white-space: nowrap;
+  }
+
+  .clear-filters-btn {
+    background: none;
+    border: none;
+    color: var(--color-primary);
+    font-size: 0.8rem;
+    font-weight: 600;
+    cursor: pointer;
+    padding: 2px 6px;
+    border-radius: var(--radius-sm);
+  }
+
+  .clear-filters-btn:hover {
+    background-color: var(--color-primary-light);
+    text-decoration: underline;
+  }
+
+  .clear-filters-btn[hidden] {
+    display: none;
+  }
+
+  .view-switcher {
+    display: inline-flex;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-sm);
+    overflow: hidden;
+    background: #ffffff;
+    margin-left: auto;
+    flex-shrink: 0;
+  }
+
+  .view-tab {
+    padding: 0.4rem 0.85rem;
+    font-size: 0.82rem;
+    font-weight: 600;
+    border: none;
+    background: #ffffff;
+    color: var(--color-text);
+    cursor: pointer;
+    border-right: 1px solid var(--color-border-light);
+    transition: var(--transition);
+  }
+
+  .view-tab:last-child {
+    border-right: none;
+  }
+
+  .view-tab:hover {
+    background-color: var(--color-border-light);
+  }
+
+  .view-tab.active {
+    background-color: var(--color-primary);
+    color: #ffffff;
+  }
+
+  .toolbar-chips {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 8px;
+  }
+
+  .filter-chip-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+  }
+
+  .chip-divider {
+    width: 1px;
+    height: 18px;
+    background-color: var(--color-border);
+  }
+
+  .filter-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 3px 9px;
+    min-height: 26px;
+    border: 1px solid var(--color-border);
+    border-radius: 999px;
+    background: #ffffff;
+    color: var(--color-text);
+    font-size: 0.76rem;
+    font-weight: 500;
+    cursor: pointer;
+    line-height: 1.2;
+    transition: var(--transition);
+  }
+
+  .filter-chip:hover {
+    background-color: var(--color-border-light);
+    border-color: #bdc1c6;
+  }
+
+  .filter-chip[aria-pressed='true'] {
+    background-color: var(--color-primary-light);
+    border-color: var(--color-primary);
+    color: var(--color-primary-dark);
+    font-weight: 600;
+  }
+
+  .filter-chip[data-filter-status='operational'][aria-pressed='true'] {
+    background-color: #e6f4ea;
+    border-color: #137333;
+    color: #0d5224;
+  }
+
+  .filter-chip[data-filter-status='construction'][aria-pressed='true'] {
+    background-color: #fef7e0;
+    border-color: #b06000;
+    color: #824700;
+  }
+
+  .filter-chip[data-filter-status='planned'][aria-pressed='true'] {
+    background-color: #f3e8fd;
+    border-color: #7627bb;
+    color: #5b1d94;
+  }
+
+  .legend-hint {
+    display: flex;
+    gap: 10px;
+    margin-left: auto;
+    font-size: 0.74rem;
+    color: var(--color-text-muted);
+    white-space: nowrap;
   }
 
   .legend-item {
-    display: flex;
+    display: inline-flex;
     align-items: center;
-    gap: 5px;
+    gap: 4px;
   }
 
   .marker-dot,
   .region-marker-badge {
-    width: 11px;
-    height: 11px;
+    width: 10px;
+    height: 10px;
     border-radius: 50%;
     box-sizing: border-box;
     display: inline-block;
@@ -217,24 +601,54 @@ const continentGroups = groupRegionsByContinent(regions);
     box-shadow: none;
   }
 
-  .sidebar-search-wrap {
-    margin-top: 0.25rem;
+  /* Map View Layout */
+  .locator-map-panel[hidden],
+  .locator-table-panel[hidden] {
+    display: none;
   }
 
-  .sidebar-search-input {
-    width: 100%;
-    padding: 0.42rem 0.65rem;
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius-sm);
-    font-size: 0.85rem;
-    color: var(--color-text);
+  .locator-map-grid {
+    display: grid;
+    grid-template-columns: 310px 1fr;
+    height: calc(100vh - 200px);
+    min-height: 540px;
+    transition: grid-template-columns 0.2s ease;
+  }
+
+  .locator-map-grid.sidebar-collapsed {
+    grid-template-columns: 0px 1fr;
+  }
+
+  .locator-map-grid.sidebar-collapsed .dashboard-sidebar {
+    border-right: none;
+    visibility: hidden;
+  }
+
+  .dashboard-sidebar {
     background-color: #ffffff;
+    border-right: 1px solid var(--color-border);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    min-width: 0;
   }
 
   .region-list-container {
     flex: 1;
     overflow-y: auto;
-    padding: 0.5rem 0.75rem;
+    padding: 0.45rem 0.65rem 0.75rem 0.65rem;
+  }
+
+  .sidebar-empty-state {
+    padding: 1.5rem 0.75rem;
+    text-align: center;
+    font-size: 0.85rem;
+    color: var(--color-text-muted);
+    margin: 0;
+  }
+
+  .sidebar-empty-state[hidden] {
+    display: none;
   }
 
   /* Map */
@@ -242,6 +656,7 @@ const continentGroups = groupRegionsByContinent(regions);
     position: relative;
     height: 100%;
     width: 100%;
+    min-width: 0;
   }
 
   .leaflet-map-canvas {
@@ -269,26 +684,52 @@ const continentGroups = groupRegionsByContinent(regions);
     font-size: 0.95rem;
   }
 
-  .map-controls {
+  .map-sidebar-toggle {
+    position: absolute;
+    top: 12px;
+    left: 54px;
+    z-index: 500;
+    padding: 6px 11px;
+    font-size: 12px;
+    font-weight: 500;
+    border: none;
+    border-radius: var(--radius-sm);
+    background: #ffffff;
+    color: #202124;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
+    cursor: pointer;
+    transition: var(--transition);
+  }
+
+  .map-sidebar-toggle:hover {
+    background-color: var(--color-bg-subtle);
+  }
+
+  .map-controls-bar {
     position: absolute;
     top: 12px;
     right: 12px;
-    z-index: 1000;
+    z-index: 500;
+    display: flex;
+    gap: 8px;
+  }
+
+  .map-controls {
     background: #ffffff;
     border-radius: var(--radius-sm);
-    box-shadow: 0 2px 6px rgba(0,0,0,0.3);
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
     overflow: hidden;
     display: flex;
   }
 
   .map-btn {
-    padding: 6px 14px;
+    padding: 6px 12px;
     font-size: 12px;
     font-weight: 500;
     border: none;
     cursor: pointer;
     background: #ffffff;
-    color: #333333;
+    color: #202124;
     border-right: 1px solid var(--color-border-light);
     transition: var(--transition);
   }
@@ -297,14 +738,350 @@ const continentGroups = groupRegionsByContinent(regions);
     border-right: none;
   }
 
+  .map-btn:hover {
+    background-color: var(--color-bg-subtle);
+  }
+
   .map-btn.active {
     background-color: var(--color-primary);
     color: #ffffff;
   }
 
+  /* Table View Panel */
+  .directory-table-wrap {
+    overflow-x: auto;
+    max-height: calc(100vh - 200px);
+    min-height: 420px;
+  }
+
+  .directory-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.88rem;
+    text-align: left;
+    margin: 0;
+  }
+
+  .directory-table th,
+  .directory-table td {
+    padding: 0.62rem 0.85rem;
+    border-bottom: 1px solid var(--color-border-light);
+    border-left: none;
+    border-right: none;
+    border-top: none;
+    white-space: nowrap;
+  }
+
+  .directory-table td.location-cell {
+    white-space: normal;
+    min-width: 210px;
+  }
+
+  .directory-table th {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    background-color: var(--color-bg-subtle);
+    font-weight: 600;
+    color: var(--color-text);
+    box-shadow: inset 0 -1px 0 var(--color-border);
+  }
+
+  .directory-table tbody tr:hover {
+    background-color: var(--color-bg-subtle);
+  }
+
+  .directory-table tbody tr[hidden] {
+    display: none;
+  }
+
+  .table-empty-cell {
+    text-align: center;
+    padding: 2rem 1rem !important;
+    color: var(--color-text-muted);
+  }
+
+  .status-badge,
+  .ownership-badge,
+  .role-badge,
+  .precision-badge {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: var(--radius-sm);
+    font-size: 0.76rem;
+    font-weight: 600;
+  }
+
+  .role-badge.public-region {
+    background-color: #e6f4ea;
+    color: #137333;
+  }
+
+  .role-badge.specialized-region {
+    background-color: #e8f0fe;
+    color: #174ea6;
+  }
+
+  .role-badge.announced-region {
+    background-color: #f3e8fd;
+    color: #7627bb;
+  }
+
+  .role-badge.google-dc {
+    background-color: #f1f3f4;
+    color: #3c4043;
+  }
+
+  .cloud-scale-note {
+    font-size: 0.72rem;
+    color: var(--color-text-muted);
+    white-space: nowrap;
+  }
+
+  .status-badge.operational {
+    background-color: #e6f4ea;
+    color: #137333;
+  }
+
+  .status-badge.construction {
+    background-color: #fef7e0;
+    color: #b06000;
+  }
+
+  .status-badge.planned {
+    background-color: #f3e8fd;
+    color: #7627bb;
+  }
+
+  .ownership-badge.self-built {
+    background-color: #e8f0fe;
+    color: #174ea6;
+  }
+
+  .ownership-badge.colocation {
+    background-color: #f1f3f4;
+    color: #3c4043;
+  }
+
+  .ownership-badge.partner {
+    background-color: #fce8e6;
+    color: #a50e0e;
+  }
+
+  .precision-badge.exact {
+    background-color: #e8f0fe;
+    color: #174ea6;
+  }
+
+  .precision-badge.approximate {
+    background-color: #f1f3f4;
+    color: #3c4043;
+  }
+
+  .codename-note {
+    font-size: 0.82em;
+    color: var(--color-text-muted);
+  }
+
+  .verified-note {
+    margin-left: 4px;
+    font-size: 0.74rem;
+    color: var(--color-text-muted);
+  }
+
+  .jump-map-btn {
+    background: none;
+    border: none;
+    padding: 0;
+    color: var(--color-primary);
+    font-size: 0.86rem;
+    font-weight: 500;
+    cursor: pointer;
+  }
+
+  .jump-map-btn:hover {
+    text-decoration: underline;
+  }
+
+  /* Popup styles */
+  :global(.region-popup) {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    font-size: 13px;
+    min-width: 260px;
+    max-width: 320px;
+    color: #202124;
+  }
+
+  :global(.popup-header) {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 2px;
+  }
+
+  :global(.popup-title) {
+    color: #174EA6;
+    font-size: 14px;
+    font-weight: 700;
+    word-break: break-word;
+  }
+
+  :global(.popup-ownership-pill) {
+    font-size: 10px;
+    font-weight: 600;
+    padding: 1px 6px;
+    border-radius: 999px;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  :global(.popup-ownership-pill.self-built) {
+    background: #e8f0fe;
+    color: #174ea6;
+  }
+  :global(.popup-ownership-pill.colocation) {
+    background: #f1f3f4;
+    color: #3c4043;
+  }
+  :global(.popup-ownership-pill.partner) {
+    background: #fce8e6;
+    color: #a50e0e;
+  }
+
+  :global(.popup-location) {
+    color: #3c4043;
+    line-height: 1.35;
+    font-size: 12px;
+  }
+
+  :global(.popup-meta) {
+    margin-top: 5px;
+    font-size: 11px;
+    color: #5f6368;
+    line-height: 1.4;
+  }
+
+  :global(.popup-gcp-row) {
+    margin-top: 4px;
+    font-size: 11px;
+    color: #3c4043;
+    font-weight: 500;
+  }
+
+  :global(.popup-codename),
+  :global(.popup-group-row) {
+    margin-top: 4px;
+    font-size: 11px;
+    color: #5f6368;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+  }
+
+  :global(.popup-fit-group-btn) {
+    background: #f1f3f4;
+    border: 1px solid #dadce0;
+    border-radius: 4px;
+    font-size: 10px;
+    font-weight: 600;
+    color: #174ea6;
+    padding: 1px 6px;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+
+  :global(.popup-fit-group-btn:hover) {
+    background: #e8f0fe;
+  }
+
+  :global(.popup-actions) {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    margin-top: 8px;
+    padding-top: 7px;
+    border-top: 1px solid #e8eaed;
+  }
+
+  :global(.gcp-cluster-icon) {
+    background: transparent;
+    border: none;
+  }
+
+  :global(.gcp-cluster-badge) {
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    background: var(--cluster-ring, #34a853);
+    padding: 3px;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.42);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    box-sizing: border-box;
+    transition: transform 0.15s ease;
+  }
+
+  :global(.gcp-cluster-badge:hover) {
+    transform: scale(1.08);
+  }
+
+  :global(.gcp-cluster-badge.is-proximity) {
+    outline: 1.5px dashed rgba(255, 255, 255, 0.85);
+    outline-offset: -1px;
+  }
+
+  :global(.gcp-cluster-inner) {
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    background: #ffffff;
+    color: #202124;
+    font-size: 11px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    line-height: 1;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  }
+
+  :global(.popup-action-link),
+  :global(.popup-action-btn) {
+    display: inline-flex;
+    align-items: center;
+    padding: 3px 7px;
+    font-size: 11px;
+    font-weight: 500;
+    border-radius: 4px;
+    border: 1px solid #dadce0;
+    background: #f8f9fa;
+    color: #174ea6 !important;
+    text-decoration: none !important;
+    cursor: pointer;
+    line-height: 1.3;
+    white-space: nowrap;
+  }
+
+  :global(.popup-action-link:hover),
+  :global(.popup-action-btn:hover) {
+    background: #e8f0fe;
+    border-color: #174ea6;
+  }
+
   /* Region Item Styles */
   .continent-group {
-    margin-top: 10px;
+    margin-top: 6px;
+  }
+
+  .continent-group:first-child {
+    margin-top: 0;
+  }
+
+  .continent-group[hidden] {
+    display: none;
   }
 
   .continent-header {
@@ -360,6 +1137,7 @@ const continentGroups = groupRegionsByContinent(regions);
     align-items: center;
     justify-content: space-between;
     gap: 6px;
+    border-left: 3px solid transparent;
     transition: var(--transition);
   }
 
@@ -371,9 +1149,15 @@ const continentGroups = groupRegionsByContinent(regions);
     background-color: var(--color-bg-subtle);
   }
 
+  .region-item.related {
+    background-color: #f8f9fd;
+    border-left-color: #8ab4f8;
+  }
+
   .region-item.active {
     background-color: var(--color-primary-light);
     color: var(--color-primary);
+    border-left-color: var(--color-primary);
   }
 
   .region-select-btn {
@@ -427,7 +1211,7 @@ const continentGroups = groupRegionsByContinent(regions);
   }
 
   .copy-link-btn:hover {
-    background-color: rgba(0,0,0,0.06);
+    background-color: rgba(0, 0, 0, 0.06);
     color: var(--color-primary);
   }
 
@@ -455,18 +1239,54 @@ const continentGroups = groupRegionsByContinent(regions);
   }
 
   @media (max-width: 860px) {
-    .region-locator-dashboard {
+    .legend-hint,
+    .chip-divider,
+    .map-sidebar-toggle {
+      display: none;
+    }
+    .locator-map-grid,
+    .locator-map-grid.sidebar-collapsed {
       grid-template-columns: 1fr;
       height: auto;
       min-height: 0;
     }
+    .locator-map-grid.sidebar-collapsed .dashboard-sidebar {
+      visibility: visible;
+    }
     .dashboard-sidebar {
-      max-height: 320px;
+      max-height: 280px;
       border-right: none;
       border-bottom: 1px solid var(--color-border);
     }
     .dashboard-map-wrapper {
       height: 440px;
+    }
+    .map-controls-bar {
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 6px;
+    }
+    .view-switcher {
+      margin-left: 0;
+    }
+    .directory-table-wrap {
+      max-height: none;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .locator-map-grid,
+    .filter-chip,
+    .view-tab,
+    .map-btn,
+    .map-sidebar-toggle,
+    .continent-toggle,
+    .continent-regions,
+    .region-item,
+    .copy-link-btn,
+    .toast-notification,
+    :global(.gcp-cluster-badge) {
+      transition: none !important;
     }
   }
 </style>
@@ -475,45 +1295,473 @@ const continentGroups = groupRegionsByContinent(regions);
   import L from 'leaflet';
   import 'leaflet/dist/leaflet.css';
 
+  type RegionStatus = 'operational' | 'construction' | 'planned';
+  type RegionOwnership = 'self-built' | 'colocation' | 'partner';
+  type GcpRole = 'public-region' | 'specialized-region' | 'announced-region' | 'google-dc';
+  type ViewMode = 'map' | 'table';
+
   interface GcpRegion {
     id: string;
     locationName: string;
     lat: number;
     lng: number;
     approximate?: boolean;
-    status?: 'operational' | 'construction' | 'planned';
+    status?: RegionStatus;
+    ownership?: RegionOwnership;
+    gcpRole?: GcpRole;
+    parentRegion?: string;
+    zones?: number;
+    aiZones?: number;
+    ipv4Prefixes?: number;
+    ipv6Prefixes?: number;
+    codename?: string;
+    capacityMW?: number;
+    verifiedAt?: string;
   }
+
+  interface FilterState {
+    continent: string;
+    role: string;
+    status: string;
+    precision: string;
+    ownership: string;
+    q: string;
+  }
+
+  const MONTH_NAMES = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  const DEFAULT_CENTER: L.LatLngExpression = [20, 0];
+  const DEFAULT_ZOOM = 2;
+  const SEMANTIC_DISSOLVE_SPAN_PX = 48;
+  const PROXIMITY_MAX_ZOOM = 5;
+  const PROXIMITY_RADIUS_PX = 28;
 
   let gcpRegions: GcpRegion[] = [];
   let regionMap = new Map<string, GcpRegion>();
+  let markerMap = new Map<string, L.CircleMarker>();
+  let groupMap = new Map<string, GcpRegion[]>();
+  let visibleRegionIds = new Set<string>();
   let map: L.Map | null = null;
+  let relatedLayerGroup: L.LayerGroup | null = null;
+  let clusterLayerGroup: L.LayerGroup | null = null;
+  let hoverCoverageLayerGroup: L.LayerGroup | null = null;
   let activeRegionId: string | null = null;
+  let activeView: ViewMode = 'map';
   let satelliteLabelsLayer: L.LayerGroup | null = null;
   let streetLayer: L.TileLayer | null = null;
+  let toastTimer: number | undefined;
+
+  const filterState: FilterState = {
+    continent: '',
+    role: '',
+    status: '',
+    precision: '',
+    ownership: '',
+    q: '',
+  };
+
+  function getGcpRole(r: GcpRegion): GcpRole {
+    return r.gcpRole ?? 'google-dc';
+  }
+
+  function formatGcpRole(role: GcpRole): string {
+    switch (role) {
+      case 'public-region':
+        return 'GCP Region';
+      case 'specialized-region':
+        return 'GCP AI / Specialized';
+      case 'announced-region':
+        return 'Announced GCP Region';
+      case 'google-dc':
+        return 'Google Fleet / AI';
+    }
+  }
+
+  function getContinent(regionId: string): string {
+    if (regionId.startsWith('asia-')) return 'Asia';
+    if (regionId.startsWith('europe-')) return 'Europe';
+    if (regionId.startsWith('us-') || regionId.startsWith('northamerica-')) return 'North America';
+    if (regionId.startsWith('southamerica-')) return 'South America';
+    if (regionId.startsWith('australia-')) return 'Australia & Oceania';
+    if (regionId.startsWith('me-')) return 'Middle East';
+    if (regionId.startsWith('africa-')) return 'Africa';
+    return 'Other';
+  }
+
+  function getStatus(r: GcpRegion): RegionStatus {
+    return r.status ?? 'operational';
+  }
+
+  function getOwnership(r: GcpRegion): RegionOwnership {
+    return r.ownership ?? 'self-built';
+  }
+
+  function getGroupKey(r: GcpRegion): string {
+    return r.parentRegion ?? r.id;
+  }
+
+  function getTargetZoom(r: GcpRegion): number {
+    return r.approximate ? 12 : 14;
+  }
+
+  function buildStatusRingGradient(items: GcpRegion[]): string {
+    const counts = { operational: 0, construction: 0, planned: 0 };
+    for (const r of items) {
+      counts[getStatus(r)] += 1;
+    }
+    const total = items.length || 1;
+    const segments: string[] = [];
+    let start = 0;
+    const palette: [RegionStatus, string][] = [
+      ['operational', '#34a853'],
+      ['construction', '#f29900'],
+      ['planned', '#8430ce'],
+    ];
+    for (const [status, color] of palette) {
+      if (counts[status] === 0) continue;
+      const pct = (counts[status] / total) * 100;
+      const end = start + pct;
+      segments.push(`${color} ${start.toFixed(1)}% ${end.toFixed(1)}%`);
+      start = end;
+    }
+    return `conic-gradient(${segments.join(', ')})`;
+  }
+
+  function getCentroid(items: GcpRegion[]): [number, number] {
+    let lat = 0;
+    let lng = 0;
+    for (const r of items) {
+      lat += r.lat;
+      lng += r.lng;
+    }
+    return [lat / items.length, lng / items.length];
+  }
+
+  function getBoundsSpanPx(items: GcpRegion[], m: L.Map): number {
+    let minX = Infinity;
+    let maxX = -Infinity;
+    let minY = Infinity;
+    let maxY = -Infinity;
+    for (const r of items) {
+      const pt = m.latLngToContainerPoint([r.lat, r.lng]);
+      if (pt.x < minX) minX = pt.x;
+      if (pt.x > maxX) maxX = pt.x;
+      if (pt.y < minY) minY = pt.y;
+      if (pt.y > maxY) maxY = pt.y;
+    }
+    return Math.max(maxX - minX, maxY - minY);
+  }
+
+  function drawCoverageEnvelope(items: GcpRegion[], targetLayer: L.LayerGroup) {
+    if (!map || items.length < 2) return;
+    const centroid = getCentroid(items);
+    let maxDistM = 0;
+    for (const r of items) {
+      const d = map.distance(centroid, [r.lat, r.lng]);
+      if (d > maxDistM) maxDistM = d;
+    }
+    L.circle(centroid, {
+      radius: Math.max(maxDistM * 1.18, 4500),
+      color: '#174EA6',
+      weight: 1.5,
+      dashArray: '4 4',
+      fillColor: '#174EA6',
+      fillOpacity: 0.1,
+      interactive: false,
+    }).addTo(targetLayer);
+
+    for (const r of items) {
+      L.polyline(
+        [centroid, [r.lat, r.lng]],
+        {
+          color: '#174EA6',
+          weight: 1.25,
+          dashArray: '3 4',
+          opacity: 0.45,
+          interactive: false,
+        }
+      ).addTo(targetLayer);
+    }
+  }
+
+  function createClusterMarker(items: GcpRegion[], label: string, isProximity: boolean): L.Marker {
+    const centroid = getCentroid(items);
+    const size = items.length >= 10 ? 34 : items.length >= 4 ? 30 : 28;
+    const gradient = buildStatusRingGradient(items);
+    const icon = L.divIcon({
+      className: 'gcp-cluster-icon',
+      iconSize: [size, size],
+      iconAnchor: [size / 2, size / 2],
+      html: `<div class="gcp-cluster-badge${isProximity ? ' is-proximity' : ''}" style="--cluster-ring: ${gradient}"><span class="gcp-cluster-inner">${items.length}</span></div>`,
+    });
+
+    const marker = L.marker(centroid, { icon, keyboard: true });
+    marker.bindTooltip(label, { direction: 'top', offset: [0, -Math.round(size / 2) - 2], opacity: 0.95 });
+
+    marker.on('mouseover', () => {
+      if (!hoverCoverageLayerGroup) return;
+      hoverCoverageLayerGroup.clearLayers();
+      drawCoverageEnvelope(items, hoverCoverageLayerGroup);
+    });
+
+    marker.on('mouseout', () => {
+      hoverCoverageLayerGroup?.clearLayers();
+    });
+
+    marker.on('click', () => {
+      if (!map) return;
+      hoverCoverageLayerGroup?.clearLayers();
+      clearRelatedHighlights();
+      const bounds = L.latLngBounds(items.map((r) => [r.lat, r.lng] as L.LatLngTuple));
+      if (!isProximity) {
+        for (const r of items) {
+          document.querySelector(`.region-item[data-region-id="${r.id}"]`)?.classList.add('related');
+        }
+      }
+      if (relatedLayerGroup) {
+        drawCoverageEnvelope(items, relatedLayerGroup);
+      }
+      map.fitBounds(bounds, { padding: [64, 64], maxZoom: 11 });
+    });
+
+    return marker;
+  }
+
+  function renderMapMarkers() {
+    if (!map || !clusterLayerGroup) return;
+    clusterLayerGroup.clearLayers();
+    hoverCoverageLayerGroup?.clearLayers();
+
+    const currentMap = map;
+    const zoom = currentMap.getZoom();
+    const radius = getRadiusForZoom(zoom);
+    const shownIndividualIds = new Set<string>();
+
+    // Pass 1: Semantic GCP region clusters
+    const byGroup = new Map<string, GcpRegion[]>();
+    visibleRegionIds.forEach((id) => {
+      const region = regionMap.get(id);
+      if (!region) return;
+      const key = getGroupKey(region);
+      const list = byGroup.get(key) ?? [];
+      list.push(region);
+      byGroup.set(key, list);
+    });
+
+    const singletons: GcpRegion[] = [];
+    byGroup.forEach((items, groupKey) => {
+      if (items.length >= 2) {
+        if (getBoundsSpanPx(items, currentMap) < SEMANTIC_DISSOLVE_SPAN_PX) {
+          createClusterMarker(items, `${groupKey} · ${items.length} campuses`, false).addTo(clusterLayerGroup!);
+        } else {
+          for (const r of items) shownIndividualIds.add(r.id);
+        }
+      } else if (items.length === 1) {
+        singletons.push(items[0]);
+      }
+    });
+
+    // Pass 2: Proximity fallback for overlapping ungrouped sites when zoomed far out
+    if (zoom <= PROXIMITY_MAX_ZOOM && singletons.length > 0) {
+      const points = singletons.map((r) => ({ region: r, pt: currentMap.latLngToContainerPoint([r.lat, r.lng]) }));
+      const visited = new Set<string>();
+      for (const entry of points) {
+        if (visited.has(entry.region.id)) continue;
+        visited.add(entry.region.id);
+        const bucket: GcpRegion[] = [entry.region];
+        for (const other of points) {
+          if (visited.has(other.region.id)) continue;
+          const dx = entry.pt.x - other.pt.x;
+          const dy = entry.pt.y - other.pt.y;
+          if (Math.hypot(dx, dy) <= PROXIMITY_RADIUS_PX) {
+            visited.add(other.region.id);
+            bucket.push(other.region);
+          }
+        }
+        if (bucket.length >= 2) {
+          createClusterMarker(bucket, `${bucket.length} nearby sites`, true).addTo(clusterLayerGroup!);
+        } else {
+          shownIndividualIds.add(bucket[0].id);
+        }
+      }
+    } else {
+      for (const r of singletons) shownIndividualIds.add(r.id);
+    }
+
+    // Sync individual circle markers
+    markerMap.forEach((marker, id) => {
+      if (shownIndividualIds.has(id)) {
+        marker.setRadius(radius);
+        if (!currentMap.hasLayer(marker)) marker.addTo(currentMap);
+      } else if (currentMap.hasLayer(marker)) {
+        marker.remove();
+      }
+    });
+  }
+
+  function getRadiusForZoom(zoom: number): number {
+    if (zoom <= 3) return 4.5;
+    if (zoom <= 5) return 5.5;
+    if (zoom <= 8) return 7;
+    return 8.5;
+  }
+
+  function formatVerifiedAt(ym?: string): string | null {
+    if (!ym) return null;
+    const match = /^(\d{4})-(\d{2})$/.exec(ym);
+    if (!match) return null;
+    const idx = Number(match[2]) - 1;
+    if (idx < 0 || idx > 11) return null;
+    return `${MONTH_NAMES[idx]} ${match[1]}`;
+  }
 
   function showToast(message: string) {
     const toast = document.getElementById('toast-notification');
     if (!toast) return;
     toast.textContent = message;
     toast.classList.add('show');
-    setTimeout(() => {
+    if (toastTimer !== undefined) window.clearTimeout(toastTimer);
+    toastTimer = window.setTimeout(() => {
       toast.classList.remove('show');
     }, 2000);
   }
 
+  function legacyCopy(text: string): boolean {
+    const prevFocus = document.activeElement as HTMLElement | null;
+    const field = document.createElement('textarea');
+    field.value = text;
+    field.setAttribute('readonly', '');
+    field.style.cssText = 'position:fixed;inset-block-start:0;opacity:0';
+    document.body.appendChild(field);
+    field.select();
+    try {
+      return document.execCommand('copy');
+    } catch {
+      return false;
+    } finally {
+      field.remove();
+      prevFocus?.focus({ preventScroll: true });
+    }
+  }
+
+  async function copyText(text: string, successMessage: string) {
+    try {
+      if (navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(text);
+        showToast(successMessage);
+        return;
+      }
+      showToast(legacyCopy(text) ? successMessage : 'Copy failed');
+    } catch {
+      showToast(legacyCopy(text) ? successMessage : 'Copy failed');
+    }
+  }
+
   function copyRegionLink(regionId: string) {
-    const url = `${window.location.origin}${window.location.pathname}#region=${regionId}`;
-    navigator.clipboard.writeText(url).then(() => {
-      showToast('Direct link copied to clipboard');
-    });
+    const url = `${window.location.origin}${window.location.pathname}${window.location.search}#region=${regionId}`;
+    void copyText(url, 'Direct link copied to clipboard');
   }
 
   function getRegionFromURL(): string | null {
     return window.location.hash.startsWith('#region=') ? window.location.hash.substring(8) : null;
   }
 
-  function updateURL(regionId: string) {
-    history.replaceState(null, '', regionId ? `#region=${regionId}` : window.location.pathname);
+  function updateURLHash(regionId: string) {
+    const base = `${window.location.pathname}${window.location.search}`;
+    history.replaceState(null, '', regionId ? `${base}#region=${regionId}` : base);
+  }
+
+  function syncQueryParams() {
+    const params = new URLSearchParams();
+    if (filterState.continent) params.set('continent', filterState.continent);
+    if (filterState.role) params.set('role', filterState.role);
+    if (filterState.status) params.set('status', filterState.status);
+    if (filterState.precision) params.set('precision', filterState.precision);
+    if (filterState.ownership) params.set('ownership', filterState.ownership);
+    if (filterState.q) params.set('q', filterState.q);
+    if (activeView === 'table') params.set('view', 'table');
+    const qs = params.toString();
+    const url = `${window.location.pathname}${qs ? `?${qs}` : ''}${window.location.hash}`;
+    history.replaceState(null, '', url);
+  }
+
+  function hydrateStateFromURL() {
+    const params = new URLSearchParams(window.location.search);
+    const continent = params.get('continent') || '';
+    const role = params.get('role') || '';
+    const status = params.get('status') || '';
+    const precision = params.get('precision') || '';
+    const ownership = params.get('ownership') || '';
+    const q = params.get('q') || '';
+    const view = params.get('view') || '';
+
+    if (continent) {
+      filterState.continent = continent;
+      const select = document.getElementById('continent-filter') as HTMLSelectElement | null;
+      if (select) select.value = continent;
+    }
+    if (
+      role === 'public-region' ||
+      role === 'specialized-region' ||
+      role === 'announced-region' ||
+      role === 'google-dc'
+    ) {
+      filterState.role = role;
+      const roleSelect = document.getElementById('role-filter') as HTMLSelectElement | null;
+      if (roleSelect) roleSelect.value = role;
+    }
+    if (status === 'operational' || status === 'construction' || status === 'planned') {
+      filterState.status = status;
+    }
+    if (precision === 'exact') {
+      filterState.precision = precision;
+    }
+    if (ownership === 'self-built' || ownership === 'colocation' || ownership === 'partner') {
+      filterState.ownership = ownership;
+    }
+    if (q) {
+      filterState.q = q.trim().toLowerCase();
+      const searchInput = document.getElementById('region-search') as HTMLInputElement | null;
+      if (searchInput) searchInput.value = q;
+    }
+    if (view === 'table') {
+      activeView = 'table';
+    }
+    syncFilterChipUI();
+    setView(activeView, false);
+  }
+
+  function syncFilterChipUI() {
+    document.querySelectorAll<HTMLButtonElement>('.filter-chip').forEach((btn) => {
+      const s = btn.dataset.filterStatus;
+      const p = btn.dataset.filterPrecision;
+      const o = btn.dataset.filterOwnership;
+      let active = false;
+      if (s !== undefined) active = filterState.status === s;
+      else if (p !== undefined) active = filterState.precision === p;
+      else if (o !== undefined) active = filterState.ownership === o;
+      btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+    });
+  }
+
+  function setView(view: ViewMode, syncUrl = true) {
+    activeView = view;
+    const mapPanel = document.getElementById('locator-map-panel');
+    const tablePanel = document.getElementById('locator-table-panel');
+    const mapBtn = document.getElementById('view-map-btn');
+    const tableBtn = document.getElementById('view-table-btn');
+
+    const isMap = view === 'map';
+    if (mapPanel) mapPanel.hidden = !isMap;
+    if (tablePanel) tablePanel.hidden = isMap;
+    mapBtn?.classList.toggle('active', isMap);
+    mapBtn?.setAttribute('aria-selected', isMap ? 'true' : 'false');
+    tableBtn?.classList.toggle('active', !isMap);
+    tableBtn?.setAttribute('aria-selected', !isMap ? 'true' : 'false');
+
+    if (isMap && map) {
+      requestAnimationFrame(() => map?.invalidateSize(true));
+    }
+    if (syncUrl) syncQueryParams();
   }
 
   function loadRegionsData() {
@@ -521,15 +1769,24 @@ const continentGroups = groupRegionsByContinent(regions);
     if (!el?.textContent) {
       gcpRegions = [];
       regionMap = new Map();
+      groupMap = new Map();
       return;
     }
     try {
       gcpRegions = JSON.parse(el.textContent);
       regionMap = new Map(gcpRegions.map((r) => [r.id, r]));
+      groupMap = new Map();
+      for (const r of gcpRegions) {
+        const key = getGroupKey(r);
+        const list = groupMap.get(key) ?? [];
+        list.push(r);
+        groupMap.set(key, list);
+      }
     } catch (e) {
       console.error('Failed to parse embedded regions data:', e);
       gcpRegions = [];
       regionMap = new Map();
+      groupMap = new Map();
     }
   }
 
@@ -539,6 +1796,51 @@ const continentGroups = groupRegionsByContinent(regions);
     header.setAttribute('aria-expanded', expanded ? 'true' : 'false');
     regionsContainer?.classList.toggle('expanded', expanded);
     toggle?.classList.toggle('expanded', expanded);
+  }
+
+  function clearRelatedHighlights() {
+    document.querySelectorAll('.region-item.related').forEach((el) => el.classList.remove('related'));
+    relatedLayerGroup?.clearLayers();
+    hoverCoverageLayerGroup?.clearLayers();
+  }
+
+  function highlightRelatedCampuses(region: GcpRegion) {
+    clearRelatedHighlights();
+    const key = getGroupKey(region);
+    const siblings = groupMap.get(key) ?? [];
+    if (siblings.length < 2) return;
+
+    if (relatedLayerGroup) {
+      drawCoverageEnvelope(siblings, relatedLayerGroup);
+    }
+
+    for (const s of siblings) {
+      if (s.id === region.id) continue;
+      const item = document.querySelector(`.region-item[data-region-id="${s.id}"]`);
+      item?.classList.add('related');
+
+      if (relatedLayerGroup) {
+        L.circleMarker([s.lat, s.lng], {
+          radius: 13,
+          color: '#174EA6',
+          weight: 2,
+          fillColor: '#174EA6',
+          fillOpacity: 0.12,
+          interactive: false,
+        }).addTo(relatedLayerGroup);
+      }
+    }
+  }
+
+  function fitGroupOnMap(groupKey: string) {
+    const siblings = groupMap.get(groupKey) ?? [];
+    if (!map || siblings.length === 0) return;
+    if (siblings.length === 1) {
+      map.setView([siblings[0].lat, siblings[0].lng], getTargetZoom(siblings[0]));
+      return;
+    }
+    const bounds = L.latLngBounds(siblings.map((s) => [s.lat, s.lng] as L.LatLngTuple));
+    map.fitBounds(bounds, { padding: [48, 48], maxZoom: 13 });
   }
 
   function setActiveRegion(regionId: string, updateState = true) {
@@ -559,15 +1861,160 @@ const continentGroups = groupRegionsByContinent(regions);
       }
     }
 
+    const region = regionMap.get(regionId);
+    if (region) {
+      highlightRelatedCampuses(region);
+      markerMap.get(region.id)?.bringToFront();
+    }
+
     activeRegionId = regionId;
-    if (updateState) updateURL(regionId);
+    if (updateState) updateURLHash(regionId);
   }
 
-  function bindRegionListHandlers() {
-    const listContainer = document.getElementById('region-list');
-    if (!listContainer) return;
+  function focusRegion(region: GcpRegion, updateState = true) {
+    setActiveRegion(region.id, updateState);
+    if (!map) return;
+    map.setView([region.lat, region.lng], getTargetZoom(region));
+    renderMapMarkers();
+    const marker = markerMap.get(region.id);
+    if (marker && !map.hasLayer(marker)) {
+      marker.addTo(map);
+    }
+    marker?.openPopup();
+  }
 
-    listContainer.addEventListener('click', (e) => {
+  function updateMarkerStyles() {
+    renderMapMarkers();
+  }
+
+  function matchesFilters(region: GcpRegion): boolean {
+    const continent = getContinent(region.id);
+    const role = getGcpRole(region);
+    const status = getStatus(region);
+    const ownership = getOwnership(region);
+    const precision = region.approximate ? 'approximate' : 'exact';
+    if (filterState.continent && continent !== filterState.continent) return false;
+    if (filterState.role && role !== filterState.role) return false;
+    if (filterState.status && status !== filterState.status) return false;
+    if (filterState.precision && precision !== filterState.precision) return false;
+    if (filterState.ownership && ownership !== filterState.ownership) return false;
+    if (filterState.q) {
+      const haystack = [
+        region.id,
+        region.locationName,
+        continent,
+        role,
+        formatGcpRole(role),
+        status,
+        precision,
+        ownership,
+        region.parentRegion ?? '',
+        region.codename ?? '',
+      ]
+        .join(' ')
+        .toLowerCase();
+      if (!haystack.includes(filterState.q)) return false;
+    }
+    return true;
+  }
+
+  function applyFilters(syncUrl = true) {
+    const hasFilter = Boolean(
+      filterState.continent ||
+        filterState.role ||
+        filterState.status ||
+        filterState.precision ||
+        filterState.ownership ||
+        filterState.q
+    );
+    let totalVisible = 0;
+
+    // 1. Sidebar groups, items, and visible region ID set
+    const regionList = document.getElementById('region-list');
+    const sidebarEmpty = document.getElementById('sidebar-empty-state');
+    const groupMetrics: { group: HTMLElement; visibleCount: number; totalCount: number; name: string }[] = [];
+    visibleRegionIds = new Set();
+
+    document.querySelectorAll<HTMLElement>('#region-list .continent-group').forEach((group) => {
+      const continentName = group.dataset.continent || '';
+      const groupTotal = Number(group.dataset.totalCount || '0');
+      const header = group.querySelector<HTMLElement>('.continent-header');
+      const titleEl = group.querySelector<HTMLElement>('.continent-title-text');
+      let visibleCount = 0;
+
+      group.querySelectorAll<HTMLElement>('.region-item').forEach((item) => {
+        const id = item.dataset.regionId || '';
+        const region = regionMap.get(id);
+        const match = region ? matchesFilters(region) : false;
+        item.hidden = !match;
+        if (match) {
+          visibleCount += 1;
+          totalVisible += 1;
+          visibleRegionIds.add(id);
+        }
+      });
+
+      if (titleEl) {
+        titleEl.textContent = hasFilter
+          ? `${continentName} (${visibleCount}/${groupTotal})`
+          : `${continentName} (${groupTotal})`;
+      }
+      group.hidden = visibleCount === 0;
+      if (header && hasFilter && visibleCount > 0) {
+        setContinentExpanded(header, true);
+      }
+
+      groupMetrics.push({ group, visibleCount, totalCount: groupTotal, name: continentName });
+    });
+
+    if (regionList) {
+      groupMetrics.sort(
+        (a, b) =>
+          b.visibleCount - a.visibleCount ||
+          b.totalCount - a.totalCount ||
+          a.name.localeCompare(b.name)
+      );
+      for (const entry of groupMetrics) {
+        regionList.insertBefore(entry.group, sidebarEmpty);
+      }
+    }
+
+    if (sidebarEmpty) sidebarEmpty.hidden = totalVisible > 0;
+    renderMapMarkers();
+
+    // 2. Table rows
+    let tableVisible = 0;
+    document.querySelectorAll<HTMLTableRowElement>('#region-table-body tr[data-region-id]').forEach((row) => {
+      const id = row.dataset.regionId || '';
+      const region = regionMap.get(id);
+      const match = region ? matchesFilters(region) : false;
+      row.hidden = !match;
+      if (match) tableVisible += 1;
+    });
+    const tableEmpty = document.getElementById('table-empty-row');
+    if (tableEmpty) tableEmpty.hidden = tableVisible > 0;
+
+    // 3. Summary & clear button
+    const countLabel = document.getElementById('filter-count-label');
+    if (countLabel) {
+      countLabel.textContent = `Showing ${totalVisible} of ${gcpRegions.length}`;
+    }
+    const clearBtn = document.getElementById('clear-filters-btn');
+    if (clearBtn) {
+      clearBtn.hidden = !hasFilter;
+    }
+
+    if (syncUrl) syncQueryParams();
+  }
+
+  function bindControls() {
+    // View switcher
+    document.getElementById('view-map-btn')?.addEventListener('click', () => setView('map', true));
+    document.getElementById('view-table-btn')?.addEventListener('click', () => setView('table', true));
+
+    // Sidebar list interactions
+    const listContainer = document.getElementById('region-list');
+    listContainer?.addEventListener('click', (e) => {
       const target = e.target as HTMLElement;
 
       const header = target.closest<HTMLElement>('.continent-header');
@@ -590,35 +2037,93 @@ const continentGroups = groupRegionsByContinent(regions);
       if (selectBtn) {
         const item = selectBtn.closest<HTMLElement>('.region-item');
         const region = item?.dataset.regionId ? regionMap.get(item.dataset.regionId) : undefined;
-        if (region) {
-          setActiveRegion(region.id);
-          map?.setView([region.lat, region.lng], 12);
-        }
+        if (region) focusRegion(region);
       }
     });
 
-    const searchInput = document.getElementById('sidebar-region-search') as HTMLInputElement | null;
-    searchInput?.addEventListener('input', () => {
-      const q = searchInput.value.trim().toLowerCase();
-      document.querySelectorAll<HTMLElement>('#region-list .continent-group').forEach((group) => {
-        const header = group.querySelector<HTMLElement>('.continent-header');
-        let visibleCount = 0;
-        group.querySelectorAll<HTMLElement>('.region-item').forEach((item) => {
-          const match = !q || (item.dataset.search || '').includes(q);
-          item.hidden = !match;
-          if (match) visibleCount += 1;
-        });
-        group.hidden = visibleCount === 0;
-        if (header && q && visibleCount > 0) {
-          setContinentExpanded(header, true);
-        }
+    // Table "View on map" button
+    const tableBody = document.getElementById('region-table-body');
+    tableBody?.addEventListener('click', (e) => {
+      const btn = (e.target as HTMLElement).closest<HTMLButtonElement>('.jump-map-btn');
+      if (!btn?.dataset.regionId) return;
+      const region = regionMap.get(btn.dataset.regionId);
+      if (!region) return;
+      setView('map', true);
+      requestAnimationFrame(() => {
+        map?.invalidateSize(true);
+        focusRegion(region, true);
       });
+    });
+
+    // Desktop sidebar collapse toggle
+    const toggleSidebarBtn = document.getElementById('toggle-sidebar-btn');
+    const mapGrid = document.getElementById('locator-map-grid');
+    toggleSidebarBtn?.addEventListener('click', () => {
+      if (!mapGrid) return;
+      const collapsed = mapGrid.classList.toggle('sidebar-collapsed');
+      toggleSidebarBtn.textContent = collapsed ? 'Show list' : 'Hide list';
+      toggleSidebarBtn.setAttribute('aria-expanded', collapsed ? 'false' : 'true');
+      requestAnimationFrame(() => map?.invalidateSize(true));
+      window.setTimeout(() => map?.invalidateSize(true), 220);
+    });
+
+    // Toolbar filters
+    const continentSelect = document.getElementById('continent-filter') as HTMLSelectElement | null;
+    continentSelect?.addEventListener('change', () => {
+      filterState.continent = continentSelect.value;
+      applyFilters(true);
+    });
+
+    const roleSelect = document.getElementById('role-filter') as HTMLSelectElement | null;
+    roleSelect?.addEventListener('change', () => {
+      filterState.role = roleSelect.value;
+      applyFilters(true);
+    });
+
+    document.querySelectorAll<HTMLButtonElement>('.filter-chip').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const s = btn.dataset.filterStatus;
+        const p = btn.dataset.filterPrecision;
+        const o = btn.dataset.filterOwnership;
+        if (s !== undefined) {
+          filterState.status = filterState.status === s ? '' : s;
+        } else if (p !== undefined) {
+          filterState.precision = filterState.precision === p ? '' : p;
+        } else if (o !== undefined) {
+          filterState.ownership = filterState.ownership === o ? '' : o;
+        }
+        syncFilterChipUI();
+        applyFilters(true);
+      });
+    });
+
+    const searchInput = document.getElementById('region-search') as HTMLInputElement | null;
+    searchInput?.addEventListener('input', () => {
+      filterState.q = searchInput.value.trim().toLowerCase();
+      applyFilters(true);
+    });
+
+    const clearBtn = document.getElementById('clear-filters-btn');
+    clearBtn?.addEventListener('click', () => {
+      filterState.continent = '';
+      filterState.role = '';
+      filterState.status = '';
+      filterState.precision = '';
+      filterState.ownership = '';
+      filterState.q = '';
+      if (continentSelect) continentSelect.value = '';
+      if (roleSelect) roleSelect.value = '';
+      if (searchInput) searchInput.value = '';
+      syncFilterChipUI();
+      applyFilters(true);
     });
   }
 
   function setupMapControls() {
     const satelliteBtn = document.getElementById('satellite-btn');
     const streetBtn = document.getElementById('street-btn');
+    const resetBtn = document.getElementById('reset-view-btn');
+    const fitBtn = document.getElementById('fit-bounds-btn');
     if (!satelliteBtn || !streetBtn || !map || !satelliteLabelsLayer || !streetLayer) return;
 
     const currentMap = map;
@@ -642,59 +2147,201 @@ const continentGroups = groupRegionsByContinent(regions);
       satelliteBtn.className = 'map-btn';
       satelliteBtn.setAttribute('aria-pressed', 'false');
     });
+
+    resetBtn?.addEventListener('click', () => {
+      clearRelatedHighlights();
+      currentMap.closePopup();
+      currentMap.setView(DEFAULT_CENTER, DEFAULT_ZOOM);
+    });
+
+    fitBtn?.addEventListener('click', () => {
+      const visibleCoords: L.LatLngTuple[] = [];
+      visibleRegionIds.forEach((id) => {
+        const r = regionMap.get(id);
+        if (r) visibleCoords.push([r.lat, r.lng]);
+      });
+      if (visibleCoords.length === 0) {
+        currentMap.setView(DEFAULT_CENTER, DEFAULT_ZOOM);
+        return;
+      }
+      if (visibleCoords.length === 1) {
+        currentMap.setView(visibleCoords[0], 12);
+        return;
+      }
+      currentMap.fitBounds(L.latLngBounds(visibleCoords), { padding: [36, 36], maxZoom: 12 });
+    });
   }
 
   function buildPopupElement(region: GcpRegion): HTMLElement {
+    const status = getStatus(region);
+    const ownership = getOwnership(region);
+    const groupKey = getGroupKey(region);
+    const siblings = groupMap.get(groupKey) ?? [];
+    const extZoom = region.approximate ? 14 : 16;
+
     const wrap = document.createElement('div');
-    wrap.style.fontFamily = "-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif";
-    wrap.style.fontSize = '13px';
-    wrap.style.minWidth = '180px';
+    wrap.className = 'region-popup';
+
+    const header = document.createElement('div');
+    header.className = 'popup-header';
 
     const title = document.createElement('strong');
-    title.style.color = '#174EA6';
-    title.style.fontSize = '15px';
+    title.className = 'popup-title';
     title.textContent = region.id;
-    wrap.appendChild(title);
+    header.appendChild(title);
 
-    wrap.appendChild(document.createElement('br'));
+    const ownershipPill = document.createElement('span');
+    ownershipPill.className = `popup-ownership-pill ${ownership}`;
+    ownershipPill.textContent =
+      ownership === 'colocation' ? 'Colocation' : ownership === 'partner' ? 'Partner' : 'Self-built';
+    header.appendChild(ownershipPill);
 
-    const loc = document.createElement('span');
-    loc.style.color = '#5f6368';
+    wrap.appendChild(header);
+
+    const loc = document.createElement('div');
+    loc.className = 'popup-location';
     loc.textContent = region.locationName;
     wrap.appendChild(loc);
 
-    wrap.appendChild(document.createElement('br'));
-
     const meta = document.createElement('div');
-    meta.style.marginTop = '4px';
-    meta.style.fontSize = '11px';
+    meta.className = 'popup-meta';
 
     const statusSpan = document.createElement('span');
-    const isPlanned = region.status === 'planned';
-    const isConstruction = region.status === 'construction';
-    statusSpan.style.color = isPlanned ? '#7627bb' : isConstruction ? '#b06000' : '#137333';
+    statusSpan.style.color =
+      status === 'planned' ? '#7627bb' : status === 'construction' ? '#b06000' : '#137333';
     statusSpan.style.fontWeight = '600';
-    statusSpan.textContent = isPlanned ? 'Planned' : isConstruction ? 'Under construction' : 'Operational';
+    statusSpan.textContent =
+      status === 'planned' ? 'Planned' : status === 'construction' ? 'Under construction' : 'Operational';
     meta.appendChild(statusSpan);
 
-    const sep = document.createElement('span');
-    sep.style.color = '#5f6368';
-    sep.textContent = ' · ';
-    meta.appendChild(sep);
+    const parts: string[] = [region.approximate ? 'Approximate' : 'Exact'];
+    if (region.capacityMW != null) parts.push(`~${region.capacityMW} MW`);
+    const verified = formatVerifiedAt(region.verifiedAt);
+    if (verified) parts.push(`Verified ${verified}`);
 
-    const precSpan = document.createElement('span');
-    precSpan.style.color = '#5f6368';
-    precSpan.textContent = region.approximate ? 'Approximate coordinates' : 'Exact coordinates';
-    meta.appendChild(precSpan);
-
+    const restSpan = document.createElement('span');
+    restSpan.textContent = ` · ${parts.join(' · ')}`;
+    meta.appendChild(restSpan);
     wrap.appendChild(meta);
 
+    const gcpRole = getGcpRole(region);
+    const gcpRow = document.createElement('div');
+    gcpRow.className = 'popup-gcp-row';
+    if (gcpRole === 'public-region') {
+      const label = region.parentRegion ? `${formatGcpRole(gcpRole)} (${region.parentRegion})` : formatGcpRole(gcpRole);
+      const scale: string[] = [];
+      if (region.zones != null) {
+        scale.push(`${region.zones} zones${region.aiZones ? ` (+${region.aiZones} AI)` : ''}`);
+      }
+      if (region.ipv4Prefixes != null) {
+        scale.push(`${region.ipv4Prefixes} IPv4${region.ipv6Prefixes != null ? ` / ${region.ipv6Prefixes} IPv6` : ''} ranges`);
+      }
+      gcpRow.textContent = scale.length ? `${label} · ${scale.join(' · ')}` : label;
+    } else if (gcpRole === 'specialized-region') {
+      const label = region.parentRegion ? `${formatGcpRole(gcpRole)} (${region.parentRegion})` : formatGcpRole(gcpRole);
+      const scale: string[] = [];
+      if (region.zones != null) {
+        scale.push(`${region.zones} zones${region.aiZones ? ` (+${region.aiZones} AI)` : ''}`);
+      }
+      if (region.ipv4Prefixes != null) {
+        scale.push(`${region.ipv4Prefixes} IPv4${region.ipv6Prefixes != null ? ` / ${region.ipv6Prefixes} IPv6` : ''} ranges`);
+      }
+      gcpRow.textContent = scale.length ? `${label} · ${scale.join(' · ')}` : label;
+    } else if (gcpRole === 'announced-region') {
+      gcpRow.textContent = 'Announced GCP Region (not yet in cloud.json)';
+    } else {
+      gcpRow.textContent = 'Google Fleet / AI Campus (not a public Compute Engine region)';
+    }
+    wrap.appendChild(gcpRow);
+
+    if (region.codename) {
+      const codeRow = document.createElement('div');
+      codeRow.className = 'popup-codename';
+      codeRow.textContent = `Codename: ${region.codename}`;
+      wrap.appendChild(codeRow);
+    }
+
+    if (siblings.length > 1) {
+      const groupRow = document.createElement('div');
+      groupRow.className = 'popup-group-row';
+      const label = document.createElement('span');
+      label.textContent = `Region group: ${groupKey} (${siblings.length} campuses)`;
+      groupRow.appendChild(label);
+
+      const fitGroupBtn = document.createElement('button');
+      fitGroupBtn.type = 'button';
+      fitGroupBtn.className = 'popup-fit-group-btn';
+      fitGroupBtn.textContent = 'Fit group';
+      fitGroupBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        fitGroupOnMap(groupKey);
+      });
+      groupRow.appendChild(fitGroupBtn);
+      wrap.appendChild(groupRow);
+    }
+
+    const actions = document.createElement('div');
+    actions.className = 'popup-actions';
+
+    if (!region.approximate && map && map.getZoom() < 15) {
+      const zoomBtn = document.createElement('button');
+      zoomBtn.type = 'button';
+      zoomBtn.className = 'popup-action-btn';
+      zoomBtn.textContent = 'Zoom in';
+      zoomBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        if (!map) return;
+        map.setView([region.lat, region.lng], 16);
+        renderMapMarkers();
+        markerMap.get(region.id)?.openPopup();
+      });
+      actions.appendChild(zoomBtn);
+    }
+
+    const gmapsLink = document.createElement('a');
+    gmapsLink.className = 'popup-action-link';
+    gmapsLink.href = `https://www.google.com/maps/@${region.lat},${region.lng},${extZoom}z/data=!3m1!1e3`;
+    gmapsLink.target = '_blank';
+    gmapsLink.rel = 'noopener noreferrer';
+    gmapsLink.textContent = 'Google Maps';
+    actions.appendChild(gmapsLink);
+
+    const osmLink = document.createElement('a');
+    osmLink.className = 'popup-action-link';
+    osmLink.href = `https://www.openstreetmap.org/?mlat=${region.lat}&mlon=${region.lng}#map=${extZoom}/${region.lat}/${region.lng}`;
+    osmLink.target = '_blank';
+    osmLink.rel = 'noopener noreferrer';
+    osmLink.textContent = 'OSM';
+    actions.appendChild(osmLink);
+
+    const issueTitle = `[GCP Regions] Coordinate update for ${region.id}`;
+    const issueBody = [
+      `**Region ID:** \`${region.id}\``,
+      `**Location:** ${region.locationName}`,
+      `**Current coords:** \`${region.lat}, ${region.lng}\` (${region.approximate ? 'approximate' : 'exact'})`,
+      `**Status:** ${status}`,
+      `**Ownership:** ${ownership}`,
+      '',
+      '**Suggested update / source URLs:**',
+      '- New coordinates: ',
+      '- Source / Satellite cue: ',
+    ].join('\n');
+    const issueLink = document.createElement('a');
+    issueLink.className = 'popup-action-link';
+    issueLink.href = `https://github.com/max-ostapenko/website-source/issues/new?title=${encodeURIComponent(issueTitle)}&body=${encodeURIComponent(issueBody)}`;
+    issueLink.target = '_blank';
+    issueLink.rel = 'noopener noreferrer';
+    issueLink.textContent = 'Update description';
+    actions.appendChild(issueLink);
+
+    wrap.appendChild(actions);
     return wrap;
   }
 
   function initMap() {
     loadRegionsData();
-    bindRegionListHandlers();
+    hydrateStateFromURL();
+    bindControls();
 
     const mapContainer = document.getElementById('leaflet-map');
     if (!mapContainer) return;
@@ -703,12 +2350,15 @@ const continentGroups = groupRegionsByContinent(regions);
       const notice = document.createElement('p');
       notice.className = 'map-fallback-notice';
       notice.textContent =
-        `Interactive map could not be loaded. Browse all ${gcpRegions.length} Google Cloud regions in the directory table below.`;
+        `Interactive map could not be loaded. Switch to the Table view to browse all ${gcpRegions.length} Google Cloud regions.`;
       mapContainer.appendChild(notice);
       return;
     }
 
-    const leafletMap = L.map(mapContainer.id, { zoomControl: true, attributionControl: true }).setView([20, 0], 2);
+    const leafletMap = L.map(mapContainer.id, { zoomControl: true, attributionControl: true }).setView(
+      DEFAULT_CENTER,
+      DEFAULT_ZOOM
+    );
     map = leafletMap;
 
     satelliteLabelsLayer = L.layerGroup([
@@ -729,50 +2379,84 @@ const continentGroups = groupRegionsByContinent(regions);
       className: 'muted-street-tiles',
     });
 
+    relatedLayerGroup = L.layerGroup().addTo(leafletMap);
+    hoverCoverageLayerGroup = L.layerGroup().addTo(leafletMap);
+    clusterLayerGroup = L.layerGroup().addTo(leafletMap);
+
+    const initialRadius = getRadiusForZoom(DEFAULT_ZOOM);
+    markerMap = new Map();
+
     gcpRegions.forEach((region) => {
-      const isPlanned = region.status === 'planned';
-      const isConstruction = region.status === 'construction';
+      const status = getStatus(region);
       const isApprox = Boolean(region.approximate);
-      const statusColor = isPlanned ? '#8430ce' : isConstruction ? '#f29900' : '#34a853';
+      const statusColor = status === 'planned' ? '#8430ce' : status === 'construction' ? '#f29900' : '#34a853';
 
-      const marker = L.circleMarker([region.lat, region.lng], isApprox
-        ? {
-            radius: 7,
-            fillColor: statusColor,
-            color: statusColor,
-            weight: 2.5,
-            dashArray: '3 2.5',
-            fillOpacity: 0.3,
-          }
-        : {
-            radius: 7,
-            fillColor: statusColor,
-            color: '#ffffff',
-            weight: 2,
-            fillOpacity: 0.95,
-          }
-      ).addTo(leafletMap);
+      const marker = L.circleMarker(
+        [region.lat, region.lng],
+        isApprox
+          ? {
+              radius: initialRadius,
+              fillColor: statusColor,
+              color: statusColor,
+              weight: 2.5,
+              dashArray: '3 2.5',
+              fillOpacity: 0.3,
+            }
+          : {
+              radius: initialRadius,
+              fillColor: statusColor,
+              color: '#ffffff',
+              weight: 2,
+              fillOpacity: 0.95,
+            }
+      );
 
-      marker.bindPopup(buildPopupElement(region));
+      marker.bindPopup(() => buildPopupElement(region));
+
+      marker.on('mouseover', () => {
+        marker.bringToFront();
+      });
 
       marker.on('click', () => {
         setActiveRegion(region.id);
-        leafletMap.setView([region.lat, region.lng], 12);
+        const currentZoom = leafletMap.getZoom();
+        let nextZoom = currentZoom;
+        if (!region.approximate) {
+          if (currentZoom < 11) nextZoom = 12;
+          else if (currentZoom < 15) nextZoom = 16;
+        } else if (currentZoom < 12) {
+          nextZoom = 12;
+        }
+        if (nextZoom !== currentZoom) {
+          leafletMap.setView([region.lat, region.lng], nextZoom);
+          renderMapMarkers();
+        }
+        if (leafletMap.hasLayer(marker)) {
+          marker.openPopup();
+        }
       });
+
+      markerMap.set(region.id, marker);
     });
 
+    leafletMap.on('zoomend', updateMarkerStyles);
+
     setupMapControls();
+    applyFilters(false);
 
     const target = getRegionFromURL();
     if (target) {
       const region = regionMap.get(target);
-      if (region) {
-        leafletMap.setView([region.lat, region.lng], 12);
+      if (region && activeView === 'map') {
+        focusRegion(region, false);
+      } else if (region) {
         setActiveRegion(region.id, false);
       }
     }
 
-    setTimeout(() => leafletMap.invalidateSize(true), 300);
+    if (activeView === 'map') {
+      setTimeout(() => leafletMap.invalidateSize(true), 300);
+    }
   }
 
   function bootstrap() {
@@ -790,8 +2474,11 @@ const continentGroups = groupRegionsByContinent(regions);
     if (!target) return;
     const region = regionMap.get(target);
     if (region && map) {
-      map.setView([region.lat, region.lng], 12);
-      setActiveRegion(region.id, false);
+      setView('map', true);
+      requestAnimationFrame(() => {
+        map?.invalidateSize(true);
+        focusRegion(region, false);
+      });
     }
   });
 </script>

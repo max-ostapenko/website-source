@@ -1,18 +1,13 @@
 ---
 import BaseLayout from '../../../layouts/BaseLayout.astro';
 import RegionLocator from '../../../components/RegionLocator/RegionLocator.astro';
-import Callout from '../../../components/Callout.astro';
 import RelatedContent from '../../../components/RelatedContent.astro';
 import ConsultationCta from '../../../components/ConsultationCta.astro';
 import { getRelated } from '../../../lib/relatedContent';
 import JsonLd from '../../../components/JsonLd.astro';
 import { SITE, breadcrumbSchema, softwareApplicationSchema } from '../../../lib/structuredData';
-import { getContinent, getRegionStatus, groupRegionsByContinent, loadGcpRegions } from '../../../lib/toolData';
 
 const canonicalUrl = `${SITE}/projects/google_cloud_region_locator/`;
-const allRegions = loadGcpRegions();
-const continentGroups = groupRegionsByContinent(allRegions);
-const sortedRegions = continentGroups.flatMap((g) => g.regions);
 
 const related = await getRelated({
   collection: 'projects',
@@ -44,276 +39,32 @@ const related = await getRelated({
   <div class="container-wide">
     <div class="locator-header">
       <h1 class="page-title">Google Cloud Regions Locator</h1>
-      <p class="page-desc">Interactive map showing Google Cloud data centers across the globe.</p>
-
-      <Callout type="note">
-        Green markers are operational, amber markers are under construction, and purple markers are planned. Solid dots mark exact coordinates; dashed rings mark approximate coordinates. Know the exact coordinates? <a href="https://github.com/max-ostapenko/website-source/issues/new" target="_blank" rel="noopener noreferrer">Contribute coordinates on GitHub</a>.
-      </Callout>
+      <p class="page-desc">
+        Interactive map and directory of Google Cloud data centers worldwide. Know exact coordinates?{' '}
+        <a href="https://github.com/max-ostapenko/website-source/issues/new" target="_blank" rel="noopener noreferrer">Contribute on GitHub</a>.
+      </p>
     </div>
 
     <RegionLocator />
-
-    <section class="region-directory" aria-label="Google Cloud Regions Directory">
-      <div class="directory-header">
-        <div>
-          <h2 class="directory-title">All {sortedRegions.length} Google Cloud Regions</h2>
-          <p class="directory-subtitle">Complete directory of Google Cloud regions, locations, coordinates, and coordinate precision.</p>
-        </div>
-        <div class="directory-filters">
-          <label class="sr-only" for="continent-filter">Filter by continent</label>
-          <select id="continent-filter" class="filter-select">
-            <option value="">All Continents</option>
-            {continentGroups.map((g) => (
-              <option value={g.continent}>{g.continent} ({g.regions.length})</option>
-            ))}
-          </select>
-          <label class="sr-only" for="status-filter">Filter by status</label>
-          <select id="status-filter" class="filter-select">
-            <option value="">All Statuses</option>
-            <option value="operational">Operational</option>
-            <option value="construction">Construction</option>
-            <option value="planned">Planned</option>
-          </select>
-          <label class="sr-only" for="region-search">Search regions</label>
-          <input
-            id="region-search"
-            type="search"
-            class="filter-input"
-            placeholder="Search region or city…"
-          />
-        </div>
-      </div>
-
-      <div class="directory-table-wrap">
-        <table class="directory-table">
-          <thead>
-            <tr>
-              <th scope="col">Region ID</th>
-              <th scope="col">Location</th>
-              <th scope="col">Continent</th>
-              <th scope="col">Status</th>
-              <th scope="col">Coordinates</th>
-              <th scope="col">Precision</th>
-              <th scope="col">Map</th>
-            </tr>
-          </thead>
-          <tbody id="region-directory-body">
-            {sortedRegions.map((region) => {
-              const continent = getContinent(region.id);
-              const status = getRegionStatus(region);
-              const statusLabel =
-                status === 'planned' ? 'Planned' : status === 'construction' ? 'Construction' : 'Operational';
-              const precision = region.approximate ? 'Approximate' : 'Exact';
-              return (
-                <tr
-                  data-continent={continent}
-                  data-status={status}
-                  data-search={`${region.id} ${region.locationName} ${continent} ${status} ${precision}`.toLowerCase()}
-                >
-                  <td><code>{region.id}</code></td>
-                  <td>{region.locationName}</td>
-                  <td>{continent}</td>
-                  <td>
-                    <span class={`status-badge ${status}`}>
-                      {statusLabel}
-                    </span>
-                  </td>
-                  <td><code>{region.lat.toFixed(4)}, {region.lng.toFixed(4)}</code></td>
-                  <td>
-                    <span class={`precision-badge ${region.approximate ? 'approximate' : 'exact'}`}>
-                      {precision}
-                    </span>
-                  </td>
-                  <td>
-                    <a href={`#region=${region.id}`} class="jump-link">View on map</a>
-                  </td>
-                </tr>
-              );
-            })}
-          </tbody>
-        </table>
-      </div>
-    </section>
 
     <RelatedContent items={related} />
     <ConsultationCta />
   </div>
 </BaseLayout>
 
-<script is:inline>
-  (function () {
-    const continentSelect = document.getElementById('continent-filter');
-    const statusSelect = document.getElementById('status-filter');
-    const searchInput = document.getElementById('region-search');
-    const tbody = document.getElementById('region-directory-body');
-    if (!tbody) return;
-
-    function filterRows() {
-      const continent = continentSelect ? continentSelect.value : '';
-      const status = statusSelect ? statusSelect.value : '';
-      const query = searchInput ? searchInput.value.trim().toLowerCase() : '';
-      tbody.querySelectorAll('tr').forEach(function (row) {
-        const matchContinent = !continent || row.dataset.continent === continent;
-        const matchStatus = !status || row.dataset.status === status;
-        const matchQuery = !query || (row.dataset.search || '').includes(query);
-        row.hidden = !(matchContinent && matchStatus && matchQuery);
-      });
-    }
-
-    continentSelect && continentSelect.addEventListener('change', filterRows);
-    statusSelect && statusSelect.addEventListener('change', filterRows);
-    searchInput && searchInput.addEventListener('input', filterRows);
-
-    tbody.addEventListener('click', function (e) {
-      const link = e.target.closest('.jump-link');
-      if (!link) return;
-      const dashboard = document.querySelector('.region-locator-dashboard');
-      if (dashboard) {
-        dashboard.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      }
-    });
-  })();
-</script>
-
 <style>
   .locator-header {
-    padding: 2rem 0 0.5rem 0;
+    padding: 1.5rem 0 0.25rem 0;
   }
 
   .page-title {
-    font-size: 2.2rem;
-    margin-bottom: 0.25rem;
+    font-size: 2rem;
+    margin-bottom: 0.2rem;
   }
 
   .page-desc {
-    font-size: 1.15rem;
+    font-size: 0.98rem;
     color: var(--color-text-muted);
-    margin-bottom: 1rem;
-  }
-
-  .sr-only {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    padding: 0;
-    margin: -1px;
-    overflow: hidden;
-    clip: rect(0, 0, 0, 0);
-    border: 0;
-  }
-
-  .region-directory {
-    margin: 2.5rem 0;
-  }
-
-  .directory-header {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: space-between;
-    align-items: flex-end;
-    gap: 1rem;
-    margin-bottom: 1rem;
-  }
-
-  .directory-title {
-    font-size: 1.4rem;
-    margin: 0 0 0.25rem 0;
-    color: var(--color-text);
-  }
-
-  .directory-subtitle {
-    font-size: 0.95rem;
-    color: var(--color-text-muted);
-    margin: 0;
-  }
-
-  .directory-filters {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.6rem;
-  }
-
-  .filter-select,
-  .filter-input {
-    padding: 0.45rem 0.75rem;
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius-sm);
-    font-size: 0.9rem;
-    color: var(--color-text);
-    background-color: var(--color-bg);
-  }
-
-  .directory-table-wrap {
-    overflow-x: auto;
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius-md);
-  }
-
-  .directory-table {
-    width: 100%;
-    border-collapse: collapse;
-    font-size: 0.9rem;
-    text-align: left;
-  }
-
-  .directory-table th,
-  .directory-table td {
-    padding: 0.65rem 0.85rem;
-    border-bottom: 1px solid var(--color-border-light);
-    white-space: nowrap;
-  }
-
-  .directory-table th {
-    background-color: var(--color-bg-subtle);
-    font-weight: 600;
-    color: var(--color-text);
-  }
-
-  .directory-table tbody tr:hover {
-    background-color: var(--color-bg-subtle);
-  }
-
-  .status-badge,
-  .precision-badge {
-    display: inline-block;
-    padding: 2px 8px;
-    border-radius: var(--radius-sm);
-    font-size: 0.78rem;
-    font-weight: 600;
-  }
-
-  .status-badge.operational {
-    background-color: #e6f4ea;
-    color: #137333;
-  }
-
-  .status-badge.construction {
-    background-color: #fef7e0;
-    color: #b06000;
-  }
-
-  .status-badge.planned {
-    background-color: #f3e8fd;
-    color: #7627bb;
-  }
-
-  .precision-badge.exact {
-    background-color: #e8f0fe;
-    color: #174ea6;
-  }
-
-  .precision-badge.approximate {
-    background-color: #f1f3f4;
-    color: #3c4043;
-  }
-
-  .jump-link {
-    color: var(--color-primary);
-    font-weight: 500;
-    text-decoration: none;
-  }
-
-  .jump-link:hover {
-    text-decoration: underline;
+    margin-bottom: 0.5rem;
   }
 </style>
