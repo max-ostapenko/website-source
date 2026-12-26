@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 
-export type RegionStatus = 'operational' | 'construction' | 'planned';
+export type RegionPhase = 'operational' | 'construction' | 'planned';
 export type RegionOwnership = 'self-built' | 'colocation' | 'partner';
 export type GcpRole = 'public-region' | 'specialized-region' | 'announced-region' | 'google-dc';
 
@@ -11,7 +11,7 @@ export interface GcpRegion {
   lat: number;
   lng: number;
   approximate?: boolean;
-  status?: RegionStatus;
+  phase?: RegionPhase;
   ownership?: RegionOwnership;
   gcpRole?: GcpRole;
   parentRegion?: string;
@@ -27,8 +27,8 @@ export interface GcpRegion {
   verifiedAt?: string;
 }
 
-export function getRegionStatus(region: GcpRegion): RegionStatus {
-  return region.status ?? 'operational';
+export function getRegionPhase(region: GcpRegion): RegionPhase {
+  return region.phase ?? 'operational';
 }
 
 export function getRegionOwnership(region: GcpRegion): RegionOwnership {

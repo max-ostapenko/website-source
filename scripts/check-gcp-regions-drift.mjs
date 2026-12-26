@@ -42,7 +42,7 @@ function getRecordCoords(rec) {
 }
 
 function getRecordStatus(rec) {
-  return String(rec.status ?? rec.projectStatus ?? rec.stage ?? 'unknown').toLowerCase();
+  return String(rec.phase ?? rec.status ?? rec.projectStatus ?? rec.stage ?? 'unknown').toLowerCase();
 }
 
 function isGoogleRecord(rec) {
@@ -215,15 +215,15 @@ function formatMarkdown(report) {
   }
   lines.push('');
 
-  lines.push(`## Status Drift (${report.statusDrift.length})`);
-  if (report.statusDrift.length === 0) {
+  lines.push(`## Phase Drift (${report.phaseDrift.length})`);
+  if (report.phaseDrift.length === 0) {
     lines.push('None detected.');
   } else {
-    lines.push('| Region ID | Repo Status | TDC Name | TDC Status | Signal |');
+    lines.push('| Region ID | Repo Phase | TDC Name | TDC Phase | Signal |');
     lines.push('| :--- | :--- | :--- | :--- | :--- |');
-    for (const item of report.statusDrift) {
+    for (const item of report.phaseDrift) {
       lines.push(
-        `| \`${item.regionId}\` | \`${item.repoStatus}\` | ${item.tdcName} | \`${item.tdcStatus}\` | ${item.signal} |`
+        `| \`${item.regionId}\` | \`${item.repoPhase}\` | ${item.tdcName} | \`${item.tdcPhase}\` | ${item.signal} |`
       );
     }
   }
@@ -270,32 +270,32 @@ async function main() {
 
   const googleRecords = tdcRecords.filter((rec) => isGoogleRecord(rec) && !IGNORE_STATUS_RE.test(getRecordStatus(rec)));
   const missingActive = [];
-  const statusDrift = [];
+  const phaseDrift = [];
 
   for (const rec of googleRecords) {
-    const status = getRecordStatus(rec);
+    const phase = getRecordStatus(rec);
     const match = findMatchingRegion(rec, usRegions);
     if (!match) {
-      if (ACTIVE_STATUS_RE.test(status)) {
+      if (ACTIVE_STATUS_RE.test(phase)) {
         missingActive.push({
           id: rec.id ?? '?',
           name: rec.name ?? '(unnamed)',
-          status,
+          status: phase,
           coords: getRecordCoords(rec),
         });
       }
       continue;
     }
 
-    const repoStatus = match.region.status ?? 'operational';
-    const signal = detectStatusDrift(status, repoStatus);
+    const repoPhase = match.region.phase ?? 'operational';
+    const signal = detectStatusDrift(phase, repoPhase);
     if (signal) {
-      statusDrift.push({
+      phaseDrift.push({
         regionId: match.region.id,
-        repoStatus,
+        repoPhase,
         tdcId: rec.id ?? '?',
         tdcName: rec.name ?? '(unnamed)',
-        tdcStatus: status,
+        tdcPhase: phase,
         distanceKm: match.distanceKm,
         signal,
       });
@@ -338,7 +338,7 @@ async function main() {
     tdcGoogleCount: googleRecords.length,
     cloudJsonCreationTime,
     missingActive,
-    statusDrift,
+    phaseDrift,
     missingCloudJsonScopes,
     missingGcloudRegions,
   };
@@ -351,7 +351,7 @@ async function main() {
 
   const hasDrift =
     missingActive.length > 0 ||
-    statusDrift.length > 0 ||
+    phaseDrift.length > 0 ||
     (Array.isArray(missingCloudJsonScopes) && missingCloudJsonScopes.length > 0) ||
     (Array.isArray(missingGcloudRegions) && missingGcloudRegions.length > 0);
 
