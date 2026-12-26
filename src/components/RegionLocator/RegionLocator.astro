@@ -166,6 +166,7 @@ const sortedRegions = continentGroups.flatMap((g) => g.regions);
                         roleLabel,
                         region.parentRegion ?? '',
                         region.codename ?? '',
+                        ...(region.accelerators ?? []),
                       ]
                         .filter(Boolean)
                         .join(' ')
@@ -256,11 +257,10 @@ const sortedRegions = continentGroups.flatMap((g) => g.regions);
           <tr>
             <th scope="col">Region ID</th>
             <th scope="col">Location</th>
-            <th scope="col">Continent</th>
             <th scope="col">Status</th>
             <th scope="col">Ownership</th>
-            <th scope="col">GCP Role</th>
-            <th scope="col">Coordinates</th>
+            <th scope="col">GCP Details</th>
+            <th scope="col">CFE / AI</th>
             <th scope="col">Precision</th>
             <th scope="col">Map</th>
           </tr>
@@ -282,6 +282,11 @@ const sortedRegions = continentGroups.flatMap((g) => g.regions);
             const showCodename =
               region.codename &&
               !region.locationName.toLowerCase().includes(region.codename.toLowerCase());
+            const officialRegion =
+              gcpRole === 'public-region' || gcpRole === 'specialized-region'
+                ? region.parentRegion ?? region.id
+                : null;
+            const roleBadgeText = officialRegion ?? roleLabel;
             const cloudScaleParts: string[] = [];
             if (region.zones != null) {
               cloudScaleParts.push(`${region.zones}z${region.aiZones ? `+${region.aiZones}AI` : ''}`);
@@ -302,7 +307,6 @@ const sortedRegions = continentGroups.flatMap((g) => g.regions);
                   {region.locationName}
                   {showCodename && <span class="codename-note"> ({region.codename})</span>}
                 </td>
-                <td>{continent}</td>
                 <td>
                   <span class={`status-badge ${status}`}>{statusLabel}</span>
                 </td>
@@ -314,11 +318,29 @@ const sortedRegions = continentGroups.flatMap((g) => g.regions);
                     class={`role-badge ${gcpRole}`}
                     title={cloudScaleText ? `${roleLabel} (${cloudScaleText})` : roleLabel}
                   >
-                    {roleLabel}
+                    {roleBadgeText}
                   </span>
                   {cloudScaleText && <> <span class="cloud-scale-note">{cloudScaleText}</span></>}
                 </td>
-                <td><code>{region.lat.toFixed(4)}, {region.lng.toFixed(4)}</code></td>
+                <td class="cfe-ai-cell">
+                  {region.cfePct != null && (
+                    <span
+                      class={`cfe-badge${region.cfePct >= 75 ? ' high' : ''}`}
+                      title={region.carbonIntensity != null ? `${region.cfePct}% Carbon-Free Energy · ${region.carbonIntensity} gCO₂eq/kWh (2025)` : `${region.cfePct}% Carbon-Free Energy (2025)`}
+                    >
+                      {region.cfePct}% CFE
+                    </span>
+                  )}
+                  {region.accelerators?.length ? (
+                    <span class="accel-summary" title={region.accelerators.join(', ')}>
+                      {region.cfePct != null ? ' ' : ''}
+                      {region.accelerators.slice(0, 3).join(', ')}
+                      {region.accelerators.length > 3 ? ` +${region.accelerators.length - 3}` : ''}
+                    </span>
+                  ) : region.cfePct == null ? (
+                    <span class="muted-dash">—</span>
+                  ) : null}
+                </td>
                 <td>
                   <span
                     class={`precision-badge ${precisionKey}`}
@@ -341,7 +363,7 @@ const sortedRegions = continentGroups.flatMap((g) => g.regions);
             );
           })}
           <tr id="table-empty-row" hidden>
-            <td colspan="9" class="table-empty-cell">No regions match the current filters.</td>
+            <td colspan="8" class="table-empty-cell">No regions match the current filters.</td>
           </tr>
         </tbody>
       </table>
@@ -838,6 +860,34 @@ const sortedRegions = continentGroups.flatMap((g) => g.regions);
     white-space: nowrap;
   }
 
+  .cfe-ai-cell {
+    white-space: nowrap;
+  }
+
+  .cfe-badge {
+    display: inline-block;
+    padding: 1px 6px;
+    border-radius: var(--radius-sm);
+    font-size: 0.72rem;
+    font-weight: 600;
+    background-color: #f1f3f4;
+    color: #3c4043;
+  }
+
+  .cfe-badge.high {
+    background-color: #e6f4ea;
+    color: #137333;
+  }
+
+  .accel-summary {
+    font-size: 0.73rem;
+    color: var(--color-text-muted);
+  }
+
+  .muted-dash {
+    color: var(--color-text-muted);
+  }
+
   .status-badge.operational {
     background-color: #e6f4ea;
     color: #137333;
@@ -966,6 +1016,34 @@ const sortedRegions = continentGroups.flatMap((g) => g.regions);
     font-size: 11px;
     color: #3c4043;
     font-weight: 500;
+  }
+
+  :global(.popup-carbon-row) {
+    margin-top: 3px;
+    font-size: 11px;
+    color: #5f6368;
+  }
+
+  :global(.popup-carbon-row.high) {
+    color: #137333;
+    font-weight: 500;
+  }
+
+  :global(.popup-accel-row) {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    margin-top: 5px;
+  }
+
+  :global(.popup-accel-pill) {
+    font-size: 10px;
+    font-weight: 600;
+    padding: 1px 5px;
+    border-radius: 3px;
+    background: #f1f3f4;
+    color: #3c4043;
+    white-space: nowrap;
   }
 
   :global(.popup-codename),
@@ -1314,6 +1392,9 @@ const sortedRegions = continentGroups.flatMap((g) => g.regions);
     aiZones?: number;
     ipv4Prefixes?: number;
     ipv6Prefixes?: number;
+    cfePct?: number;
+    carbonIntensity?: number;
+    accelerators?: string[];
     codename?: string;
     capacityMW?: number;
     verifiedAt?: string;
@@ -1910,6 +1991,7 @@ const sortedRegions = continentGroups.flatMap((g) => g.regions);
         ownership,
         region.parentRegion ?? '',
         region.codename ?? '',
+        ...(region.accelerators ?? []),
       ]
         .join(' ')
         .toLowerCase();
@@ -2253,6 +2335,36 @@ const sortedRegions = continentGroups.flatMap((g) => g.regions);
       gcpRow.textContent = 'Google Fleet / AI Campus (not a public Compute Engine region)';
     }
     wrap.appendChild(gcpRow);
+
+    if (region.cfePct != null || region.carbonIntensity != null) {
+      const carbonRow = document.createElement('div');
+      carbonRow.className = `popup-carbon-row${region.cfePct != null && region.cfePct >= 75 ? ' high' : ''}`;
+      const cParts: string[] = [];
+      if (region.cfePct != null) cParts.push(`${region.cfePct}% CFE`);
+      if (region.carbonIntensity != null) cParts.push(`${region.carbonIntensity} gCO₂/kWh`);
+      carbonRow.textContent = `Carbon (2025): ${cParts.join(' · ')}`;
+      wrap.appendChild(carbonRow);
+    }
+
+    if (region.accelerators?.length) {
+      const accelRow = document.createElement('div');
+      accelRow.className = 'popup-accel-row';
+      accelRow.title = region.accelerators.join(', ');
+      const shown = region.accelerators.slice(0, 6);
+      for (const name of shown) {
+        const pill = document.createElement('span');
+        pill.className = 'popup-accel-pill';
+        pill.textContent = name;
+        accelRow.appendChild(pill);
+      }
+      if (region.accelerators.length > shown.length) {
+        const more = document.createElement('span');
+        more.className = 'popup-accel-pill';
+        more.textContent = `+${region.accelerators.length - shown.length}`;
+        accelRow.appendChild(more);
+      }
+      wrap.appendChild(accelRow);
+    }
 
     if (region.codename) {
       const codeRow = document.createElement('div');

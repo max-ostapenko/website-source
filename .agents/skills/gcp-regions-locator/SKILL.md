@@ -13,7 +13,7 @@ Defined by the `GcpRegion` interface in [src/lib/toolData.ts](../../../src/lib/t
 
 ```ts
 {
-  id: string;                              // e.g. "us-eastX-lancaster" or "us-west1"
+  id: string;                              // e.g. "us-east5-lancaster" or "us-west1"
   locationName: string;                    // "City, State/Region, Country" (optional codename/address prefix)
   lat: number;                             // WGS84 (EPSG:4326), up to 6 decimals
   lng: number;                             // WGS84 (EPSG:4326), up to 6 decimals
@@ -22,9 +22,13 @@ Defined by the `GcpRegion` interface in [src/lib/toolData.ts](../../../src/lib/t
   ownership?: 'self-built' | 'colocation' | 'partner'; // defaults to "self-built"
   gcpRole?: 'public-region' | 'specialized-region' | 'announced-region' | 'google-dc';
   parentRegion?: string;                   // official GCP region backed by this campus
-  zones?: number;                          // Compute Engine zone count for public regions
+  zones?: number;                          // Compute Engine standard zone count
+  aiZones?: number;                        // Compute Engine AI zone count (*-ai*)
   ipv4Prefixes?: number;                   // IPv4 prefix count from gstatic cloud.json
   ipv6Prefixes?: number;                   // IPv6 prefix count from gstatic cloud.json
+  cfePct?: number;                         // 0–100 Carbon-Free Energy % (region-carbon-info 2025)
+  carbonIntensity?: number;                // gCO2eq/kWh grid carbon intensity (2025)
+  accelerators?: string[];                 // Flagship GPU/TPU families from gcloud accelerator-types
   codename?: string;                       // verified project codename (e.g. "Project Loch")
   capacityMW?: number;                     // reported MW capacity when available
   verifiedAt?: string;                     // ISO YYYY-MM of last satellite verification
@@ -32,6 +36,9 @@ Defined by the `GcpRegion` interface in [src/lib/toolData.ts](../../../src/lib/t
 ```
 
 Rules:
+- **ID taxonomy:**
+  - Mapped to a live GCP region (`public-region` or `specialized-region`): `<gcp-region>` (primary/single campus, e.g. `us-east5`, `us-central2`, `us-west8`) or `<gcp-region>-<campus-slug>` (additional campuses, e.g. `us-east5-lancaster`, `us-central1-council-bluffs-1`, `europe-west4-groningen`). Omit `parentRegion` when `id === parentRegion`.
+  - Standalone or announced campus (no live GCP region yet): `<geo>-<campus-slug>` (real continent prefix, no `X-` placeholders, e.g. `us-project-thelma`, `europe-dublin`, `asia-malaysia`).
 - Keep entries sorted alphabetically by `id` (`localeCompare`).
 - Omit `approximate` when visually confirmed exact; omit `status` when operational.
 - Keep `ownership` explicit (`self-built`, `colocation`, or `partner`) and update `verifiedAt` (`YYYY-MM`) after re-verifying on satellite imagery.

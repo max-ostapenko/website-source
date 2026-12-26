@@ -19,6 +19,9 @@ export interface GcpRegion {
   aiZones?: number;
   ipv4Prefixes?: number;
   ipv6Prefixes?: number;
+  cfePct?: number;
+  carbonIntensity?: number;
+  accelerators?: string[];
   codename?: string;
   capacityMW?: number;
   verifiedAt?: string;

@@ -10,6 +10,8 @@
     "zones": 3,
     "ipv4Prefixes": 6,
     "ipv6Prefixes": 2,
+    "cfePct": 15,
+    "carbonIntensity": 641,
     "verifiedAt": "2026-12"
   },
   {
@@ -22,6 +24,69 @@
     "zones": 3,
     "ipv4Prefixes": 30,
     "ipv6Prefixes": 2,
+    "cfePct": 15,
+    "carbonIntensity": 428,
+    "accelerators": [
+      "H100",
+      "RTX PRO 6000",
+      "L4",
+      "T4",
+      "V100",
+      "TPU v6e",
+      "TPU v5e"
+    ],
+    "verifiedAt": "2026-12"
+  },
+  {
+    "id": "asia-east1-tainan",
+    "locationName": "Tainan City, Taiwan",
+    "lat": 23.032005,
+    "lng": 120.13697,
+    "approximate": true,
+    "status": "planned",
+    "ownership": "self-built",
+    "gcpRole": "public-region",
+    "parentRegion": "asia-east1",
+    "zones": 3,
+    "ipv4Prefixes": 30,
+    "ipv6Prefixes": 2,
+    "cfePct": 15,
+    "carbonIntensity": 428,
+    "accelerators": [
+      "H100",
+      "RTX PRO 6000",
+      "L4",
+      "T4",
+      "V100",
+      "TPU v6e",
+      "TPU v5e"
+    ],
+    "verifiedAt": "2026-12"
+  },
+  {
+    "id": "asia-east1-yunlin",
+    "locationName": "Yunlin County, Taiwan",
+    "lat": 23.723163,
+    "lng": 120.504071,
+    "approximate": true,
+    "status": "planned",
+    "ownership": "self-built",
+    "gcpRole": "public-region",
+    "parentRegion": "asia-east1",
+    "zones": 3,
+    "ipv4Prefixes": 30,
+    "ipv6Prefixes": 2,
+    "cfePct": 15,
+    "carbonIntensity": 428,
+    "accelerators": [
+      "H100",
+      "RTX PRO 6000",
+      "L4",
+      "T4",
+      "V100",
+      "TPU v6e",
+      "TPU v5e"
+    ],
     "verifiedAt": "2026-12"
   },
   {
@@ -35,49 +100,21 @@
     "zones": 3,
     "ipv4Prefixes": 11,
     "ipv6Prefixes": 2,
+    "cfePct": 2,
+    "carbonIntensity": 489,
+    "accelerators": [
+      "T4"
+    ],
     "verifiedAt": "2026-12"
   },
   {
-    "id": "asia-eastX-inzai",
-    "locationName": "Inzai, Japan",
-    "lat": 35.817778,
-    "lng": 140.1325,
+    "id": "asia-malaysia",
+    "locationName": "Elmina Business Park, Selangor, Malaysia",
+    "lat": 3.222513,
+    "lng": 101.517405,
+    "status": "construction",
     "ownership": "self-built",
-    "gcpRole": "public-region",
-    "parentRegion": "asia-northeast1",
-    "zones": 3,
-    "ipv4Prefixes": 26,
-    "ipv6Prefixes": 2,
-    "verifiedAt": "2026-12"
-  },
-  {
-    "id": "asia-eastX-tainan-city",
-    "locationName": "Tainan City, Taiwan",
-    "lat": 23.032005,
-    "lng": 120.13697,
-    "approximate": true,
-    "status": "planned",
-    "ownership": "self-built",
-    "gcpRole": "public-region",
-    "parentRegion": "asia-east1",
-    "zones": 3,
-    "ipv4Prefixes": 30,
-    "ipv6Prefixes": 2,
-    "verifiedAt": "2026-12"
-  },
-  {
-    "id": "asia-eastX-yunlin-county",
-    "locationName": "Yunlin County, Taiwan",
-    "lat": 23.723163,
-    "lng": 120.504071,
-    "approximate": true,
-    "status": "planned",
-    "ownership": "self-built",
-    "gcpRole": "public-region",
-    "parentRegion": "asia-east1",
-    "zones": 3,
-    "ipv4Prefixes": 30,
-    "ipv6Prefixes": 2,
+    "gcpRole": "announced-region",
     "verifiedAt": "2026-12"
   },
   {
@@ -91,6 +128,43 @@
     "zones": 3,
     "ipv4Prefixes": 26,
     "ipv6Prefixes": 2,
+    "cfePct": 23,
+    "carbonIntensity": 449,
+    "accelerators": [
+      "B200",
+      "H100",
+      "RTX PRO 6000",
+      "A100",
+      "L4",
+      "T4",
+      "TPU v6e",
+      "TPU v5e"
+    ],
+    "verifiedAt": "2026-12"
+  },
+  {
+    "id": "asia-northeast1-inzai",
+    "locationName": "Inzai, Japan",
+    "lat": 35.817778,
+    "lng": 140.1325,
+    "ownership": "self-built",
+    "gcpRole": "public-region",
+    "parentRegion": "asia-northeast1",
+    "zones": 3,
+    "ipv4Prefixes": 26,
+    "ipv6Prefixes": 2,
+    "cfePct": 23,
+    "carbonIntensity": 449,
+    "accelerators": [
+      "B200",
+      "H100",
+      "RTX PRO 6000",
+      "A100",
+      "L4",
+      "T4",
+      "TPU v6e",
+      "TPU v5e"
+    ],
     "verifiedAt": "2026-12"
   },
   {
@@ -104,6 +178,8 @@
     "zones": 3,
     "ipv4Prefixes": 11,
     "ipv6Prefixes": 2,
+    "cfePct": 45,
+    "carbonIntensity": 299,
     "verifiedAt": "2026-12"
   },
   {
@@ -117,6 +193,15 @@
     "zones": 3,
     "ipv4Prefixes": 28,
     "ipv6Prefixes": 2,
+    "cfePct": 37,
+    "carbonIntensity": 359,
+    "accelerators": [
+      "H100",
+      "RTX PRO 6000",
+      "A100",
+      "L4",
+      "T4"
+    ],
     "verifiedAt": "2026-12"
   },
   {
@@ -130,6 +215,16 @@
     "zones": 3,
     "ipv4Prefixes": 34,
     "ipv6Prefixes": 2,
+    "cfePct": 20,
+    "carbonIntensity": 598,
+    "accelerators": [
+      "H200",
+      "H100",
+      "RTX PRO 6000",
+      "L4",
+      "T4",
+      "TPU v6e"
+    ],
     "verifiedAt": "2026-12"
   },
   {
@@ -143,23 +238,18 @@
     "zones": 3,
     "ipv4Prefixes": 17,
     "ipv6Prefixes": 2,
+    "cfePct": 39,
+    "carbonIntensity": 473,
+    "accelerators": [
+      "B200",
+      "H200",
+      "H100",
+      "RTX PRO 6000"
+    ],
     "verifiedAt": "2026-12"
   },
   {
-    "id": "asia-southeast1-1",
-    "locationName": "Lok Yang Way, Pioneer, Singapore",
-    "lat": 1.323889,
-    "lng": 103.693333,
-    "ownership": "self-built",
-    "gcpRole": "public-region",
-    "parentRegion": "asia-southeast1",
-    "zones": 3,
-    "ipv4Prefixes": 49,
-    "ipv6Prefixes": 3,
-    "verifiedAt": "2026-12"
-  },
-  {
-    "id": "asia-southeast1-2",
+    "id": "asia-southeast1-jurong-west",
     "locationName": "Wenya, Jurong West, Singapore",
     "lat": 1.351333,
     "lng": 103.709778,
@@ -169,6 +259,45 @@
     "zones": 3,
     "ipv4Prefixes": 49,
     "ipv6Prefixes": 3,
+    "cfePct": 5,
+    "carbonIntensity": 366,
+    "accelerators": [
+      "B200",
+      "H100",
+      "RTX PRO 6000",
+      "A100",
+      "L4",
+      "T4",
+      "P4",
+      "TPU v6e",
+      "TPU v5e"
+    ],
+    "verifiedAt": "2026-12"
+  },
+  {
+    "id": "asia-southeast1-pioneer",
+    "locationName": "Lok Yang Way, Pioneer, Singapore",
+    "lat": 1.323889,
+    "lng": 103.693333,
+    "ownership": "self-built",
+    "gcpRole": "public-region",
+    "parentRegion": "asia-southeast1",
+    "zones": 3,
+    "ipv4Prefixes": 49,
+    "ipv6Prefixes": 3,
+    "cfePct": 5,
+    "carbonIntensity": 366,
+    "accelerators": [
+      "B200",
+      "H100",
+      "RTX PRO 6000",
+      "A100",
+      "L4",
+      "T4",
+      "P4",
+      "TPU v6e",
+      "TPU v5e"
+    ],
     "verifiedAt": "2026-12"
   },
   {
@@ -182,6 +311,12 @@
     "zones": 3,
     "ipv4Prefixes": 17,
     "ipv6Prefixes": 2,
+    "cfePct": 15,
+    "carbonIntensity": 588,
+    "accelerators": [
+      "RTX PRO 6000",
+      "T4"
+    ],
     "verifiedAt": "2026-12"
   },
   {
@@ -195,10 +330,12 @@
     "zones": 3,
     "ipv4Prefixes": 4,
     "ipv6Prefixes": 2,
+    "cfePct": 19,
+    "carbonIntensity": 365,
     "verifiedAt": "2026-12"
   },
   {
-    "id": "asia-southeastX-chonburi",
+    "id": "asia-southeast3-chonburi",
     "locationName": "Chonburi, Thailand",
     "lat": 13.0948,
     "lng": 101.1081,
@@ -210,20 +347,12 @@
     "zones": 3,
     "ipv4Prefixes": 4,
     "ipv6Prefixes": 2,
+    "cfePct": 19,
+    "carbonIntensity": 365,
     "verifiedAt": "2026-12"
   },
   {
-    "id": "asia-southeastX-malaysia",
-    "locationName": "Elmina Business Park, Selangor, Malaysia",
-    "lat": 3.222513,
-    "lng": 101.517405,
-    "status": "construction",
-    "ownership": "self-built",
-    "gcpRole": "announced-region",
-    "verifiedAt": "2026-12"
-  },
-  {
-    "id": "asia-southX-visakhapatnam",
+    "id": "asia-visakhapatnam",
     "locationName": "Tarluvada (Visakhapatnam), Andhra Pradesh, India",
     "lat": 17.897742,
     "lng": 83.322064,
@@ -231,6 +360,17 @@
     "status": "planned",
     "ownership": "self-built",
     "gcpRole": "google-dc",
+    "verifiedAt": "2026-12"
+  },
+  {
+    "id": "australia-auckland",
+    "locationName": "Auckland (CDC Silverdale), New Zealand",
+    "lat": -36.614482,
+    "lng": 174.664079,
+    "approximate": true,
+    "status": "planned",
+    "ownership": "colocation",
+    "gcpRole": "announced-region",
     "verifiedAt": "2026-12"
   },
   {
@@ -244,6 +384,13 @@
     "zones": 3,
     "ipv4Prefixes": 25,
     "ipv6Prefixes": 2,
+    "cfePct": 37,
+    "carbonIntensity": 468,
+    "accelerators": [
+      "H100",
+      "T4",
+      "P4"
+    ],
     "verifiedAt": "2026-12"
   },
   {
@@ -257,13 +404,30 @@
     "zones": 3,
     "ipv4Prefixes": 10,
     "ipv6Prefixes": 2,
+    "cfePct": 44,
+    "carbonIntensity": 416,
+    "accelerators": [
+      "H100",
+      "RTX PRO 6000"
+    ],
     "verifiedAt": "2026-12"
   },
   {
-    "id": "australia-southeastX-auckland",
-    "locationName": "Auckland (CDC Silverdale), New Zealand",
-    "lat": -36.614482,
-    "lng": 174.664079,
+    "id": "europe-ankara",
+    "locationName": "Ankara (Turkcell Temelli), Türkiye",
+    "lat": 39.798156,
+    "lng": 32.419173,
+    "approximate": true,
+    "status": "planned",
+    "ownership": "colocation",
+    "gcpRole": "announced-region",
+    "verifiedAt": "2026-12"
+  },
+  {
+    "id": "europe-athens",
+    "locationName": "Athens (Koropi / Digital Realty), Greece",
+    "lat": 37.871147,
+    "lng": 23.870759,
     "approximate": true,
     "status": "planned",
     "ownership": "colocation",
@@ -281,6 +445,39 @@
     "zones": 3,
     "ipv4Prefixes": 11,
     "ipv6Prefixes": 2,
+    "cfePct": 81,
+    "carbonIntensity": 499,
+    "accelerators": [
+      "T4"
+    ],
+    "verifiedAt": "2026-12"
+  },
+  {
+    "id": "europe-dublin",
+    "locationName": "Dublin, Ireland",
+    "lat": 53.3141346,
+    "lng": -6.4494116,
+    "ownership": "self-built",
+    "gcpRole": "google-dc",
+    "verifiedAt": "2026-12"
+  },
+  {
+    "id": "europe-fredericia",
+    "locationName": "Fredericia, Denmark",
+    "lat": 55.558194,
+    "lng": 9.655778,
+    "ownership": "self-built",
+    "gcpRole": "google-dc",
+    "verifiedAt": "2026-12"
+  },
+  {
+    "id": "europe-kronstorf",
+    "locationName": "Kronstorf, Austria",
+    "lat": 48.119927,
+    "lng": 14.455625,
+    "status": "construction",
+    "ownership": "self-built",
+    "gcpRole": "google-dc",
     "verifiedAt": "2026-12"
   },
   {
@@ -293,6 +490,83 @@
     "zones": 3,
     "ipv4Prefixes": 9,
     "ipv6Prefixes": 2,
+    "cfePct": 98,
+    "carbonIntensity": 30,
+    "accelerators": [
+      "B200",
+      "H100",
+      "RTX PRO 6000",
+      "TPU v5e"
+    ],
+    "verifiedAt": "2026-12"
+  },
+  {
+    "id": "europe-north1-kajaani",
+    "locationName": "Otanmäki (Kajaani), Finland",
+    "lat": 64.111,
+    "lng": 27.105,
+    "approximate": true,
+    "status": "planned",
+    "ownership": "self-built",
+    "gcpRole": "public-region",
+    "parentRegion": "europe-north1",
+    "zones": 3,
+    "ipv4Prefixes": 9,
+    "ipv6Prefixes": 2,
+    "cfePct": 98,
+    "carbonIntensity": 30,
+    "accelerators": [
+      "B200",
+      "H100",
+      "RTX PRO 6000",
+      "TPU v5e"
+    ],
+    "verifiedAt": "2026-12"
+  },
+  {
+    "id": "europe-north1-muhos",
+    "locationName": "Pyhänsivu (Muhos), Finland",
+    "lat": 64.835695,
+    "lng": 26.128382,
+    "approximate": true,
+    "status": "planned",
+    "ownership": "self-built",
+    "gcpRole": "public-region",
+    "parentRegion": "europe-north1",
+    "zones": 3,
+    "ipv4Prefixes": 9,
+    "ipv6Prefixes": 2,
+    "cfePct": 98,
+    "carbonIntensity": 30,
+    "accelerators": [
+      "B200",
+      "H100",
+      "RTX PRO 6000",
+      "TPU v5e"
+    ],
+    "verifiedAt": "2026-12"
+  },
+  {
+    "id": "europe-north1-vaala",
+    "locationName": "Nuojua (Vaala), Finland",
+    "lat": 64.5795,
+    "lng": 26.693,
+    "approximate": true,
+    "status": "planned",
+    "ownership": "self-built",
+    "gcpRole": "public-region",
+    "parentRegion": "europe-north1",
+    "zones": 3,
+    "ipv4Prefixes": 9,
+    "ipv6Prefixes": 2,
+    "cfePct": 98,
+    "carbonIntensity": 30,
+    "accelerators": [
+      "B200",
+      "H100",
+      "RTX PRO 6000",
+      "TPU v5e"
+    ],
     "verifiedAt": "2026-12"
   },
   {
@@ -306,19 +580,12 @@
     "zones": 3,
     "ipv4Prefixes": 4,
     "ipv6Prefixes": 2,
+    "cfePct": 100,
+    "carbonIntensity": 19,
     "verifiedAt": "2026-12"
   },
   {
-    "id": "europe-northX-fredericia",
-    "locationName": "Fredericia, Denmark",
-    "lat": 55.558194,
-    "lng": 9.655778,
-    "ownership": "self-built",
-    "gcpRole": "google-dc",
-    "verifiedAt": "2026-12"
-  },
-  {
-    "id": "europe-northX-horndal",
+    "id": "europe-north2-horndal",
     "locationName": "Horndal, Sweden",
     "lat": 60.316,
     "lng": 16.405,
@@ -329,71 +596,17 @@
     "zones": 3,
     "ipv4Prefixes": 4,
     "ipv6Prefixes": 2,
+    "cfePct": 100,
+    "carbonIntensity": 19,
     "verifiedAt": "2026-12"
   },
   {
-    "id": "europe-northX-kajaani",
-    "locationName": "Otanmäki (Kajaani), Finland",
-    "lat": 64.111,
-    "lng": 27.105,
-    "approximate": true,
-    "status": "planned",
-    "ownership": "self-built",
-    "gcpRole": "public-region",
-    "parentRegion": "europe-north1",
-    "zones": 3,
-    "ipv4Prefixes": 9,
-    "ipv6Prefixes": 2,
-    "verifiedAt": "2026-12"
-  },
-  {
-    "id": "europe-northX-muhos",
-    "locationName": "Pyhänsivu (Muhos), Finland",
-    "lat": 64.835695,
-    "lng": 26.128382,
-    "approximate": true,
-    "status": "planned",
-    "ownership": "self-built",
-    "gcpRole": "public-region",
-    "parentRegion": "europe-north1",
-    "zones": 3,
-    "ipv4Prefixes": 9,
-    "ipv6Prefixes": 2,
-    "verifiedAt": "2026-12"
-  },
-  {
-    "id": "europe-northX-skien",
+    "id": "europe-skien",
     "locationName": "Skien, Norway",
     "lat": 59.2697,
     "lng": 9.5199,
     "ownership": "self-built",
     "gcpRole": "google-dc",
-    "verifiedAt": "2026-12"
-  },
-  {
-    "id": "europe-northX-vaala",
-    "locationName": "Nuojua (Vaala), Finland",
-    "lat": 64.5795,
-    "lng": 26.693,
-    "approximate": true,
-    "status": "planned",
-    "ownership": "self-built",
-    "gcpRole": "public-region",
-    "parentRegion": "europe-north1",
-    "zones": 3,
-    "ipv4Prefixes": 9,
-    "ipv6Prefixes": 2,
-    "verifiedAt": "2026-12"
-  },
-  {
-    "id": "europe-southeastX-ankara",
-    "locationName": "Ankara (Turkcell Temelli), Türkiye",
-    "lat": 39.798156,
-    "lng": 32.419173,
-    "approximate": true,
-    "status": "planned",
-    "ownership": "colocation",
-    "gcpRole": "announced-region",
     "verifiedAt": "2026-12"
   },
   {
@@ -406,17 +619,8 @@
     "zones": 3,
     "ipv4Prefixes": 9,
     "ipv6Prefixes": 2,
-    "verifiedAt": "2026-12"
-  },
-  {
-    "id": "europe-southX-athens",
-    "locationName": "Athens (Koropi / Digital Realty), Greece",
-    "lat": 37.871147,
-    "lng": 23.870759,
-    "approximate": true,
-    "status": "planned",
-    "ownership": "colocation",
-    "gcpRole": "announced-region",
+    "cfePct": 87,
+    "carbonIntensity": 96,
     "verifiedAt": "2026-12"
   },
   {
@@ -429,6 +633,44 @@
     "zones": 3,
     "ipv4Prefixes": 55,
     "ipv6Prefixes": 2,
+    "cfePct": 79,
+    "carbonIntensity": 126,
+    "accelerators": [
+      "B200",
+      "H200",
+      "H100",
+      "RTX PRO 6000",
+      "L4",
+      "T4",
+      "TPU v5p",
+      "TPU v5e"
+    ],
+    "verifiedAt": "2026-12"
+  },
+  {
+    "id": "europe-west1-farciennes",
+    "locationName": "Farciennes (Charleroi SAM 3A), Belgium",
+    "lat": 50.4372,
+    "lng": 4.573,
+    "status": "construction",
+    "ownership": "self-built",
+    "gcpRole": "public-region",
+    "parentRegion": "europe-west1",
+    "zones": 3,
+    "ipv4Prefixes": 55,
+    "ipv6Prefixes": 2,
+    "cfePct": 79,
+    "carbonIntensity": 126,
+    "accelerators": [
+      "B200",
+      "H200",
+      "H100",
+      "RTX PRO 6000",
+      "L4",
+      "T4",
+      "TPU v5p",
+      "TPU v5e"
+    ],
     "verifiedAt": "2026-12"
   },
   {
@@ -442,6 +684,11 @@
     "zones": 3,
     "ipv4Prefixes": 4,
     "ipv6Prefixes": 2,
+    "cfePct": 70,
+    "carbonIntensity": 276,
+    "accelerators": [
+      "RTX PRO 6000"
+    ],
     "verifiedAt": "2026-12"
   },
   {
@@ -454,6 +701,21 @@
     "zones": 3,
     "ipv4Prefixes": 11,
     "ipv6Prefixes": 2,
+    "cfePct": 79,
+    "carbonIntensity": 202,
+    "verifiedAt": "2026-12"
+  },
+  {
+    "id": "europe-west15",
+    "locationName": "Heringsdorf (Geofeed / Restricted), Germany",
+    "lat": 53.953,
+    "lng": 14.167,
+    "approximate": true,
+    "ownership": "colocation",
+    "gcpRole": "specialized-region",
+    "zones": 3,
+    "ipv4Prefixes": 4,
+    "ipv6Prefixes": 1,
     "verifiedAt": "2026-12"
   },
   {
@@ -467,6 +729,37 @@
     "zones": 3,
     "ipv4Prefixes": 38,
     "ipv6Prefixes": 2,
+    "cfePct": 75,
+    "carbonIntensity": 109,
+    "accelerators": [
+      "H100",
+      "RTX PRO 6000",
+      "L4",
+      "T4",
+      "TPU v7"
+    ],
+    "verifiedAt": "2026-12"
+  },
+  {
+    "id": "europe-west2-waltham-cross",
+    "locationName": "Waltham Cross, United Kingdom",
+    "lat": 51.695556,
+    "lng": -0.048611,
+    "ownership": "self-built",
+    "gcpRole": "public-region",
+    "parentRegion": "europe-west2",
+    "zones": 3,
+    "ipv4Prefixes": 38,
+    "ipv6Prefixes": 2,
+    "cfePct": 75,
+    "carbonIntensity": 109,
+    "accelerators": [
+      "H100",
+      "RTX PRO 6000",
+      "L4",
+      "T4",
+      "TPU v7"
+    ],
     "verifiedAt": "2026-12"
   },
   {
@@ -479,10 +772,41 @@
     "zones": 3,
     "ipv4Prefixes": 33,
     "ipv6Prefixes": 2,
+    "cfePct": 70,
+    "carbonIntensity": 276,
+    "accelerators": [
+      "H100",
+      "L4",
+      "T4",
+      "TPU v5e"
+    ],
     "verifiedAt": "2026-12"
   },
   {
-    "id": "europe-west4-1",
+    "id": "europe-west3-dietzenbach",
+    "locationName": "Dietzenbach, Germany",
+    "lat": 50.008,
+    "lng": 8.792,
+    "approximate": true,
+    "status": "planned",
+    "ownership": "self-built",
+    "gcpRole": "public-region",
+    "parentRegion": "europe-west3",
+    "zones": 3,
+    "ipv4Prefixes": 33,
+    "ipv6Prefixes": 2,
+    "cfePct": 70,
+    "carbonIntensity": 276,
+    "accelerators": [
+      "H100",
+      "L4",
+      "T4",
+      "TPU v5e"
+    ],
+    "verifiedAt": "2026-12"
+  },
+  {
+    "id": "europe-west4-eemshaven",
     "locationName": "Eemshaven, Netherlands",
     "lat": 53.425217,
     "lng": 6.862257,
@@ -493,10 +817,61 @@
     "aiZones": 1,
     "ipv4Prefixes": 39,
     "ipv6Prefixes": 2,
+    "cfePct": 82,
+    "carbonIntensity": 194,
+    "accelerators": [
+      "GB200",
+      "B200",
+      "H200",
+      "H100",
+      "RTX PRO 6000",
+      "A100",
+      "L4",
+      "T4",
+      "V100",
+      "P4",
+      "TPU v6e",
+      "TPU v5p",
+      "TPU v5e",
+      "TPU v3"
+    ],
     "verifiedAt": "2026-12"
   },
   {
-    "id": "europe-west4-2",
+    "id": "europe-west4-groningen",
+    "locationName": "Groningen, Netherlands",
+    "lat": 53.2159,
+    "lng": 6.4747,
+    "status": "construction",
+    "ownership": "self-built",
+    "gcpRole": "public-region",
+    "parentRegion": "europe-west4",
+    "zones": 3,
+    "aiZones": 1,
+    "ipv4Prefixes": 39,
+    "ipv6Prefixes": 2,
+    "cfePct": 82,
+    "carbonIntensity": 194,
+    "accelerators": [
+      "GB200",
+      "B200",
+      "H200",
+      "H100",
+      "RTX PRO 6000",
+      "A100",
+      "L4",
+      "T4",
+      "V100",
+      "P4",
+      "TPU v6e",
+      "TPU v5p",
+      "TPU v5e",
+      "TPU v3"
+    ],
+    "verifiedAt": "2026-12"
+  },
+  {
+    "id": "europe-west4-middenmeer",
     "locationName": "Middenmeer, Netherlands",
     "lat": 52.79,
     "lng": 5.029167,
@@ -507,6 +882,56 @@
     "aiZones": 1,
     "ipv4Prefixes": 39,
     "ipv6Prefixes": 2,
+    "cfePct": 82,
+    "carbonIntensity": 194,
+    "accelerators": [
+      "GB200",
+      "B200",
+      "H200",
+      "H100",
+      "RTX PRO 6000",
+      "A100",
+      "L4",
+      "T4",
+      "V100",
+      "P4",
+      "TPU v6e",
+      "TPU v5p",
+      "TPU v5e",
+      "TPU v3"
+    ],
+    "verifiedAt": "2026-12"
+  },
+  {
+    "id": "europe-west4-winschoten",
+    "locationName": "Winschoten, Netherlands",
+    "lat": 53.1393,
+    "lng": 7.0608,
+    "ownership": "self-built",
+    "gcpRole": "public-region",
+    "parentRegion": "europe-west4",
+    "zones": 3,
+    "aiZones": 1,
+    "ipv4Prefixes": 39,
+    "ipv6Prefixes": 2,
+    "cfePct": 82,
+    "carbonIntensity": 194,
+    "accelerators": [
+      "GB200",
+      "B200",
+      "H200",
+      "H100",
+      "RTX PRO 6000",
+      "A100",
+      "L4",
+      "T4",
+      "V100",
+      "P4",
+      "TPU v6e",
+      "TPU v5p",
+      "TPU v5e",
+      "TPU v3"
+    ],
     "verifiedAt": "2026-12"
   },
   {
@@ -520,6 +945,11 @@
     "zones": 3,
     "ipv4Prefixes": 11,
     "ipv6Prefixes": 2,
+    "cfePct": 97,
+    "carbonIntensity": 21,
+    "accelerators": [
+      "L4"
+    ],
     "verifiedAt": "2026-12"
   },
   {
@@ -533,6 +963,11 @@
     "zones": 3,
     "ipv4Prefixes": 17,
     "ipv6Prefixes": 2,
+    "cfePct": 79,
+    "carbonIntensity": 202,
+    "accelerators": [
+      "RTX PRO 6000"
+    ],
     "verifiedAt": "2026-12"
   },
   {
@@ -546,96 +981,11 @@
     "zones": 3,
     "ipv4Prefixes": 7,
     "ipv6Prefixes": 2,
-    "verifiedAt": "2026-12"
-  },
-  {
-    "id": "europe-westX-dietzenbach",
-    "locationName": "Dietzenbach, Germany",
-    "lat": 50.008,
-    "lng": 8.792,
-    "approximate": true,
-    "status": "planned",
-    "ownership": "self-built",
-    "gcpRole": "public-region",
-    "parentRegion": "europe-west3",
-    "zones": 3,
-    "ipv4Prefixes": 33,
-    "ipv6Prefixes": 2,
-    "verifiedAt": "2026-12"
-  },
-  {
-    "id": "europe-westX-dublin",
-    "locationName": "Dublin, Ireland",
-    "lat": 53.3141346,
-    "lng": -6.4494116,
-    "ownership": "self-built",
-    "gcpRole": "google-dc",
-    "verifiedAt": "2026-12"
-  },
-  {
-    "id": "europe-westX-farciennes",
-    "locationName": "Farciennes (Charleroi SAM 3A), Belgium",
-    "lat": 50.4372,
-    "lng": 4.573,
-    "status": "construction",
-    "ownership": "self-built",
-    "gcpRole": "public-region",
-    "parentRegion": "europe-west1",
-    "zones": 3,
-    "ipv4Prefixes": 55,
-    "ipv6Prefixes": 2,
-    "verifiedAt": "2026-12"
-  },
-  {
-    "id": "europe-westX-groningen",
-    "locationName": "Groningen, Netherlands",
-    "lat": 53.2159,
-    "lng": 6.4747,
-    "status": "construction",
-    "ownership": "self-built",
-    "gcpRole": "public-region",
-    "parentRegion": "europe-west4",
-    "zones": 3,
-    "aiZones": 1,
-    "ipv4Prefixes": 39,
-    "ipv6Prefixes": 2,
-    "verifiedAt": "2026-12"
-  },
-  {
-    "id": "europe-westX-kronstorf",
-    "locationName": "Kronstorf, Austria",
-    "lat": 48.119927,
-    "lng": 14.455625,
-    "status": "construction",
-    "ownership": "self-built",
-    "gcpRole": "google-dc",
-    "verifiedAt": "2026-12"
-  },
-  {
-    "id": "europe-westX-waltham-cross",
-    "locationName": "Waltham Cross, United Kingdom",
-    "lat": 51.695556,
-    "lng": -0.048611,
-    "ownership": "self-built",
-    "gcpRole": "public-region",
-    "parentRegion": "europe-west2",
-    "zones": 3,
-    "ipv4Prefixes": 38,
-    "ipv6Prefixes": 2,
-    "verifiedAt": "2026-12"
-  },
-  {
-    "id": "europe-westX-winschoten",
-    "locationName": "Winschoten, Netherlands",
-    "lat": 53.1393,
-    "lng": 7.0608,
-    "ownership": "self-built",
-    "gcpRole": "public-region",
-    "parentRegion": "europe-west4",
-    "zones": 3,
-    "aiZones": 1,
-    "ipv4Prefixes": 39,
-    "ipv6Prefixes": 2,
+    "cfePct": 96,
+    "carbonIntensity": 16,
+    "accelerators": [
+      "H100"
+    ],
     "verifiedAt": "2026-12"
   },
   {
@@ -649,6 +999,8 @@
     "zones": 3,
     "ipv4Prefixes": 6,
     "ipv6Prefixes": 2,
+    "cfePct": 0,
+    "carbonIntensity": 370,
     "verifiedAt": "2026-12"
   },
   {
@@ -662,6 +1014,23 @@
     "zones": 3,
     "ipv4Prefixes": 17,
     "ipv6Prefixes": 2,
+    "cfePct": 1,
+    "carbonIntensity": 381,
+    "accelerators": [
+      "RTX PRO 6000",
+      "L4"
+    ],
+    "verifiedAt": "2026-12"
+  },
+  {
+    "id": "me-kuwait",
+    "locationName": "Al-Sulaibiya, Kuwait",
+    "lat": 29.2856,
+    "lng": 47.818,
+    "approximate": true,
+    "status": "planned",
+    "ownership": "self-built",
+    "gcpRole": "announced-region",
     "verifiedAt": "2026-12"
   },
   {
@@ -675,17 +1044,12 @@
     "zones": 3,
     "ipv4Prefixes": 12,
     "ipv6Prefixes": 2,
-    "verifiedAt": "2026-12"
-  },
-  {
-    "id": "me-westX-kuwait",
-    "locationName": "Al-Sulaibiya, Kuwait",
-    "lat": 29.2856,
-    "lng": 47.818,
-    "approximate": true,
-    "status": "planned",
-    "ownership": "self-built",
-    "gcpRole": "announced-region",
+    "cfePct": 13,
+    "carbonIntensity": 381,
+    "accelerators": [
+      "A100",
+      "T4"
+    ],
     "verifiedAt": "2026-12"
   },
   {
@@ -699,6 +1063,14 @@
     "zones": 3,
     "ipv4Prefixes": 26,
     "ipv6Prefixes": 2,
+    "cfePct": 97,
+    "carbonIntensity": 11,
+    "accelerators": [
+      "L4",
+      "T4",
+      "P4",
+      "TPU v5e"
+    ],
     "verifiedAt": "2026-12"
   },
   {
@@ -712,6 +1084,12 @@
     "zones": 3,
     "ipv4Prefixes": 13,
     "ipv6Prefixes": 2,
+    "cfePct": 80,
+    "carbonIntensity": 74,
+    "accelerators": [
+      "H100",
+      "L4"
+    ],
     "verifiedAt": "2026-12"
   },
   {
@@ -725,6 +1103,17 @@
     "zones": 3,
     "ipv4Prefixes": 6,
     "ipv6Prefixes": 2,
+    "cfePct": 25,
+    "carbonIntensity": 293,
+    "verifiedAt": "2026-12"
+  },
+  {
+    "id": "southamerica-canelones",
+    "locationName": "Canelones, Uruguay",
+    "lat": -34.815556,
+    "lng": -55.995556,
+    "ownership": "self-built",
+    "gcpRole": "google-dc",
     "verifiedAt": "2026-12"
   },
   {
@@ -738,10 +1127,17 @@
     "zones": 3,
     "ipv4Prefixes": 14,
     "ipv6Prefixes": 2,
+    "cfePct": 87,
+    "carbonIntensity": 73,
+    "accelerators": [
+      "RTX PRO 6000",
+      "T4",
+      "TPU v6e"
+    ],
     "verifiedAt": "2026-12"
   },
   {
-    "id": "southamerica-eastX-vinhedo",
+    "id": "southamerica-east1-vinhedo",
     "locationName": "Vinhedo (Ascenty VIN01/02), São Paulo, Brazil",
     "lat": -23.071035,
     "lng": -47.011837,
@@ -752,6 +1148,13 @@
     "zones": 3,
     "ipv4Prefixes": 14,
     "ipv6Prefixes": 2,
+    "cfePct": 87,
+    "carbonIntensity": 73,
+    "accelerators": [
+      "RTX PRO 6000",
+      "T4",
+      "TPU v6e"
+    ],
     "verifiedAt": "2026-12"
   },
   {
@@ -766,19 +1169,16 @@
     "zones": 3,
     "ipv4Prefixes": 14,
     "ipv6Prefixes": 2,
+    "cfePct": 90,
+    "carbonIntensity": 210,
+    "accelerators": [
+      "TPU v6e",
+      "TPU v5e"
+    ],
     "verifiedAt": "2026-12"
   },
   {
-    "id": "southamerica-westX-canelones",
-    "locationName": "Canelones, Uruguay",
-    "lat": -34.815556,
-    "lng": -55.995556,
-    "ownership": "self-built",
-    "gcpRole": "google-dc",
-    "verifiedAt": "2026-12"
-  },
-  {
-    "id": "southamerica-westX-quilicura",
+    "id": "southamerica-west1-quilicura",
     "locationName": "Quilicura, Santiago, Chile",
     "lat": -33.358472,
     "lng": -70.697333,
@@ -788,52 +1188,25 @@
     "zones": 3,
     "ipv4Prefixes": 14,
     "ipv6Prefixes": 2,
+    "cfePct": 90,
+    "carbonIntensity": 210,
+    "accelerators": [
+      "TPU v6e",
+      "TPU v5e"
+    ],
     "verifiedAt": "2026-12"
   },
   {
-    "id": "us-central1-1",
-    "locationName": "Council Bluffs, Iowa, USA",
-    "lat": 41.168333,
-    "lng": -95.796111,
+    "id": "us-atlanta",
+    "locationName": "Atlanta, Georgia, USA",
+    "lat": 33.749733,
+    "lng": -84.584814,
     "ownership": "self-built",
-    "gcpRole": "public-region",
-    "parentRegion": "us-central1",
-    "zones": 4,
-    "aiZones": 2,
-    "ipv4Prefixes": 111,
-    "ipv6Prefixes": 2,
+    "gcpRole": "google-dc",
     "verifiedAt": "2026-12"
   },
   {
-    "id": "us-central1-2",
-    "locationName": "Council Bluffs, Iowa, USA",
-    "lat": 41.221583,
-    "lng": -95.863867,
-    "ownership": "self-built",
-    "gcpRole": "public-region",
-    "parentRegion": "us-central1",
-    "zones": 4,
-    "aiZones": 2,
-    "ipv4Prefixes": 111,
-    "ipv6Prefixes": 2,
-    "verifiedAt": "2026-12"
-  },
-  {
-    "id": "us-central1-3",
-    "locationName": "Papillion, Nebraska, USA",
-    "lat": 41.133333,
-    "lng": -96.144167,
-    "ownership": "self-built",
-    "gcpRole": "public-region",
-    "parentRegion": "us-central1",
-    "zones": 4,
-    "aiZones": 2,
-    "ipv4Prefixes": 111,
-    "ipv6Prefixes": 2,
-    "verifiedAt": "2026-12"
-  },
-  {
-    "id": "us-centralX-cedar-rapids",
+    "id": "us-central1-cedar-rapids",
     "locationName": "Cedar Rapids, Iowa, USA",
     "lat": 41.9161,
     "lng": -91.7221,
@@ -845,29 +1218,95 @@
     "aiZones": 2,
     "ipv4Prefixes": 111,
     "ipv6Prefixes": 2,
+    "cfePct": 88,
+    "carbonIntensity": 432,
+    "accelerators": [
+      "GB200",
+      "B200",
+      "H200",
+      "H100",
+      "RTX PRO 6000",
+      "A100",
+      "L4",
+      "T4",
+      "V100",
+      "P4",
+      "TPU v7",
+      "TPU v6e",
+      "TPU v5p",
+      "TPU v5e",
+      "TPU v3"
+    ],
     "verifiedAt": "2026-12"
   },
   {
-    "id": "us-centralX-clarksville",
-    "locationName": "Clarksville, Tennessee, USA",
-    "lat": 36.621111,
-    "lng": -87.263056,
+    "id": "us-central1-council-bluffs-1",
+    "locationName": "Council Bluffs, Iowa, USA",
+    "lat": 41.168333,
+    "lng": -95.796111,
     "ownership": "self-built",
-    "gcpRole": "google-dc",
+    "gcpRole": "public-region",
+    "parentRegion": "us-central1",
+    "zones": 4,
+    "aiZones": 2,
+    "ipv4Prefixes": 111,
+    "ipv6Prefixes": 2,
+    "cfePct": 88,
+    "carbonIntensity": 432,
+    "accelerators": [
+      "GB200",
+      "B200",
+      "H200",
+      "H100",
+      "RTX PRO 6000",
+      "A100",
+      "L4",
+      "T4",
+      "V100",
+      "P4",
+      "TPU v7",
+      "TPU v6e",
+      "TPU v5p",
+      "TPU v5e",
+      "TPU v3"
+    ],
     "verifiedAt": "2026-12"
   },
   {
-    "id": "us-centralX-kansas-city",
-    "locationName": "Kansas City, Missouri, USA",
-    "lat": 39.174524,
-    "lng": -94.461885,
-    "status": "construction",
+    "id": "us-central1-council-bluffs-2",
+    "locationName": "Council Bluffs, Iowa, USA",
+    "lat": 41.221583,
+    "lng": -95.863867,
     "ownership": "self-built",
-    "gcpRole": "google-dc",
+    "gcpRole": "public-region",
+    "parentRegion": "us-central1",
+    "zones": 4,
+    "aiZones": 2,
+    "ipv4Prefixes": 111,
+    "ipv6Prefixes": 2,
+    "cfePct": 88,
+    "carbonIntensity": 432,
+    "accelerators": [
+      "GB200",
+      "B200",
+      "H200",
+      "H100",
+      "RTX PRO 6000",
+      "A100",
+      "L4",
+      "T4",
+      "V100",
+      "P4",
+      "TPU v7",
+      "TPU v6e",
+      "TPU v5p",
+      "TPU v5e",
+      "TPU v3"
+    ],
     "verifiedAt": "2026-12"
   },
   {
-    "id": "us-centralX-lincoln",
+    "id": "us-central1-lincoln",
     "locationName": "Lincoln, Nebraska, USA",
     "lat": 40.905172,
     "lng": -96.654211,
@@ -879,10 +1318,29 @@
     "aiZones": 2,
     "ipv4Prefixes": 111,
     "ipv6Prefixes": 2,
+    "cfePct": 88,
+    "carbonIntensity": 432,
+    "accelerators": [
+      "GB200",
+      "B200",
+      "H200",
+      "H100",
+      "RTX PRO 6000",
+      "A100",
+      "L4",
+      "T4",
+      "V100",
+      "P4",
+      "TPU v7",
+      "TPU v6e",
+      "TPU v5p",
+      "TPU v5e",
+      "TPU v3"
+    ],
     "verifiedAt": "2026-12"
   },
   {
-    "id": "us-centralX-omaha",
+    "id": "us-central1-omaha",
     "locationName": "Omaha, Nebraska, USA",
     "lat": 41.3386,
     "lng": -96.0883,
@@ -893,71 +1351,104 @@
     "aiZones": 2,
     "ipv4Prefixes": 111,
     "ipv6Prefixes": 2,
+    "cfePct": 88,
+    "carbonIntensity": 432,
+    "accelerators": [
+      "GB200",
+      "B200",
+      "H200",
+      "H100",
+      "RTX PRO 6000",
+      "A100",
+      "L4",
+      "T4",
+      "V100",
+      "P4",
+      "TPU v7",
+      "TPU v6e",
+      "TPU v5p",
+      "TPU v5e",
+      "TPU v3"
+    ],
     "verifiedAt": "2026-12"
   },
   {
-    "id": "us-centralX-pine-island",
-    "locationName": "Pine Island, Minnesota, USA",
-    "lat": 44.22483,
-    "lng": -92.6442,
-    "approximate": true,
-    "status": "planned",
+    "id": "us-central1-papillion",
+    "locationName": "Papillion, Nebraska, USA",
+    "lat": 41.133333,
+    "lng": -96.144167,
     "ownership": "self-built",
-    "gcpRole": "google-dc",
-    "codename": "Project Skyway",
+    "gcpRole": "public-region",
+    "parentRegion": "us-central1",
+    "zones": 4,
+    "aiZones": 2,
+    "ipv4Prefixes": 111,
+    "ipv6Prefixes": 2,
+    "cfePct": 88,
+    "carbonIntensity": 432,
+    "accelerators": [
+      "GB200",
+      "B200",
+      "H200",
+      "H100",
+      "RTX PRO 6000",
+      "A100",
+      "L4",
+      "T4",
+      "V100",
+      "P4",
+      "TPU v7",
+      "TPU v6e",
+      "TPU v5p",
+      "TPU v5e",
+      "TPU v3"
+    ],
     "verifiedAt": "2026-12"
   },
   {
-    "id": "us-centralX-project-clydesdale",
-    "locationName": "Project Clydesdale (Owasso), Oklahoma, USA",
-    "lat": 36.273761,
-    "lng": -95.90849,
-    "approximate": true,
-    "status": "planned",
-    "ownership": "self-built",
-    "gcpRole": "google-dc",
-    "codename": "Project Clydesdale",
-    "verifiedAt": "2026-12"
-  },
-  {
-    "id": "us-centralX-project-mica",
-    "locationName": "Project Mica (12701 N Arrowhead Trafficway), Kansas City, Missouri, USA",
-    "lat": 39.320373,
-    "lng": -94.578824,
-    "status": "construction",
-    "ownership": "self-built",
-    "gcpRole": "google-dc",
-    "codename": "Project Mica",
-    "verifiedAt": "2026-12"
-  },
-  {
-    "id": "us-centralX-pryor-creek",
+    "id": "us-central2",
     "locationName": "Pryor Creek, Oklahoma, USA",
     "lat": 36.241139,
     "lng": -95.330061,
     "ownership": "self-built",
     "gcpRole": "specialized-region",
-    "parentRegion": "us-central2",
     "zones": 4,
     "ipv4Prefixes": 12,
     "ipv6Prefixes": 2,
+    "cfePct": 84,
+    "carbonIntensity": 417,
+    "accelerators": [
+      "TPU v6e",
+      "TPU v4"
+    ],
     "verifiedAt": "2026-12"
   },
   {
-    "id": "us-centralX-stillwater",
-    "locationName": "Stillwater, Oklahoma, USA",
-    "lat": 36.171469,
-    "lng": -97.039187,
-    "status": "construction",
+    "id": "us-cheyenne",
+    "locationName": "Cheyenne, Wyoming, USA",
+    "lat": 41.031694,
+    "lng": -104.7964,
+    "approximate": true,
+    "status": "planned",
+    "ownership": "self-built",
+    "gcpRole": "google-dc",
+    "codename": "Project Braid / Tembo",
+    "verifiedAt": "2026-12"
+  },
+  {
+    "id": "us-clarksville",
+    "locationName": "Clarksville, Tennessee, USA",
+    "lat": 36.621111,
+    "lng": -87.263056,
     "ownership": "self-built",
     "gcpRole": "google-dc",
     "verifiedAt": "2026-12"
   },
   {
-    "id": "us-centralX-west-memphis",
-    "locationName": "West Memphis, Arkansas, USA",
-    "lat": 35.108877,
-    "lng": -90.216323,
+    "id": "us-columbia-county",
+    "locationName": "Columbia County, Georgia, USA",
+    "lat": 33.51421,
+    "lng": -82.34112,
     "approximate": true,
     "status": "planned",
     "ownership": "self-built",
@@ -965,7 +1456,7 @@
     "verifiedAt": "2026-12"
   },
   {
-    "id": "us-east1-1",
+    "id": "us-east1-moncks-corner",
     "locationName": "Moncks Corner, South Carolina, USA",
     "lat": 33.064111,
     "lng": -80.043361,
@@ -975,23 +1466,86 @@
     "zones": 3,
     "ipv4Prefixes": 50,
     "ipv6Prefixes": 2,
+    "cfePct": 31,
+    "carbonIntensity": 579,
+    "accelerators": [
+      "GB200",
+      "B200",
+      "RTX PRO 6000",
+      "A100",
+      "L4",
+      "T4",
+      "V100",
+      "TPU v7",
+      "TPU v6e",
+      "TPU v5p",
+      "TPU v5e",
+      "TPU v3"
+    ],
     "verifiedAt": "2026-12"
   },
   {
-    "id": "us-east4-1",
-    "locationName": "Leesburg, Virginia, USA",
-    "lat": 39.051772,
-    "lng": -77.538994,
+    "id": "us-east1-ridgeville",
+    "locationName": "Ridgeville, South Carolina, USA",
+    "lat": 32.9575,
+    "lng": -80.3095,
+    "status": "construction",
     "ownership": "self-built",
     "gcpRole": "public-region",
-    "parentRegion": "us-east4",
+    "parentRegion": "us-east1",
     "zones": 3,
-    "ipv4Prefixes": 55,
+    "ipv4Prefixes": 50,
     "ipv6Prefixes": 2,
+    "cfePct": 31,
+    "carbonIntensity": 579,
+    "accelerators": [
+      "GB200",
+      "B200",
+      "RTX PRO 6000",
+      "A100",
+      "L4",
+      "T4",
+      "V100",
+      "TPU v7",
+      "TPU v6e",
+      "TPU v5p",
+      "TPU v5e",
+      "TPU v3"
+    ],
     "verifiedAt": "2026-12"
   },
   {
-    "id": "us-east4-2",
+    "id": "us-east1-st-george",
+    "locationName": "St. George, South Carolina, USA",
+    "lat": 33.1777,
+    "lng": -80.5364,
+    "status": "construction",
+    "ownership": "self-built",
+    "gcpRole": "public-region",
+    "parentRegion": "us-east1",
+    "zones": 3,
+    "ipv4Prefixes": 50,
+    "ipv6Prefixes": 2,
+    "cfePct": 31,
+    "carbonIntensity": 579,
+    "accelerators": [
+      "GB200",
+      "B200",
+      "RTX PRO 6000",
+      "A100",
+      "L4",
+      "T4",
+      "V100",
+      "TPU v7",
+      "TPU v6e",
+      "TPU v5p",
+      "TPU v5e",
+      "TPU v3"
+    ],
+    "verifiedAt": "2026-12"
+  },
+  {
+    "id": "us-east4-arcola",
     "locationName": "Arcola, Virginia, USA",
     "lat": 38.943331,
     "lng": -77.524336,
@@ -1001,6 +1555,77 @@
     "zones": 3,
     "ipv4Prefixes": 55,
     "ipv6Prefixes": 2,
+    "cfePct": 57,
+    "carbonIntensity": 343,
+    "accelerators": [
+      "GB200",
+      "B200",
+      "H200",
+      "H100",
+      "RTX PRO 6000",
+      "A100",
+      "L4",
+      "T4",
+      "P4",
+      "TPU v6e",
+      "TPU v5e"
+    ],
+    "verifiedAt": "2026-12"
+  },
+  {
+    "id": "us-east4-leesburg",
+    "locationName": "Leesburg, Virginia, USA",
+    "lat": 39.051772,
+    "lng": -77.538994,
+    "ownership": "self-built",
+    "gcpRole": "public-region",
+    "parentRegion": "us-east4",
+    "zones": 3,
+    "ipv4Prefixes": 55,
+    "ipv6Prefixes": 2,
+    "cfePct": 57,
+    "carbonIntensity": 343,
+    "accelerators": [
+      "GB200",
+      "B200",
+      "H200",
+      "H100",
+      "RTX PRO 6000",
+      "A100",
+      "L4",
+      "T4",
+      "P4",
+      "TPU v6e",
+      "TPU v5e"
+    ],
+    "verifiedAt": "2026-12"
+  },
+  {
+    "id": "us-east4-mango-farms",
+    "locationName": "Google Mango Farms (Bristow), Virginia, USA",
+    "lat": 38.776352,
+    "lng": -77.585683,
+    "ownership": "self-built",
+    "gcpRole": "public-region",
+    "parentRegion": "us-east4",
+    "zones": 3,
+    "ipv4Prefixes": 55,
+    "ipv6Prefixes": 2,
+    "cfePct": 57,
+    "carbonIntensity": 343,
+    "accelerators": [
+      "GB200",
+      "B200",
+      "H200",
+      "H100",
+      "RTX PRO 6000",
+      "A100",
+      "L4",
+      "T4",
+      "P4",
+      "TPU v6e",
+      "TPU v5e"
+    ],
     "verifiedAt": "2026-12"
   },
   {
@@ -1014,30 +1639,22 @@
     "aiZones": 1,
     "ipv4Prefixes": 20,
     "ipv6Prefixes": 2,
+    "cfePct": 57,
+    "carbonIntensity": 343,
+    "accelerators": [
+      "H200",
+      "H100",
+      "RTX PRO 6000",
+      "A100",
+      "TPU v7",
+      "TPU v6e",
+      "TPU v5p",
+      "TPU v5e"
+    ],
     "verifiedAt": "2026-12"
   },
   {
-    "id": "us-eastX-fort-wayne",
-    "locationName": "Fort Wayne, Indiana, USA",
-    "lat": 41.0301,
-    "lng": -85.0422,
-    "ownership": "self-built",
-    "gcpRole": "google-dc",
-    "codename": "Project Zodiac",
-    "verifiedAt": "2026-12"
-  },
-  {
-    "id": "us-eastX-lake-mariner",
-    "locationName": "Lake Mariner Data Center (Barker), New York, USA",
-    "lat": 43.3595,
-    "lng": -78.605,
-    "ownership": "partner",
-    "gcpRole": "google-dc",
-    "capacityMW": 500,
-    "verifiedAt": "2026-12"
-  },
-  {
-    "id": "us-eastX-lancaster",
+    "id": "us-east5-lancaster",
     "locationName": "Lancaster, Ohio, USA",
     "lat": 39.7206,
     "lng": -82.6884,
@@ -1048,23 +1665,22 @@
     "aiZones": 1,
     "ipv4Prefixes": 20,
     "ipv6Prefixes": 2,
+    "cfePct": 57,
+    "carbonIntensity": 343,
+    "accelerators": [
+      "H200",
+      "H100",
+      "RTX PRO 6000",
+      "A100",
+      "TPU v7",
+      "TPU v6e",
+      "TPU v5p",
+      "TPU v5e"
+    ],
     "verifiedAt": "2026-12"
   },
   {
-    "id": "us-eastX-mango-farms",
-    "locationName": "Google Mango Farms (Bristow), Virginia, USA",
-    "lat": 38.776352,
-    "lng": -77.585683,
-    "ownership": "self-built",
-    "gcpRole": "public-region",
-    "parentRegion": "us-east4",
-    "zones": 3,
-    "ipv4Prefixes": 55,
-    "ipv6Prefixes": 2,
-    "verifiedAt": "2026-12"
-  },
-  {
-    "id": "us-eastX-new-albany",
+    "id": "us-east5-new-albany",
     "locationName": "New Albany, Ohio, USA",
     "lat": 40.061389,
     "lng": -82.758611,
@@ -1075,10 +1691,145 @@
     "aiZones": 1,
     "ipv4Prefixes": 20,
     "ipv6Prefixes": 2,
+    "cfePct": 57,
+    "carbonIntensity": 343,
+    "accelerators": [
+      "H200",
+      "H100",
+      "RTX PRO 6000",
+      "A100",
+      "TPU v7",
+      "TPU v6e",
+      "TPU v5p",
+      "TPU v5e"
+    ],
     "verifiedAt": "2026-12"
   },
   {
-    "id": "us-eastX-project-loch",
+    "id": "us-east7",
+    "locationName": "Widows Creek (Bridgeport), Alabama, USA",
+    "lat": 34.913444,
+    "lng": -85.748083,
+    "ownership": "self-built",
+    "gcpRole": "specialized-region",
+    "zones": 3,
+    "aiZones": 1,
+    "ipv4Prefixes": 9,
+    "ipv6Prefixes": 2,
+    "cfePct": 58,
+    "carbonIntensity": 340,
+    "accelerators": [
+      "B200",
+      "H200",
+      "H100",
+      "RTX PRO 6000",
+      "A100",
+      "L4",
+      "T4",
+      "V100",
+      "P4",
+      "TPU v5e"
+    ],
+    "verifiedAt": "2026-12"
+  },
+  {
+    "id": "us-fort-wayne",
+    "locationName": "Fort Wayne, Indiana, USA",
+    "lat": 41.0301,
+    "lng": -85.0422,
+    "ownership": "self-built",
+    "gcpRole": "google-dc",
+    "codename": "Project Zodiac",
+    "verifiedAt": "2026-12"
+  },
+  {
+    "id": "us-kansas-city",
+    "locationName": "Kansas City, Missouri, USA",
+    "lat": 39.174524,
+    "lng": -94.461885,
+    "status": "construction",
+    "ownership": "self-built",
+    "gcpRole": "google-dc",
+    "verifiedAt": "2026-12"
+  },
+  {
+    "id": "us-lake-mariner",
+    "locationName": "Lake Mariner Data Center (Barker), New York, USA",
+    "lat": 43.3595,
+    "lng": -78.605,
+    "ownership": "partner",
+    "gcpRole": "google-dc",
+    "capacityMW": 500,
+    "verifiedAt": "2026-12"
+  },
+  {
+    "id": "us-lenoir",
+    "locationName": "Lenoir, North Carolina, USA",
+    "lat": 35.89855,
+    "lng": -81.547383,
+    "ownership": "self-built",
+    "gcpRole": "google-dc",
+    "verifiedAt": "2026-12"
+  },
+  {
+    "id": "us-meitner-energy-center",
+    "locationName": "Meitner Energy Center (PKN / 8830 Co Rd 21), Miami, Texas, USA",
+    "lat": 35.589576,
+    "lng": -100.717894,
+    "status": "construction",
+    "ownership": "self-built",
+    "gcpRole": "google-dc",
+    "codename": "PKN / Project Pumpkin",
+    "verifiedAt": "2026-12"
+  },
+  {
+    "id": "us-pine-island",
+    "locationName": "Pine Island, Minnesota, USA",
+    "lat": 44.22483,
+    "lng": -92.6442,
+    "approximate": true,
+    "status": "planned",
+    "ownership": "self-built",
+    "gcpRole": "google-dc",
+    "codename": "Project Skyway",
+    "verifiedAt": "2026-12"
+  },
+  {
+    "id": "us-project-clydesdale",
+    "locationName": "Project Clydesdale (Owasso), Oklahoma, USA",
+    "lat": 36.273761,
+    "lng": -95.90849,
+    "approximate": true,
+    "status": "planned",
+    "ownership": "self-built",
+    "gcpRole": "google-dc",
+    "codename": "Project Clydesdale",
+    "verifiedAt": "2026-12"
+  },
+  {
+    "id": "us-project-goodnight",
+    "locationName": "Project Goodnight (10001 Lima Rd, Claude), Armstrong County, Texas, USA",
+    "lat": 35.018445,
+    "lng": -101.311516,
+    "status": "construction",
+    "ownership": "self-built",
+    "gcpRole": "google-dc",
+    "codename": "Project Goodnight",
+    "verifiedAt": "2026-12"
+  },
+  {
+    "id": "us-project-journey",
+    "locationName": "Project Journey (1362 Red Creek Rd, Haskell), Texas, USA",
+    "lat": 33.135277,
+    "lng": -99.567624,
+    "status": "construction",
+    "ownership": "self-built",
+    "gcpRole": "google-dc",
+    "codename": "Project Journey",
+    "verifiedAt": "2026-12"
+  },
+  {
+    "id": "us-project-loch",
     "locationName": "Project Loch (750 Watkins Centre Parkway), Chesterfield County, Virginia, USA",
     "lat": 37.499339,
     "lng": -77.691473,
@@ -1089,7 +1840,7 @@
     "verifiedAt": "2026-12"
   },
   {
-    "id": "us-eastX-project-louie",
+    "id": "us-project-louie",
     "locationName": "Project Louie (Monroe Township), Indiana, USA",
     "lat": 39.592748,
     "lng": -86.463433,
@@ -1101,7 +1852,7 @@
     "verifiedAt": "2026-12"
   },
   {
-    "id": "us-eastX-project-maize",
+    "id": "us-project-maize",
     "locationName": "Project Maize (Michigan City), Indiana, USA",
     "lat": 41.713526,
     "lng": -86.842885,
@@ -1112,7 +1863,18 @@
     "verifiedAt": "2026-12"
   },
   {
-    "id": "us-eastX-project-peanut",
+    "id": "us-project-mica",
+    "locationName": "Project Mica (12701 N Arrowhead Trafficway), Kansas City, Missouri, USA",
+    "lat": 39.320373,
+    "lng": -94.578824,
+    "status": "construction",
+    "ownership": "self-built",
+    "gcpRole": "google-dc",
+    "codename": "Project Mica",
+    "verifiedAt": "2026-12"
+  },
+  {
+    "id": "us-project-peanut",
     "locationName": "Project Peanut (Bermuda Hundred), Chesterfield County, Virginia, USA",
     "lat": 37.346461,
     "lng": -77.305963,
@@ -1123,116 +1885,7 @@
     "verifiedAt": "2026-12"
   },
   {
-    "id": "us-eastX-project-raspberry",
-    "locationName": "Project Raspberry (Daleville), Virginia, USA",
-    "lat": 37.44555,
-    "lng": -79.9223,
-    "approximate": true,
-    "status": "planned",
-    "ownership": "self-built",
-    "gcpRole": "google-dc",
-    "codename": "Project Raspberry",
-    "verifiedAt": "2026-12"
-  },
-  {
-    "id": "us-eastX-project-skye",
-    "locationName": "Project Skye (4201 Moseley Road), Chesterfield County, Virginia, USA",
-    "lat": 37.447378,
-    "lng": -77.772233,
-    "status": "construction",
-    "ownership": "self-built",
-    "gcpRole": "google-dc",
-    "codename": "Project Skye",
-    "verifiedAt": "2026-12"
-  },
-  {
-    "id": "us-eastX-ridgeville",
-    "locationName": "Ridgeville, South Carolina, USA",
-    "lat": 32.9575,
-    "lng": -80.3095,
-    "status": "construction",
-    "ownership": "self-built",
-    "gcpRole": "public-region",
-    "parentRegion": "us-east1",
-    "zones": 3,
-    "ipv4Prefixes": 50,
-    "ipv6Prefixes": 2,
-    "verifiedAt": "2026-12"
-  },
-  {
-    "id": "us-eastX-st-george",
-    "locationName": "St. George, South Carolina, USA",
-    "lat": 33.1777,
-    "lng": -80.5364,
-    "status": "construction",
-    "ownership": "self-built",
-    "gcpRole": "public-region",
-    "parentRegion": "us-east1",
-    "zones": 3,
-    "ipv4Prefixes": 50,
-    "ipv6Prefixes": 2,
-    "verifiedAt": "2026-12"
-  },
-  {
-    "id": "us-south1-1",
-    "locationName": "Midlothian, Texas, USA",
-    "lat": 32.443056,
-    "lng": -97.062222,
-    "ownership": "self-built",
-    "gcpRole": "public-region",
-    "parentRegion": "us-south1",
-    "zones": 3,
-    "aiZones": 1,
-    "ipv4Prefixes": 20,
-    "ipv6Prefixes": 2,
-    "codename": "Project Sharka",
-    "verifiedAt": "2026-12"
-  },
-  {
-    "id": "us-south1-2",
-    "locationName": "Red Oak, Texas, USA",
-    "lat": 32.5375037,
-    "lng": -96.7972014,
-    "ownership": "self-built",
-    "gcpRole": "public-region",
-    "parentRegion": "us-south1",
-    "zones": 3,
-    "aiZones": 1,
-    "ipv4Prefixes": 20,
-    "ipv6Prefixes": 2,
-    "verifiedAt": "2026-12"
-  },
-  {
-    "id": "us-southeastX-atlanta",
-    "locationName": "Atlanta, Georgia, USA",
-    "lat": 33.749733,
-    "lng": -84.584814,
-    "ownership": "self-built",
-    "gcpRole": "google-dc",
-    "verifiedAt": "2026-12"
-  },
-  {
-    "id": "us-southeastX-columbia-county",
-    "locationName": "Columbia County, Georgia, USA",
-    "lat": 33.51421,
-    "lng": -82.34112,
-    "approximate": true,
-    "status": "planned",
-    "ownership": "self-built",
-    "gcpRole": "google-dc",
-    "verifiedAt": "2026-12"
-  },
-  {
-    "id": "us-southeastX-lenoir",
-    "locationName": "Lenoir, North Carolina, USA",
-    "lat": 35.89855,
-    "lng": -81.547383,
-    "ownership": "self-built",
-    "gcpRole": "google-dc",
-    "verifiedAt": "2026-12"
-  },
-  {
-    "id": "us-southeastX-project-pegasus",
+    "id": "us-project-pegasus",
     "locationName": "Project Pegasus (411 Pegasus Pkwy, LaGrange), Georgia, USA",
     "lat": 32.985152,
     "lng": -85.055593,
@@ -1244,54 +1897,19 @@
     "verifiedAt": "2026-12"
   },
   {
-    "id": "us-southeastX-widows-creek",
-    "locationName": "Widows Creek (Bridgeport), Alabama, USA",
-    "lat": 34.913444,
-    "lng": -85.748083,
-    "ownership": "self-built",
-    "gcpRole": "specialized-region",
-    "parentRegion": "us-east7",
-    "zones": 3,
-    "aiZones": 1,
-    "ipv4Prefixes": 9,
-    "ipv6Prefixes": 2,
-    "verifiedAt": "2026-12"
-  },
-  {
-    "id": "us-southX-meitner-energy-center",
-    "locationName": "Meitner Energy Center (PKN / 8830 Co Rd 21), Miami, Texas, USA",
-    "lat": 35.589576,
-    "lng": -100.717894,
-    "status": "construction",
+    "id": "us-project-raspberry",
+    "locationName": "Project Raspberry (Daleville), Virginia, USA",
+    "lat": 37.44555,
+    "lng": -79.9223,
+    "approximate": true,
+    "status": "planned",
     "ownership": "self-built",
     "gcpRole": "google-dc",
-    "codename": "PKN / Project Pumpkin",
+    "codename": "Project Raspberry",
     "verifiedAt": "2026-12"
   },
   {
-    "id": "us-southX-project-goodnight",
-    "locationName": "Project Goodnight (10001 Lima Rd, Claude), Armstrong County, Texas, USA",
-    "lat": 35.018445,
-    "lng": -101.311516,
-    "status": "construction",
-    "ownership": "self-built",
-    "gcpRole": "google-dc",
-    "codename": "Project Goodnight",
-    "verifiedAt": "2026-12"
-  },
-  {
-    "id": "us-southX-project-journey",
-    "locationName": "Project Journey (1362 Red Creek Rd, Haskell), Texas, USA",
-    "lat": 33.135277,
-    "lng": -99.567624,
-    "status": "construction",
-    "ownership": "self-built",
-    "gcpRole": "google-dc",
-    "codename": "Project Journey",
-    "verifiedAt": "2026-12"
-  },
-  {
-    "id": "us-southX-project-rise",
+    "id": "us-project-rise",
     "locationName": "Project Rise (Vernon / Oklaunion), Wilbarger County, Texas, USA",
     "lat": 34.0735,
     "lng": -99.1494,
@@ -1303,7 +1921,18 @@
     "verifiedAt": "2026-12"
   },
   {
-    "id": "us-southX-project-thelma",
+    "id": "us-project-skye",
+    "locationName": "Project Skye (4201 Moseley Road), Chesterfield County, Virginia, USA",
+    "lat": 37.447378,
+    "lng": -77.772233,
+    "status": "construction",
+    "ownership": "self-built",
+    "gcpRole": "google-dc",
+    "codename": "Project Skye",
+    "verifiedAt": "2026-12"
+  },
+  {
+    "id": "us-project-thelma",
     "locationName": "Project Thelma / Lueders (GCTHM, 10357 Loop Rd), Haskell County, Texas, USA",
     "lat": 32.992113,
     "lng": -99.578608,
@@ -1314,7 +1943,16 @@
     "verifiedAt": "2026-12"
   },
   {
-    "id": "us-southX-river-bend",
+    "id": "us-reno",
+    "locationName": "Reno, Nevada, USA",
+    "lat": 39.501111,
+    "lng": -119.429444,
+    "ownership": "self-built",
+    "gcpRole": "google-dc",
+    "verifiedAt": "2026-12"
+  },
+  {
+    "id": "us-river-bend",
     "locationName": "Hut 8 River Bend (St. Francisville), Louisiana, USA",
     "lat": 30.757864,
     "lng": -91.330917,
@@ -1323,6 +1961,76 @@
     "ownership": "partner",
     "gcpRole": "google-dc",
     "capacityMW": 245,
+    "verifiedAt": "2026-12"
+  },
+  {
+    "id": "us-south1-midlothian",
+    "locationName": "Midlothian, Texas, USA",
+    "lat": 32.443056,
+    "lng": -97.062222,
+    "ownership": "self-built",
+    "gcpRole": "public-region",
+    "parentRegion": "us-south1",
+    "zones": 3,
+    "aiZones": 1,
+    "ipv4Prefixes": 20,
+    "ipv6Prefixes": 2,
+    "cfePct": 83,
+    "carbonIntensity": 299,
+    "accelerators": [
+      "B200",
+      "H200",
+      "RTX PRO 6000",
+      "TPU v7",
+      "TPU v5p",
+      "TPU v5e"
+    ],
+    "codename": "Project Sharka",
+    "verifiedAt": "2026-12"
+  },
+  {
+    "id": "us-south1-red-oak",
+    "locationName": "Red Oak, Texas, USA",
+    "lat": 32.5375037,
+    "lng": -96.7972014,
+    "ownership": "self-built",
+    "gcpRole": "public-region",
+    "parentRegion": "us-south1",
+    "zones": 3,
+    "aiZones": 1,
+    "ipv4Prefixes": 20,
+    "ipv6Prefixes": 2,
+    "cfePct": 83,
+    "carbonIntensity": 299,
+    "accelerators": [
+      "B200",
+      "H200",
+      "RTX PRO 6000",
+      "TPU v7",
+      "TPU v5p",
+      "TPU v5e"
+    ],
+    "verifiedAt": "2026-12"
+  },
+  {
+    "id": "us-stillwater",
+    "locationName": "Stillwater, Oklahoma, USA",
+    "lat": 36.171469,
+    "lng": -97.039187,
+    "status": "construction",
+    "ownership": "self-built",
+    "gcpRole": "google-dc",
+    "verifiedAt": "2026-12"
+  },
+  {
+    "id": "us-west-memphis",
+    "locationName": "West Memphis, Arkansas, USA",
+    "lat": 35.108877,
+    "lng": -90.216323,
+    "approximate": true,
+    "status": "planned",
+    "ownership": "self-built",
+    "gcpRole": "google-dc",
     "verifiedAt": "2026-12"
   },
   {
@@ -1335,6 +2043,19 @@
     "zones": 3,
     "ipv4Prefixes": 71,
     "ipv6Prefixes": 2,
+    "cfePct": 83,
+    "carbonIntensity": 98,
+    "accelerators": [
+      "H200",
+      "H100",
+      "RTX PRO 6000",
+      "A100",
+      "L4",
+      "T4",
+      "V100",
+      "TPU v6e",
+      "TPU v5e"
+    ],
     "verifiedAt": "2026-12"
   },
   {
@@ -1348,6 +2069,13 @@
     "zones": 3,
     "ipv4Prefixes": 24,
     "ipv6Prefixes": 2,
+    "cfePct": 66,
+    "carbonIntensity": 150,
+    "accelerators": [
+      "B200",
+      "T4",
+      "P4"
+    ],
     "verifiedAt": "2026-12"
   },
   {
@@ -1361,6 +2089,14 @@
     "zones": 3,
     "ipv4Prefixes": 14,
     "ipv6Prefixes": 2,
+    "cfePct": 36,
+    "carbonIntensity": 568,
+    "accelerators": [
+      "B200",
+      "RTX PRO 6000",
+      "A100",
+      "T4"
+    ],
     "verifiedAt": "2026-12"
   },
   {
@@ -1373,40 +2109,35 @@
     "zones": 3,
     "ipv4Prefixes": 13,
     "ipv6Prefixes": 2,
+    "cfePct": 65,
+    "carbonIntensity": 360,
+    "accelerators": [
+      "H100",
+      "RTX PRO 6000",
+      "A100",
+      "L4",
+      "T4",
+      "TPU v5e"
+    ],
     "verifiedAt": "2026-12"
   },
   {
-    "id": "us-westX-cheyenne",
-    "locationName": "Cheyenne, Wyoming, USA",
-    "lat": 41.031694,
-    "lng": -104.7964,
-    "approximate": true,
-    "status": "planned",
-    "ownership": "self-built",
-    "gcpRole": "google-dc",
-    "codename": "Project Braid / Tembo",
-    "verifiedAt": "2026-12"
-  },
-  {
-    "id": "us-westX-mesa",
+    "id": "us-west8",
     "locationName": "Mesa, Arizona, USA",
     "lat": 33.35326,
     "lng": -111.673903,
     "ownership": "self-built",
     "gcpRole": "specialized-region",
-    "parentRegion": "us-west8",
     "zones": 3,
     "ipv4Prefixes": 4,
     "ipv6Prefixes": 2,
-    "verifiedAt": "2026-12"
-  },
-  {
-    "id": "us-westX-reno",
-    "locationName": "Reno, Nevada, USA",
-    "lat": 39.501111,
-    "lng": -119.429444,
-    "ownership": "self-built",
-    "gcpRole": "google-dc",
+    "accelerators": [
+      "GB200",
+      "B200",
+      "RTX PRO 6000",
+      "TPU v7",
+      "TPU v6e"
+    ],
     "verifiedAt": "2026-12"
   }
 ]
