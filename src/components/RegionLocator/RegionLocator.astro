@@ -93,15 +93,12 @@ const sortedRegions = continentGroups.flatMap((g) => g.regions);
     <div class="toolbar-chips" role="group" aria-label="Filter regions by phase, precision, and ownership">
       <div class="filter-chip-group">
         <button type="button" class="filter-chip" data-filter-phase="operational" aria-pressed="false">
-          <span class="marker-dot operational exact" aria-hidden="true"></span>
           Operational
         </button>
         <button type="button" class="filter-chip" data-filter-phase="construction" aria-pressed="false">
-          <span class="marker-dot construction exact" aria-hidden="true"></span>
           Construction
         </button>
         <button type="button" class="filter-chip" data-filter-phase="planned" aria-pressed="false">
-          <span class="marker-dot planned exact" aria-hidden="true"></span>
           Planned
         </button>
       </div>
@@ -110,7 +107,6 @@ const sortedRegions = continentGroups.flatMap((g) => g.regions);
 
       <div class="filter-chip-group">
         <button type="button" class="filter-chip" data-filter-precision="exact" aria-pressed="false">
-          <span class="marker-dot neutral exact" aria-hidden="true"></span>
           Exact only
         </button>
         <button type="button" class="filter-chip" data-filter-ownership="self-built" aria-pressed="false">
@@ -593,24 +589,6 @@ const sortedRegions = continentGroups.flatMap((g) => g.regions);
     font-weight: 600;
   }
 
-  .filter-chip[data-filter-phase='operational'][aria-pressed='true'] {
-    background-color: #e6f4ea;
-    border-color: #137333;
-    color: #0d5224;
-  }
-
-  .filter-chip[data-filter-phase='construction'][aria-pressed='true'] {
-    background-color: #fef7e0;
-    border-color: #b06000;
-    color: #824700;
-  }
-
-  .filter-chip[data-filter-phase='planned'][aria-pressed='true'] {
-    background-color: #f3e8fd;
-    border-color: #7627bb;
-    color: #5b1d94;
-  }
-
   .legend-hint {
     display: flex;
     gap: 10px;
@@ -957,8 +935,8 @@ const sortedRegions = continentGroups.flatMap((g) => g.regions);
   }
 
   .role-badge.google-dc {
-    background-color: #f1f3f4;
-    color: #3c4043;
+    background-color: #fef7e0;
+    color: #b06000;
   }
 
   .cloud-scale-note {
@@ -1576,7 +1554,7 @@ const sortedRegions = continentGroups.flatMap((g) => g.regions);
       ['#34a853', 'GCP Region'],
       ['#1a73e8', 'AI / Specialized'],
       ['#8430ce', 'Announced'],
-      ['#5f6368', 'Google Data Center'],
+      ['#f29900', 'Google Data Center'],
     ],
     accelerators: [
       ['#9334e6', 'Flagship AI'],
@@ -1659,7 +1637,7 @@ const sortedRegions = continentGroups.flatMap((g) => g.regions);
         if (role === 'public-region') return '#34a853';
         if (role === 'specialized-region') return '#1a73e8';
         if (role === 'announced-region') return '#8430ce';
-        return '#5f6368';
+        return '#f29900';
       }
       case 'accelerators': {
         if (!r.accelerators?.length) return '#9aa0a6';
