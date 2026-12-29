@@ -154,6 +154,13 @@
     "description": "<p><strong><a href=\"https://posthog.com/\">PostHog</a></strong> caught my attention first for its agentic tooling coverage, and second for the richness of product metadata it surfaces. It's a strong fit for modern, agent-assisted product analytics.</p>"
   },
   {
+    "name": "Google Cloud Logging & Monitoring",
+    "ring": "Trial",
+    "quadrant": "Platforms",
+    "isNew": "TRUE",
+    "description": "<p>Managing observability declaratively with <strong><a href=\"https://cloud.google.com/logging\">Cloud Logging</a></strong> and <strong><a href=\"https://cloud.google.com/monitoring\">Cloud Monitoring</a></strong>—defining log sinks, Log Analytics linked datasets, uptime checks, SQL-backed dashboards, and alert policies in Terraform so monitors are versioned, reproducible, and easy to inspect alongside the infrastructure they watch.</p>"
+  },
+  {
     "name": "Antigravity",
     "ring": "Adopt",
     "quadrant": "Tools",
