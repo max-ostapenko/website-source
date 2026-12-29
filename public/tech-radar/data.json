@@ -137,7 +137,7 @@
     "ring": "Trial",
     "quadrant": "Techniques",
     "isNew": "TRUE",
-    "description": "<p>Defining and enforcing Zero Trust boundaries in code rather than relying on network perimeters or manual reviews. That means least-privilege IAM, private-by-default networking, continuous verification and audit logging, policy guardrails with drift detection, and federated short-lived credentials—every static secret is one more thing to rotate, so the fewer exist, the better.</p>"
+    "description": "<p>Applying <strong>Zero Trust</strong>, <strong>BeyondCorp</strong>, and <strong>BeyondProd</strong> principles in code—holistic security posture governance rather than relying on network perimeters or manual reviews. It spans least-privilege IAM, private-by-default networking, automated policy enforcement with drift detection, continuous verification and audit logging, and federated short-lived credentials so fewer static secrets exist to rotate.</p>"
   },
   {
     "name": "Programmatic Compliance",
