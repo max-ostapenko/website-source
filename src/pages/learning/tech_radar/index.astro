@@ -1,6 +1,8 @@
 ---
 import SidebarLayout from '../../../layouts/SidebarLayout.astro';
 import TechRadarChart, { type IndexedRadarBlip } from '../../../components/TechRadarChart.astro';
+import { getCollection } from 'astro:content';
+import { isPublishedPost } from '../../../lib/contentFilters';
 import { getRelated } from '../../../lib/relatedContent';
 import {
   QUADRANT_ORDER,
@@ -8,6 +10,16 @@ import {
   loadRadarBlips,
   sanitizeBlipHtml,
 } from '../../../lib/toolData';
+
+const RADAR_REVIEW_CATEGORY = 'tech-radar';
+
+const reviewPosts = (await getCollection('posts', isPublishedPost))
+  .filter((post) =>
+    (post.data.categories ?? []).some(
+      (cat) => cat.trim().toLowerCase().replace(/\s+/g, '-') === RADAR_REVIEW_CATEGORY,
+    ),
+  )
+  .sort((a, b) => new Date(b.data.date!).getTime() - new Date(a.data.date!).getTime());
 
 const related = await getRelated({
   collection: 'learning',
@@ -51,6 +63,35 @@ const indexedBlips = quadrantGroups.flatMap((g) => g.items);
   related={related}
 >
   <TechRadarChart blips={indexedBlips} />
+
+  {reviewPosts.length > 0 && (
+    <section class="radar-reviews" aria-label="Radar Reviews">
+      <h2>Radar Reviews</h2>
+      <div class="review-list">
+        {reviewPosts.map((post) => {
+          const slug = post.id.replace(/\/index$/, '');
+          const date = post.data.date ? new Date(post.data.date) : null;
+          const formattedDate = date?.toLocaleDateString('en-US', {
+            year: 'numeric',
+            month: 'long',
+            day: 'numeric',
+            timeZone: 'UTC',
+          });
+          return (
+            <article class="review-card">
+              {date && formattedDate && (
+                <time class="review-date" datetime={date.toISOString()}>{formattedDate}</time>
+              )}
+              <h3 class="review-title">
+                <a href={`/posts/${slug}/`}>{post.data.title}</a>
+              </h3>
+              {post.data.description && <p class="review-desc">{post.data.description}</p>}
+            </article>
+          );
+        })}
+      </div>
+    </section>
+  )}
 
   <section class="radar-directory" aria-label="Technology Radar Directory">
     <h2>Radar Directory ({indexedBlips.length} Technologies)</h2>
@@ -97,6 +138,52 @@ const indexedBlips = quadrantGroups.flatMap((g) => g.items);
 </SidebarLayout>
 
 <style>
+  .radar-reviews {
+    margin: 2rem 0 2.5rem 0;
+  }
+
+  .review-list {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 0.9rem;
+    margin-top: 0.85rem;
+  }
+
+  .review-card {
+    padding: 1rem 1.2rem;
+    background-color: var(--color-bg-subtle);
+    border: 1px solid var(--color-border-light);
+    border-radius: var(--radius-md);
+  }
+
+  .review-date {
+    display: block;
+    font-size: 0.82rem;
+    color: var(--color-text-muted);
+    margin-bottom: 0.25rem;
+  }
+
+  .review-title {
+    margin: 0 0 0.35rem 0;
+    font-size: 1.05rem;
+  }
+
+  .review-title a {
+    color: var(--color-text);
+    text-decoration: none;
+  }
+
+  .review-title a:hover {
+    color: var(--color-primary);
+    text-decoration: underline;
+  }
+
+  .review-desc {
+    margin: 0;
+    font-size: 0.95rem;
+    color: var(--color-text-muted);
+  }
+
   .radar-directory {
     margin: 2rem 0 2.5rem 0;
   }
