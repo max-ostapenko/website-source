@@ -32,6 +32,25 @@ Provider: [Google](https://support.google.com/webtools/topic/7538671)
 
 <LookerEmbed src="https://lookerstudio.google.com/embed/reporting/41527999-f73f-42e0-a744-e5b040e668c5/page/PnDJF" height="340px" title="Abusive Experience Report Preview" />
 
+## Usage
+
+Query the `violatingSites` table after subscribing to the listing in BigQuery Analytics Hub:
+
+```sql
+-- List sites with active abusive ad enforcement
+SELECT
+  reviewedSite,
+  abusiveStatus,
+  filterStatus,
+  underReview,
+  enforcementTime,
+  lastChangeTime
+FROM `abusiveexperiencereport.violatingSites`
+WHERE filterStatus = 'ON'
+ORDER BY lastChangeTime DESC
+LIMIT 100;
+```
+
 ## Schema
 
 | Column Name | Description |

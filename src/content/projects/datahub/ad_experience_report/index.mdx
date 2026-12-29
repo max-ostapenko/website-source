@@ -32,6 +32,25 @@ Provider: [Google](https://www.google.com/webmasters/tools/ad-experience-unverif
 
 <LookerEmbed src="https://lookerstudio.google.com/embed/reporting/74ccbe5d-fdde-4e58-b1c9-1013b0c07e4f/page/poDJF" height="340px" title="Ad Experience Report Preview" />
 
+## Usage
+
+Query the `violatingSites` table after subscribing to the listing in BigQuery Analytics Hub:
+
+```sql
+-- List sites currently under enforcement on desktop or mobile
+SELECT
+  reviewedSite,
+  desktopSummary.betterAdsStatus AS desktop_status,
+  desktopSummary.filterStatus AS desktop_filter,
+  mobileSummary.betterAdsStatus AS mobile_status,
+  mobileSummary.filterStatus AS mobile_filter
+FROM `adexperiencereport.violatingSites`
+WHERE desktopSummary.filterStatus = 'ON'
+   OR mobileSummary.filterStatus = 'ON'
+ORDER BY reviewedSite
+LIMIT 100;
+```
+
 ## Schema
 
 | Column Name | Description |
