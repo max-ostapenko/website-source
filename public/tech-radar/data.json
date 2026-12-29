@@ -11,7 +11,7 @@
     "ring": "Adopt",
     "quadrant": "Techniques",
     "isNew": "FALSE",
-    "description": "<p>I love this technique - you literally draw out your entire process from start to finish and highlight all the waste. It's amazing how much unnecessary stuff you discover when you visualize it. Great for those 'why does this take so long?' conversations.</p>"
+    "description": "<p>I love this technique—you literally draw out your entire process from start to finish and highlight all the waste. It's amazing how much unnecessary stuff you discover when you visualize it. Great for those 'why does this take so long?' conversations.</p>"
   },
   {
     "name": "Dataform",
@@ -25,7 +25,7 @@
     "ring": "Assess",
     "quadrant": "Techniques",
     "isNew": "FALSE",
-    "description": "<p>Conway's Law is real - your team structure becomes your architecture whether you like it or not. I've been exploring how to measure if teams are overwhelmed or if they can actually focus on delivering value. The <a href=\"https://teamtopologies.com/\">Team Topologies</a> book has some great ideas on this.</p>"
+    "description": "<p>Conway's Law is real—your team structure becomes your architecture whether you like it or not. I've been exploring how to measure if teams are overwhelmed or if they can actually focus on delivering value. The <a href=\"https://teamtopologies.com/\">Team Topologies</a> book has some great ideas on this.</p>"
   },
   {
     "name": "Google BigQuery",
@@ -49,7 +49,7 @@
     "description": "<p>GitHub Actions has changed how I think about automation. Writing YAML files to automate builds, tests, and deployments feels natural now. The marketplace has many ready solutions for almost everything, so you rarely have to build from scratch.</p>"
   },
   {
-    "name": "git",
+    "name": "Git",
     "ring": "Adopt",
     "quadrant": "Tools",
     "isNew": "FALSE",
@@ -66,7 +66,7 @@
     "name": "VS Code",
     "ring": "Hold",
     "quadrant": "Tools",
-    "isNew": "TRUE",
+    "isNew": "MOVED",
     "description": "<p>In spring 2026 I moved away from VS Code with GitHub Copilot because of GitHub's quota restrictions. It was a great default for years, but my daily editor workflow has shifted to Antigravity.</p>"
   },
   {
@@ -74,7 +74,7 @@
     "ring": "Adopt",
     "quadrant": "Platforms",
     "isNew": "FALSE",
-    "description": "<p>GitHub is where all our code lives. Pull requests, issues, project boards - it's become the hub for how I collaborate with others. The integration with Actions and other tools makes it a complete development platform.</p>"
+    "description": "<p>GitHub is where all our code lives. Pull requests, issues, project boards—it's become the hub for how I collaborate with others. The integration with Actions and other tools makes it a complete development platform.</p>"
   },
   {
     "name": "Google Cloud Run",
@@ -87,7 +87,7 @@
     "name": "Figma",
     "ring": "Hold",
     "quadrant": "Tools",
-    "isNew": "TRUE",
+    "isNew": "MOVED",
     "description": "<p>I've dropped Figma along with many other point SaaS tools in favor of brainstorming and delegating design and UI goals directly to coding agents.</p>"
   },
   {
@@ -102,7 +102,7 @@
     "ring": "Trial",
     "quadrant": "Platforms",
     "isNew": "FALSE",
-    "description": "<p>Kubernetes is powerful and I'm still learning a lot every day. The ability to orchestrate containers at scale is too good to ignore. Learning how to manage clusters effectively is key.</p>"
+    "description": "<p>For heavy or stateful multi-service workloads, managed Kubernetes (GKE) provisioned declaratively via Terraform gives full orchestration control—while stateless request-response services default to Cloud Run to keep operational overhead low.</p>"
   },
   {
     "name": "Docker",
@@ -123,7 +123,7 @@
     "ring": "Adopt",
     "quadrant": "Techniques",
     "isNew": "TRUE",
-    "description": "<p>Collecting, storing, packaging, and serving the right context to goal-driven agents—from portable <strong>SKILL.md</strong> workflows and global <strong>AGENTS.md</strong> rules to structured data across business metrics, marketing, conversions, projects, and personal archives (paired with <strong><a href=\"https://posthog.com/\">PostHog</a></strong> where product analytics applies). Favoring a CLI-first approach (<strong>gcloud</strong>, <strong>gh</strong>, <strong>bq</strong>, <strong>psql</strong>) keeps execution fast and avoids context bloat from huge tool schemas.</p>"
+    "description": "<p>Collecting, storing, packaging, and serving the right context to goal-driven agents—from portable <strong>SKILL.md</strong> workflows and global <strong>AGENTS.md</strong> rules to structured data across business metrics, marketing, conversions, projects, and personal archives. Favoring a CLI-first approach (<strong>gcloud</strong>, <strong>gh</strong>, <strong>bq</strong>, <strong>psql</strong>) keeps execution fast and avoids context bloat from huge tool schemas.</p>"
   },
   {
     "name": "Proactive Supply Chain Management",

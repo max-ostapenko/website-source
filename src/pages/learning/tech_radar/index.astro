@@ -1,17 +1,15 @@
 ---
 import SidebarLayout from '../../../layouts/SidebarLayout.astro';
-import TechRadarChart, { type IndexedRadarBlip } from '../../../components/TechRadarChart.astro';
+import TechRadarChart from '../../../components/TechRadarChart.astro';
 import { getCollection } from 'astro:content';
 import { isPublishedPost } from '../../../lib/contentFilters';
 import { getRelated } from '../../../lib/relatedContent';
 import {
-  QUADRANT_ORDER,
-  RING_ORDER,
-  loadRadarBlips,
+  RADAR_PIPELINE_ITEMS,
+  RADAR_REVIEW_CATEGORY,
+  groupAndIndexRadarBlips,
   sanitizeBlipHtml,
 } from '../../../lib/toolData';
-
-const RADAR_REVIEW_CATEGORY = 'tech-radar';
 
 const reviewPosts = (await getCollection('posts', isPublishedPost))
   .filter((post) =>
@@ -27,33 +25,7 @@ const related = await getRelated({
   categories: ['data engineering', 'ai'],
 });
 
-const rawBlips = loadRadarBlips();
-
-function slugifyBlip(name: string): string {
-  return name
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, '-')
-    .replace(/^-+|-+$/g, '');
-}
-
-let nextIndex = 1;
-const quadrantGroups = QUADRANT_ORDER.map((quadrant) => {
-  const items: IndexedRadarBlip[] = rawBlips
-    .filter((b) => b.quadrant === quadrant)
-    .sort((a, b) => {
-      const ra = RING_ORDER.indexOf(a.ring as (typeof RING_ORDER)[number]);
-      const rb = RING_ORDER.indexOf(b.ring as (typeof RING_ORDER)[number]);
-      return (ra === -1 ? 99 : ra) - (rb === -1 ? 99 : rb) || a.name.localeCompare(b.name);
-    })
-    .map((b) => ({
-      ...b,
-      index: nextIndex++,
-      slug: slugifyBlip(b.name),
-    }));
-  return { quadrant, items };
-}).filter((g) => g.items.length > 0);
-
-const indexedBlips = quadrantGroups.flatMap((g) => g.items);
+const { quadrantGroups, indexedBlips } = groupAndIndexRadarBlips();
 ---
 
 <SidebarLayout
@@ -114,6 +86,7 @@ const indexedBlips = quadrantGroups.flatMap((g) => g.items);
                 <div class="blip-badges">
                   <span class={`ring-badge ring-${blip.ring.toLowerCase()}`}>{blip.ring}</span>
                   {blip.isNew === 'TRUE' && <span class="new-badge">New</span>}
+                  {blip.isNew === 'MOVED' && <span class="moved-badge">Moved</span>}
                 </div>
               </div>
               <div class="blip-desc" set:html={sanitizeBlipHtml(blip.description)} />
@@ -127,11 +100,9 @@ const indexedBlips = quadrantGroups.flatMap((g) => g.items);
   <div class="radar-drafts-section">
     <h2>Radar Focus & Pipeline</h2>
     <ul>
-      <li>SLI and SLO Engineering Practices</li>
-      <li>Continuous Deployment & Verification Pipelines (canary deployments & preview environments)</li>
-      <li>Domain Storytelling & Domain-Driven Design (DDD)</li>
-      <li>TypeScript</li>
-      <li>OpenAPI</li>
+      {RADAR_PIPELINE_ITEMS.map((item) => (
+        <li>{item}</li>
+      ))}
     </ul>
   </div>
 </SidebarLayout>
@@ -243,7 +214,8 @@ const indexedBlips = quadrantGroups.flatMap((g) => g.items);
   }
 
   .ring-badge,
-  .new-badge {
+  .new-badge,
+  .moved-badge {
     font-size: 0.75rem;
     font-weight: 600;
     padding: 2px 8px;
@@ -260,6 +232,11 @@ const indexedBlips = quadrantGroups.flatMap((g) => g.items);
   .new-badge {
     background-color: var(--color-primary);
     color: #ffffff;
+  }
+
+  .moved-badge {
+    background-color: #e2e8f0;
+    color: #1e293b;
   }
 
   .blip-desc :global(p:last-child) {
