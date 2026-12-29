@@ -119,11 +119,11 @@
     "description": "<p>Service Level Agreements (SLAs) are crucial for defining expectations with stakeholders. They help clarify what 'good enough' means and set the right priorities for teams.</p>"
   },
   {
-    "name": "Agent Skills & CLI-First Workflows",
+    "name": "Context Engineering",
     "ring": "Adopt",
     "quadrant": "Techniques",
     "isNew": "TRUE",
-    "description": "<p>Packaging repeatable workflows as portable <strong>SKILL.md</strong> instructions and global <strong>AGENTS.md</strong> rules lets the same operational knowledge work across Antigravity and Claude Code. Pairing skills with a CLI-first approach (using <strong>gcloud</strong>, <strong>gh</strong>, <strong>bq</strong>, and <strong>psql</strong> directly) stays fast and avoids context bloat from huge tool schemas.</p>"
+    "description": "<p>Collecting, storing, packaging, and serving the right context to goal-driven agents—from portable <strong>SKILL.md</strong> workflows and global <strong>AGENTS.md</strong> rules to structured data across business metrics, marketing, conversions, projects, and personal archives (paired with <strong><a href=\"https://posthog.com/\">PostHog</a></strong> where product analytics applies). Favoring a CLI-first approach (<strong>gcloud</strong>, <strong>gh</strong>, <strong>bq</strong>, <strong>psql</strong>) keeps execution fast and avoids context bloat from huge tool schemas.</p>"
   },
   {
     "name": "Proactive Supply Chain Management",
@@ -166,13 +166,6 @@
     "quadrant": "Techniques",
     "isNew": "TRUE",
     "description": "<p>Running two parallel tracks of development—human UI and machine interfaces—recognizing where their use cases overlap and where they diverge. That covers machine-readable APIs, <strong>llms.txt</strong> and Markdown route mirrors, OAuth-backed <strong>MCP</strong> servers, and customer-facing agent plugins so AI tools can discover, authenticate, and integrate directly without scraping HTML.</p>"
-  },
-  {
-    "name": "Context Engineering",
-    "ring": "Trial",
-    "quadrant": "Techniques",
-    "isNew": "TRUE",
-    "description": "<p>Collecting, storing, packaging, and exposing data and knowledge—whether business metrics, marketing and conversion data, projects, or personal archives—through accessible interfaces agents can query. Feeding the right structured context to goal-driven agents unlocks far more valuable insights and real outcomes, paired with <strong><a href=\"https://posthog.com/\">PostHog</a></strong> where product analytics applies.</p>"
   },
   {
     "name": "Antigravity",
