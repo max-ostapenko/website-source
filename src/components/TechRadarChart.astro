@@ -251,7 +251,13 @@ for (const blip of blips) {
 
   .radar-blip {
     cursor: pointer;
+    text-decoration: none;
     transition: opacity 0.15s ease;
+  }
+
+  .radar-blip:hover,
+  .radar-blip:focus-visible {
+    text-decoration: none;
   }
 
   .radar-blip[data-dimmed='true'] {
@@ -272,6 +278,7 @@ for (const blip of blips) {
     font-size: 10px;
     font-weight: 700;
     fill: #ffffff;
+    text-decoration: none;
     pointer-events: none;
   }
 
