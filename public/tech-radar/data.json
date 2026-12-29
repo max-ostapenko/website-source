@@ -154,7 +154,7 @@
     "description": "<p><strong><a href=\"https://posthog.com/\">PostHog</a></strong> caught my attention first for its agentic tooling coverage, and second for the richness of product metadata it surfaces. It's a strong fit for modern, agent-assisted product analytics.</p>"
   },
   {
-    "name": "Actionable Monitoring Context",
+    "name": "Contextual Alerting",
     "ring": "Trial",
     "quadrant": "Techniques",
     "isNew": "TRUE",
