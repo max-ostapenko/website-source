@@ -1,0 +1,186 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout
+  title="Privacy & Analytics"
+  description="How maxostapenko.com handles cookieless analytics, third-party embeds, and browser opt-out controls."
+>
+  <div class="container privacy-page">
+    <header class="privacy-header">
+      <h1>Privacy &amp; Analytics</h1>
+      <p class="privacy-lead">
+        This site is designed to be lightweight and privacy-respecting. It does not run advertising trackers, cross-site profiling, or session recordings.
+      </p>
+    </header>
+
+    <section class="privacy-section" aria-labelledby="analytics-heading">
+      <h2 id="analytics-heading">Cookieless Analytics</h2>
+      <p>
+        We use <a href="https://posthog.com/" target="_blank" rel="noopener noreferrer">PostHog</a> hosted in the European Union (via first-party proxy <code>e.maxostapenko.com</code>) to understand which articles, projects, and tools readers find useful.
+      </p>
+      <ul>
+        <li><strong>Memory-only mode:</strong> Analytics runs with <code>persistence: 'memory'</code>, so no tracking cookies or persistent visitor identifiers are stored in your browser.</li>
+        <li><strong>No session recording:</strong> Session replay and console log recording are disabled site-wide (<code>disable_session_recording: true</code>).</li>
+        <li><strong>Anonymous events only:</strong> We collect aggregate pageviews, booking funnel interactions, and outbound clicks to linked tools and references.</li>
+      </ul>
+    </section>
+
+    <section class="privacy-section" aria-labelledby="embeds-heading">
+      <h2 id="embeds-heading">Third-Party Embeds</h2>
+      <p>Some interactive pages load content directly from third-party providers:</p>
+      <ul>
+        <li><strong>Cal.com</strong> on <a href="/appointments/">/appointments/</a> for scheduling calls.</li>
+        <li><strong>Looker Studio</strong> on DataHub project pages for embedded live sample reports.</li>
+      </ul>
+      <p>
+        When you interact with these embeds, the respective provider&apos;s own privacy policy applies.
+      </p>
+    </section>
+
+    <section class="privacy-section" aria-labelledby="opt-out-heading">
+      <h2 id="opt-out-heading">Browser Opt-Out Control</h2>
+      <p>
+        You can disable analytics in this browser at any time. Your preference is stored locally using <code>localStorage</code> under the key <code>ph_ignore</code> and is checked before analytics initializes.
+      </p>
+      <div class="opt-out-card">
+        <p id="ph-status" class="opt-out-status" role="status" aria-live="polite">
+          Checking analytics preference for this browser...
+        </p>
+        <button id="ph-toggle-btn" type="button" class="opt-out-btn">
+          Opt out of analytics
+        </button>
+      </div>
+    </section>
+  </div>
+</BaseLayout>
+
+<style>
+  .privacy-page {
+    max-width: 740px;
+    padding: 3rem 1.5rem 4rem;
+  }
+
+  .privacy-header {
+    padding-bottom: 1.5rem;
+    border-bottom: 1px solid var(--color-border-light);
+    margin-bottom: 2rem;
+  }
+
+  .privacy-header h1 {
+    font-size: 2.2rem;
+    margin-bottom: 0.75rem;
+  }
+
+  .privacy-lead {
+    font-size: 1.05rem;
+    color: var(--color-text-muted);
+    margin: 0;
+  }
+
+  .privacy-section {
+    margin-bottom: 2.25rem;
+  }
+
+  .privacy-section h2 {
+    font-size: 1.35rem;
+    margin-bottom: 0.75rem;
+  }
+
+  .privacy-section p,
+  .privacy-section li {
+    line-height: 1.65;
+  }
+
+  .privacy-section ul {
+    padding-left: 1.25rem;
+    margin: 0.75rem 0;
+  }
+
+  .privacy-section li {
+    margin-bottom: 0.5rem;
+  }
+
+  .opt-out-card {
+    margin-top: 1rem;
+    padding: 1.25rem;
+    background-color: var(--color-bg-subtle);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+
+  .opt-out-status {
+    margin: 0;
+    font-weight: 500;
+    color: var(--color-text);
+  }
+
+  .opt-out-btn {
+    padding: 0.55rem 1rem;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--color-primary);
+    background-color: var(--color-primary);
+    color: #ffffff;
+    font-size: 0.92rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .opt-out-btn:hover {
+    background-color: var(--color-primary-dark);
+    border-color: var(--color-primary-dark);
+  }
+
+  .opt-out-btn:focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
+  }
+</style>
+
+<script is:inline>
+  (function () {
+    var statusEl = document.getElementById('ph-status');
+    var toggleBtn = document.getElementById('ph-toggle-btn');
+    if (!statusEl || !toggleBtn) return;
+
+    function isOptedOut() {
+      try {
+        return window.localStorage.getItem('ph_ignore') === '1';
+      } catch (e) {
+        return false;
+      }
+    }
+
+    function render() {
+      var ignored = isOptedOut();
+      if (ignored) {
+        statusEl.textContent = 'Analytics is currently opted out in this browser.';
+        toggleBtn.textContent = 'Enable analytics';
+      } else {
+        statusEl.textContent = 'Cookieless analytics is currently enabled in this browser.';
+        toggleBtn.textContent = 'Opt out of analytics';
+      }
+    }
+
+    toggleBtn.addEventListener('click', function () {
+      try {
+        if (isOptedOut()) {
+          window.localStorage.removeItem('ph_ignore');
+        } else {
+          window.localStorage.setItem('ph_ignore', '1');
+        }
+      } catch (e) {
+        statusEl.textContent = 'Unable to update localStorage in this browser.';
+        return;
+      }
+      render();
+    });
+
+    render();
+  })();
+</script>

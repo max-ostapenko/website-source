@@ -180,11 +180,10 @@ const posthogHost = (import.meta.env.PUBLIC_POSTHOG_HOST || process.env.PUBLIC_P
           api_host: posthogHost,
           ui_host: 'https://eu.posthog.com',
           defaults: 'latest',
+          persistence: 'memory',
           person_profiles: 'identified_only',
-          disable_session_recording: false,
-          session_recording: {
-            maskAllInputs: true,
-          },
+          disable_session_recording: true,
+          enable_recording_console_log: false,
         });
       })();
     </script>
@@ -231,9 +230,17 @@ const posthogHost = (import.meta.env.PUBLIC_POSTHOG_HOST || process.env.PUBLIC_P
       var link = e.target && e.target.closest ? e.target.closest('a[href]') : null;
       if (!link) return;
       var href = link.getAttribute('href') || '';
+      var url;
+      try {
+        url = new URL(href, window.location.origin);
+      } catch (err) {
+        return;
+      }
+      if (url.protocol !== 'http:' && url.protocol !== 'https:') return;
+
       var hasPostHog = window.posthog && typeof window.posthog.capture === 'function';
 
-      if (href === '/appointments/' || href.endsWith('/appointments/')) {
+      if (url.origin === window.location.origin && (url.pathname === '/appointments' || url.pathname === '/appointments/')) {
         var section = link.closest('header, footer, section, article, main');
         var locationLabel = section
           ? (section.getAttribute('aria-label') || section.className || section.tagName.toLowerCase())
@@ -249,12 +256,23 @@ const posthogHost = (import.meta.env.PUBLIC_POSTHOG_HOST || process.env.PUBLIC_P
         return;
       }
 
+      var host = url.hostname.toLowerCase();
+      var matchesDomain = function (domain) {
+        return host === domain || host.endsWith('.' + domain);
+      };
+
       var category = null;
-      if (href.indexOf('linkedin.com') !== -1) category = 'linkedin';
-      else if (href.indexOf('github.com') !== -1) category = 'github';
-      else if (href.indexOf('x.com/') !== -1 || href.indexOf('twitter.com/') !== -1) category = 'x';
-      else if (href.indexOf('colab.research.google.com') !== -1) category = 'colab';
-      else if (href.indexOf('console.cloud.google.com/bigquery') !== -1) category = 'bigquery';
+      if (matchesDomain('linkedin.com')) category = 'linkedin';
+      else if (matchesDomain('github.com')) category = 'github';
+      else if (matchesDomain('x.com') || matchesDomain('twitter.com')) category = 'x';
+      else if (host === 'colab.research.google.com') category = 'colab';
+      else if (host === 'console.cloud.google.com' && url.pathname.indexOf('/bigquery') === 0) category = 'bigquery';
+      else if (matchesDomain('cal.com')) category = 'cal_com';
+      else if (matchesDomain('mastheadata.com')) category = 'masthead_data';
+      else if (matchesDomain('google-cloud-radar.com')) category = 'google_cloud_radar';
+      else if (matchesDomain('pypi.org') && url.pathname.indexOf('/project/ga4-data-import') === 0) category = 'pypi_ga4_data_import';
+      else if (host === 'lookerstudio.google.com' || host === 'datastudio.google.com') category = 'looker_studio';
+      else if (matchesDomain('httparchive.org')) category = 'http_archive';
 
       if (category && hasPostHog) {
         window.posthog.capture('outbound_click', {

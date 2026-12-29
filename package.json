@@ -5,7 +5,7 @@
   "private": true,
   "scripts": {
     "dev": "astro dev",
-    "build": "astro build && pagefind --site _site && node scripts/lastmod.mjs && node scripts/verify-no-drafts.mjs",
+    "build": "astro build && pagefind --site _site && node scripts/lastmod.mjs && node scripts/verify-no-drafts.mjs && node scripts/verify-api-catalog.mjs",
     "test:a11y": "node scripts/verify-a11y.mjs",
     "check:regions-drift": "node scripts/check-gcp-regions-drift.mjs",
     "check": "npm run build && npm run test:a11y",
