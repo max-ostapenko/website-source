@@ -4,7 +4,9 @@ import { getCollection } from 'astro:content';
 import { isPublishedPost } from './contentFilters';
 import {
   QUADRANT_ORDER,
+  formatGcpRole,
   getContinent,
+  getGcpRole,
   getRegionPhase,
   groupRegionsByContinent,
   loadGcpRegions,
@@ -130,20 +132,41 @@ function renderNotebookLlmSafe(notebookPath: string, targetCellId?: string): str
   }
 }
 
-function cleanBody(raw: string): string {
-  let text = raw.replace(/^import\s+.*$/gm, '');
+export interface CleanMdxOptions {
+  absoluteUrls?: boolean;
+  siteUrl?: string;
+}
 
-  text = text.replace(
-    /<NotebookEmbed\b([^>]*?)(?:\/>|>[\s\S]*?<\/NotebookEmbed>)/g,
-    (_match, attrs: string) => {
-      const pathMatch = attrs.match(/\bpath=["']([^"']+)["']/);
-      const cellMatch = attrs.match(/\bcell=["']([^"']+)["']/);
-      if (!pathMatch) return '';
-      return renderNotebookLlmSafe(pathMatch[1], cellMatch?.[1]);
-    },
-  );
+export function cleanMdxBody(raw: string, opts: CleanMdxOptions = {}): string {
+  const base = (opts.siteUrl || SITE).replace(/\/$/, '');
+  const segments = raw.split(/(```[\s\S]*?```)/g);
 
-  text = text.replace(/<\/?[A-Z][A-Za-z]*[^>]*>/g, '');
+  const cleanedSegments = segments.map((segment, index) => {
+    // Preserve fenced code blocks verbatim so SQL angle-bracket tokens stay intact
+    if (index % 2 === 1) return segment;
+
+    let part = segment.replace(/^import\s+.*$/gm, '');
+    part = part.replace(
+      /<NotebookEmbed\b([^>]*?)(?:\/>|>[\s\S]*?<\/NotebookEmbed>)/g,
+      (_match, attrs: string) => {
+        const pathMatch = attrs.match(/\bpath=["']([^"']+)["']/);
+        const cellMatch = attrs.match(/\bcell=["']([^"']+)["']/);
+        if (!pathMatch) return '';
+        return renderNotebookLlmSafe(pathMatch[1], cellMatch?.[1]);
+      },
+    );
+    part = part.replace(/<\/?[A-Z][A-Za-z0-9]*[^>]*>/g, '');
+
+    if (opts.absoluteUrls) {
+      part = part.replace(/\]\(\/(?!\/)/g, `](${base}/`);
+      part = part.replace(/\b(src|href)="\/(?!\/)/g, `$1="${base}/`);
+      part = part.replace(/\b(src|href)='\/(?!\/)/g, `$1='${base}/`);
+    }
+
+    return part;
+  });
+
+  let text = cleanedSegments.join('');
   text = text.replace(/https?:\/\/[^\s)>\]]{500,}/g, (url) => {
     const cut = url.search(/[?;]/);
     return cut > 0 ? `${url.slice(0, cut)}?…` : url.slice(0, 500);
@@ -177,7 +200,7 @@ export function renderEntryMarkdown(opts: EntryMarkdownOptions): string {
     lines.push(`Tags: ${opts.categories.join(', ')}`);
   }
 
-  const cleaned = cleanBody(opts.body || '');
+  const cleaned = cleanMdxBody(opts.body || '');
   if (cleaned) {
     lines.push('', cleaned);
   }
@@ -271,7 +294,7 @@ export async function buildFull(): Promise<string> {
     if (entry.description) {
       sections.push(entry.description, '');
     }
-    const cleaned = cleanBody(entry.body);
+    const cleaned = cleanMdxBody(entry.body);
     if (cleaned) {
       sections.push(cleaned, '');
     }
@@ -284,7 +307,7 @@ export async function buildFull(): Promise<string> {
     '',
     `URL: ${SITE}/projects/google_cloud_region_locator/`,
     '',
-    `Interactive map and directory of ${regions.length} Google Cloud regions.`,
+    `Interactive map and directory of ${regions.length} Google Cloud regions and data center sites.`,
     '',
   );
   for (const group of regionGroups) {
@@ -297,7 +320,8 @@ export async function buildFull(): Promise<string> {
             ? 'Construction'
             : 'Operational';
       const precision = r.approximate ? 'Approximate' : 'Exact';
-      sections.push(`- \`${r.id}\`: ${r.locationName} (${getContinent(r.id)}, ${r.lat}, ${r.lng}, ${phase}, ${precision})`);
+      const roleLabel = formatGcpRole(getGcpRole(r));
+      sections.push(`- \`${r.id}\`: ${r.locationName} (${roleLabel}, ${getContinent(r.id)}, ${r.lat}, ${r.lng}, ${phase}, ${precision})`);
     }
   }
   sections.push('');

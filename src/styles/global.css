@@ -6,6 +6,7 @@
   --color-text: #202124;
   --color-text-muted: #5f6368;
   --color-border: #dadce0;
+  --color-border-control: #70757a;
   --color-border-light: #f1f3f4;
   --color-bg: #ffffff;
   --color-bg-subtle: #f8f9fa;
@@ -273,5 +274,17 @@ kbd {
     overflow-x: auto;
     max-width: 100%;
     -webkit-overflow-scrolling: touch;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
   }
 }
