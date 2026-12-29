@@ -172,7 +172,7 @@
     "ring": "Adopt",
     "quadrant": "Languages & Frameworks",
     "isNew": "TRUE",
-    "description": "<p>All of my websites run on <strong><a href=\"https://astro.build/\">Astro</a></strong> now—I haven't even felt the need to reach for native React. I've migrated everything over from Framer, Lovable, Jinja, Quarto, Hugo, and more, and Astro handles it all cleanly.</p>"
+    "description": "<p>All of my websites run on <strong><a href=\"https://astro.build/\">Astro</a></strong> now—I haven't even felt the need to reach for native React. I've migrated everything over from Framer, Lovable, Jinja, Quarto, Hugo, and more. It handles thousands of pages per website effectively while consistently delivering top-tier <strong>Core Web Vitals</strong>.</p>"
   },
   {
     "name": "Model Context Protocol (MCP)",
