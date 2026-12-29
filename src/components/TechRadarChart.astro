@@ -1,10 +1,6 @@
 ---
-import type { RadarBlip } from '../lib/toolData';
-
-export interface IndexedRadarBlip extends RadarBlip {
-  index: number;
-  slug: string;
-}
+import type { IndexedRadarBlip } from '../lib/toolData';
+export type { IndexedRadarBlip };
 
 interface Props {
   blips: IndexedRadarBlip[];
@@ -16,10 +12,10 @@ const CX = 320;
 const CY = 320;
 
 const RINGS = [
-  { name: 'Adopt', inner: 0, outer: 105, fill: '#f8fafc' },
-  { name: 'Trial', inner: 105, outer: 170, fill: '#ffffff' },
-  { name: 'Assess', inner: 170, outer: 230, fill: '#f8fafc' },
-  { name: 'Hold', inner: 230, outer: 285, fill: '#ffffff' },
+  { name: 'Adopt', inner: 0, outer: 128, fill: '#f8fafc' },
+  { name: 'Trial', inner: 128, outer: 192, fill: '#ffffff' },
+  { name: 'Assess', inner: 192, outer: 246, fill: '#f8fafc' },
+  { name: 'Hold', inner: 246, outer: 296, fill: '#ffffff' },
 ] as const;
 
 const QUADRANTS: Record<
@@ -61,9 +57,9 @@ for (const blip of blips) {
   const deg = q.startDeg + padDeg + ((slot + 0.5) / count) * spanDeg;
   const rad = (deg * Math.PI) / 180;
 
-  const rMin = ring.inner === 0 ? 32 : ring.inner + 16;
+  const rMin = ring.inner === 0 ? 44 : ring.inner + 16;
   const rMax = ring.outer - 16;
-  const rFrac = count > 3 ? (slot % 2 === 0 ? 0.28 : 0.72) : 0.5;
+  const rFrac = count > 3 ? (slot % 2 === 0 ? 0.22 : 0.8) : 0.5;
   const r = rMin + rFrac * (rMax - rMin);
 
   placedBlips.push({
@@ -117,9 +113,9 @@ for (const blip of blips) {
 
       <!-- Ring labels -->
       {RINGS.map((ring) => {
-        const rMid = ring.inner === 0 ? 54 : (ring.inner + ring.outer) / 2;
+        const rMid = ring.inner === 0 ? 22 : (ring.inner + ring.outer) / 2;
         return (
-          <text x={CX + 6} y={CY - rMid} class="radar-ring-label">
+          <text x={CX} y={CY - rMid} text-anchor="middle" class="radar-ring-label">
             {ring.name.toUpperCase()}
           </text>
         );
@@ -148,10 +144,21 @@ for (const blip of blips) {
           aria-label={`${blip.index}. ${blip.name} — ${blip.ring} (${blip.quadrant})`}
         >
           <title>
-            {`${blip.index}. ${blip.name} (${blip.ring} · ${blip.quadrant}${blip.isNew === 'TRUE' ? ' · New' : ''})`}
+            {`${blip.index}. ${blip.name} (${blip.ring} · ${blip.quadrant}${blip.isNew === 'TRUE' ? ' · New' : blip.isNew === 'MOVED' ? ' · Moved' : ''})`}
           </title>
           {blip.isNew === 'TRUE' && (
             <circle cx={blip.x} cy={blip.y} r="14" fill="none" stroke={blip.color} stroke-width="1.75" />
+          )}
+          {blip.isNew === 'MOVED' && (
+            <circle
+              cx={blip.x}
+              cy={blip.y}
+              r="14"
+              fill="none"
+              stroke={blip.color}
+              stroke-width="1.75"
+              stroke-dasharray="3 2.5"
+            />
           )}
           <circle cx={blip.x} cy={blip.y} r="10.5" fill={blip.color} />
           <text x={blip.x} y={blip.y} text-anchor="middle" dominant-baseline="central" class="radar-blip-num">
@@ -170,6 +177,10 @@ for (const blip of blips) {
     <span class="legend-item">
       <span class="legend-dot legend-dot-new"></span>
       <span>New</span>
+    </span>
+    <span class="legend-item">
+      <span class="legend-dot legend-dot-moved"></span>
+      <span>Moved</span>
     </span>
     <span class="legend-hint">Select or Tab to any numbered blip to jump to its details below.</span>
   </div>
@@ -242,6 +253,10 @@ for (const blip of blips) {
     font-weight: 700;
     letter-spacing: 0.08em;
     fill: #475569;
+    paint-order: stroke;
+    stroke: #ffffff;
+    stroke-width: 4px;
+    stroke-linejoin: round;
   }
 
   .radar-quadrant-label {
@@ -251,7 +266,13 @@ for (const blip of blips) {
 
   .radar-blip {
     cursor: pointer;
+    text-decoration: none;
     transition: opacity 0.15s ease;
+  }
+
+  .radar-blip:hover,
+  .radar-blip:focus-visible {
+    text-decoration: none;
   }
 
   .radar-blip[data-dimmed='true'] {
@@ -272,6 +293,7 @@ for (const blip of blips) {
     font-size: 10px;
     font-weight: 700;
     fill: #ffffff;
+    text-decoration: none;
     pointer-events: none;
   }
 
@@ -304,6 +326,12 @@ for (const blip of blips) {
 
   .legend-dot-new {
     box-shadow: 0 0 0 2px #ffffff, 0 0 0 3.5px var(--color-primary);
+  }
+
+  .legend-dot-moved {
+    box-shadow: 0 0 0 2px #ffffff;
+    outline: 1.75px dashed var(--color-primary);
+    outline-offset: 2px;
   }
 
   .legend-hint {
@@ -348,5 +376,9 @@ for (const blip of blips) {
     });
   }
 
-  document.addEventListener('DOMContentLoaded', setupRadarFilter);
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', setupRadarFilter);
+  } else {
+    setupRadarFilter();
+  }
 </script>

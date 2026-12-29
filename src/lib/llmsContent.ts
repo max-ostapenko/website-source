@@ -3,12 +3,13 @@ import path from 'node:path';
 import { getCollection } from 'astro:content';
 import { isPublishedPost } from './contentFilters';
 import {
-  QUADRANT_ORDER,
+  RADAR_PIPELINE_ITEMS,
+  RADAR_REVIEW_CATEGORY,
   getContinent,
   getRegionPhase,
+  groupAndIndexRadarBlips,
   groupRegionsByContinent,
   loadGcpRegions,
-  loadRadarBlips,
   stripHtml,
 } from './toolData';
 
@@ -231,6 +232,54 @@ export async function buildIndex(): Promise<string> {
   return lines.join('\n');
 }
 
+export async function renderTechRadarMarkdown(): Promise<string> {
+  const { quadrantGroups, indexedBlips } = groupAndIndexRadarBlips();
+  const reviewPosts = (await getCollection('posts', isPublishedPost))
+    .filter((post) =>
+      (post.data.categories ?? []).some(
+        (cat) => cat.trim().toLowerCase().replace(/\s+/g, '-') === RADAR_REVIEW_CATEGORY,
+      ),
+    )
+    .sort((a, b) => new Date(b.data.date!).getTime() - new Date(a.data.date!).getTime());
+
+  const lines: string[] = [
+    '# Technology Radar',
+    '',
+    `> Personal technology radar tracking ${indexedBlips.length} tools, platforms, and methodologies.`,
+    '',
+    `URL: ${SITE}/learning/tech_radar/`,
+    '',
+  ];
+
+  if (reviewPosts.length > 0) {
+    lines.push('## Radar Reviews', '');
+    for (const post of reviewPosts) {
+      const dateStr = post.data.date ? `${new Date(post.data.date).toISOString().slice(0, 10)} — ` : '';
+      const desc = post.data.description ? `: ${post.data.description}` : '';
+      lines.push(`- ${dateStr}[${post.data.title}](${toUrl('posts', post.id)})${desc}`);
+    }
+    lines.push('');
+  }
+
+  lines.push(`## Radar Directory (${indexedBlips.length} Technologies)`, '');
+  for (const { quadrant, items } of quadrantGroups) {
+    lines.push(`### ${quadrant}`, '');
+    for (const b of items) {
+      const statusFlag = b.isNew === 'TRUE' ? ' [New]' : b.isNew === 'MOVED' ? ' [Moved]' : '';
+      lines.push(`- **${b.name}** (${b.ring}${statusFlag}): ${stripHtml(b.description)}`);
+    }
+    lines.push('');
+  }
+
+  lines.push('## Radar Focus & Pipeline', '');
+  for (const item of RADAR_PIPELINE_ITEMS) {
+    lines.push(`- ${item}`);
+  }
+  lines.push('');
+
+  return lines.join('\n').replace(/\n{3,}/g, '\n\n');
+}
+
 export async function buildFull(): Promise<string> {
   const { posts, projects, learning } = await loadCollections();
 
@@ -302,25 +351,28 @@ export async function buildFull(): Promise<string> {
   }
   sections.push('');
 
-  const blips = loadRadarBlips();
+  const { quadrantGroups, indexedBlips } = groupAndIndexRadarBlips();
   sections.push(
     '## Technology Radar',
     '',
     `URL: ${SITE}/learning/tech_radar/`,
     '',
-    `Personal technology radar tracking ${blips.length} tools, platforms, and methodologies.`,
+    `Personal technology radar tracking ${indexedBlips.length} tools, platforms, and methodologies.`,
     '',
   );
-  for (const quadrant of QUADRANT_ORDER) {
-    const qBlips = blips.filter((b) => b.quadrant === quadrant);
-    if (qBlips.length === 0) continue;
+  for (const { quadrant, items } of quadrantGroups) {
     sections.push(`### ${quadrant}`, '');
-    for (const b of qBlips) {
-      const newFlag = b.isNew === 'TRUE' ? ' [New]' : '';
-      sections.push(`- **${b.name}** (${b.ring}${newFlag}): ${stripHtml(b.description)}`);
+    for (const b of items) {
+      const statusFlag = b.isNew === 'TRUE' ? ' [New]' : b.isNew === 'MOVED' ? ' [Moved]' : '';
+      sections.push(`- **${b.name}** (${b.ring}${statusFlag}): ${stripHtml(b.description)}`);
     }
     sections.push('');
   }
+  sections.push('### Radar Focus & Pipeline', '');
+  for (const item of RADAR_PIPELINE_ITEMS) {
+    sections.push(`- ${item}`);
+  }
+  sections.push('');
 
   return sections.join('\n').replace(/\n{3,}/g, '\n\n');
 }

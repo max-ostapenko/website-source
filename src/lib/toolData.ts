@@ -71,13 +71,32 @@ export function formatVerifiedAt(ym?: string): string | null {
   return `${MONTH_NAMES[monthIdx]} ${year}`;
 }
 
+export type RadarQuadrant = (typeof QUADRANT_ORDER)[number];
+export type RadarRing = (typeof RING_ORDER)[number];
+export type RadarNewFlag = 'TRUE' | 'MOVED' | 'FALSE';
+
 export interface RadarBlip {
   name: string;
-  ring: string;
-  quadrant: string;
-  isNew: string;
+  ring: RadarRing;
+  quadrant: RadarQuadrant;
+  isNew: RadarNewFlag;
   description: string;
 }
+
+export interface IndexedRadarBlip extends RadarBlip {
+  index: number;
+  slug: string;
+}
+
+export const RADAR_REVIEW_CATEGORY = 'tech-radar';
+
+export const RADAR_PIPELINE_ITEMS = [
+  'SLI and SLO Engineering Practices',
+  'Continuous Deployment & Verification Pipelines (canary deployments & preview environments)',
+  'Domain Storytelling & Domain-Driven Design (DDD)',
+  'TypeScript',
+  'OpenAPI',
+] as const;
 
 export const CONTINENT_ORDER = [
   'Africa',
@@ -134,10 +153,86 @@ export function groupRegionsByContinent(
     .sort((a, b) => b.regions.length - a.regions.length || a.continent.localeCompare(b.continent));
 }
 
+export function slugifyBlip(name: string): string {
+  return name
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '');
+}
+
 export function loadRadarBlips(): RadarBlip[] {
   const filePath = path.resolve(process.cwd(), 'public/tech-radar/data.json');
-  const raw = fs.readFileSync(filePath, 'utf8');
-  return JSON.parse(raw) as RadarBlip[];
+  const raw = JSON.parse(fs.readFileSync(filePath, 'utf8'));
+  if (!Array.isArray(raw)) {
+    throw new Error('public/tech-radar/data.json must be an array of radar blips');
+  }
+  const validQuadrants = new Set<string>(QUADRANT_ORDER);
+  const validRings = new Set<string>(RING_ORDER);
+  const validFlags = new Set<string>(['TRUE', 'MOVED', 'FALSE']);
+
+  return raw.map((item, idx) => {
+    if (!item || typeof item !== 'object') {
+      throw new Error(`Invalid radar blip at index ${idx}: expected an object`);
+    }
+    const { name, ring, quadrant, isNew, description } = item as Record<string, unknown>;
+    if (typeof name !== 'string' || !name.trim()) {
+      throw new Error(`Invalid radar blip at index ${idx}: missing or empty name`);
+    }
+    if (typeof description !== 'string' || !description.trim()) {
+      throw new Error(`Invalid radar blip "${name}": missing or empty description`);
+    }
+    if (typeof quadrant !== 'string' || !validQuadrants.has(quadrant)) {
+      throw new Error(`Invalid quadrant "${String(quadrant)}" on radar blip "${name}"`);
+    }
+    if (typeof ring !== 'string' || !validRings.has(ring)) {
+      throw new Error(`Invalid ring "${String(ring)}" on radar blip "${name}"`);
+    }
+    if (typeof isNew !== 'string' || !validFlags.has(isNew)) {
+      throw new Error(`Invalid isNew flag "${String(isNew)}" on radar blip "${name}"`);
+    }
+    return {
+      name,
+      ring: ring as RadarRing,
+      quadrant: quadrant as RadarQuadrant,
+      isNew: isNew as RadarNewFlag,
+      description,
+    };
+  });
+}
+
+export function groupAndIndexRadarBlips(rawBlips: RadarBlip[] = loadRadarBlips()): {
+  quadrantGroups: { quadrant: RadarQuadrant; items: IndexedRadarBlip[] }[];
+  indexedBlips: IndexedRadarBlip[];
+} {
+  const seenSlugs = new Set<string>();
+  let nextIndex = 1;
+  const quadrantGroups = QUADRANT_ORDER.map((quadrant) => {
+    const items: IndexedRadarBlip[] = rawBlips
+      .filter((b) => b.quadrant === quadrant)
+      .sort(
+        (a, b) =>
+          RING_ORDER.indexOf(a.ring) - RING_ORDER.indexOf(b.ring) ||
+          a.name.localeCompare(b.name),
+      )
+      .map((b) => {
+        const slug = slugifyBlip(b.name);
+        if (seenSlugs.has(slug)) {
+          throw new Error(`Duplicate radar blip slug "${slug}" generated for "${b.name}"`);
+        }
+        seenSlugs.add(slug);
+        return {
+          ...b,
+          index: nextIndex++,
+          slug,
+        };
+      });
+    return { quadrant, items };
+  }).filter((g) => g.items.length > 0);
+
+  return {
+    quadrantGroups,
+    indexedBlips: quadrantGroups.flatMap((g) => g.items),
+  };
 }
 
 export function sanitizeBlipHtml(html: string): string {
