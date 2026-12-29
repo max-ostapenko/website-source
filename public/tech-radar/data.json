@@ -151,7 +151,7 @@
     "ring": "Trial",
     "quadrant": "Platforms",
     "isNew": "TRUE",
-    "description": "<p><strong><a href=\"https://posthog.com/\">PostHog</a></strong> caught my attention first for its agentic tooling coverage, and second for the richness of product metadata it surfaces. It's a strong fit for modern, agent-assisted product analytics.</p>"
+    "description": "<p><strong><a href=\"https://posthog.com/\">PostHog</a></strong> caught my attention first for its agentic tooling coverage—including <strong>agent and MCP analytics</strong>—and second for the richness of product and marketing metadata it surfaces. It's a strong fit for modern, agent-assisted product analytics.</p>"
   },
   {
     "name": "Contextual Alerting",
@@ -172,7 +172,7 @@
     "ring": "Trial",
     "quadrant": "Techniques",
     "isNew": "TRUE",
-    "description": "<p>Collecting product telemetry, analytics, and internal business context—and exposing them through targeted interfaces that agents can connect to based on their needs. That turns raw signals into active inputs for prioritization and feature lifecycle decisions rather than static dashboards, paired with <strong><a href=\"https://posthog.com/\">PostHog</a></strong> in my stack.</p>"
+    "description": "<p>Collecting product telemetry, <strong>marketing data</strong>, <strong>agent and MCP telemetry</strong>, and internal business context—and exposing them through targeted interfaces that agents can connect to based on their needs. That turns raw signals into active inputs for prioritization and feature lifecycle decisions rather than static dashboards, paired with <strong><a href=\"https://posthog.com/\">PostHog</a></strong> in my stack.</p>"
   },
   {
     "name": "Antigravity",
