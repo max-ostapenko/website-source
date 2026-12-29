@@ -168,11 +168,11 @@
     "description": "<p>Running two parallel tracks of development—human UI and machine interfaces—recognizing where their use cases overlap and where they diverge. That covers machine-readable APIs, <strong>llms.txt</strong> and Markdown route mirrors, OAuth-backed <strong>MCP</strong> servers, and customer-facing agent plugins so AI tools can discover, authenticate, and integrate directly without scraping HTML.</p>"
   },
   {
-    "name": "Agent-Ready Data",
+    "name": "Context Engineering",
     "ring": "Trial",
     "quadrant": "Techniques",
     "isNew": "TRUE",
-    "description": "<p>Collecting, storing, packaging, and exposing data—whether business metrics, marketing and conversion data, projects, or personal archives—through accessible interfaces agents can query. Feeding rich, structured data to goal-driven agents unlocks far more valuable insights and real outcomes, paired with <strong><a href=\"https://posthog.com/\">PostHog</a></strong> where product analytics applies.</p>"
+    "description": "<p>Collecting, storing, packaging, and exposing data and knowledge—whether business metrics, marketing and conversion data, projects, or personal archives—through accessible interfaces agents can query. Feeding the right structured context to goal-driven agents unlocks far more valuable insights and real outcomes, paired with <strong><a href=\"https://posthog.com/\">PostHog</a></strong> where product analytics applies.</p>"
   },
   {
     "name": "Antigravity",
