@@ -154,11 +154,11 @@
     "description": "<p><strong><a href=\"https://posthog.com/\">PostHog</a></strong> caught my attention first for its agentic tooling coverage, and second for the richness of product metadata it surfaces. It's a strong fit for modern, agent-assisted product analytics.</p>"
   },
   {
-    "name": "Google Cloud Logging & Monitoring",
+    "name": "On-Call as Code",
     "ring": "Trial",
-    "quadrant": "Platforms",
+    "quadrant": "Techniques",
     "isNew": "TRUE",
-    "description": "<p>Managing observability declaratively with <strong><a href=\"https://cloud.google.com/logging\">Cloud Logging</a></strong> and <strong><a href=\"https://cloud.google.com/monitoring\">Cloud Monitoring</a></strong>—tuning logs to match Terraform-defined filters and embedding minimal required context directly in alert descriptions so an on-call agent can triage open alerts with <strong>gcloud</strong> or MCP without intermediaries. Best suited for Google Cloud–native stacks.</p>"
+    "description": "<p>Defining alert filters, tuning logs to match them, and embedding minimal required runbook context directly in alert descriptions so an on-call agent can triage open alerts via CLI or MCP with no intermediaries. In my stack I implement this natively with <strong><a href=\"https://cloud.google.com/logging\">Google Cloud Logging</a></strong>, <strong><a href=\"https://cloud.google.com/monitoring\">Cloud Monitoring</a></strong>, Terraform, and <strong>gcloud</strong>—but the technique applies to any observability platform.</p>"
   },
   {
     "name": "Antigravity",
