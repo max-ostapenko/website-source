@@ -161,6 +161,13 @@
     "description": "<p>Covering infrastructure with modularized monitors that carry their own actionable context: what is being checked, its perimeter, the services it touches, how to start diagnosing it, and links to relevant agent skills. That lets an on-call agent triage open alerts directly via CLI or MCP with no intermediaries. In my stack I implement this with <strong><a href=\"https://cloud.google.com/logging\">Google Cloud Logging</a></strong>, <strong><a href=\"https://cloud.google.com/monitoring\">Cloud Monitoring</a></strong>, <strong>Terraform</strong>, and <strong>gcloud</strong>.</p>"
   },
   {
+    "name": "Agent-Ready Interfaces",
+    "ring": "Trial",
+    "quadrant": "Techniques",
+    "isNew": "TRUE",
+    "description": "<p>Designing products and sites for agents alongside humans: machine-readable APIs, <strong>llms.txt</strong> and Markdown route mirrors, OAuth-backed <strong>MCP</strong> servers, and customer-facing agent plugins so AI tools can discover, authenticate, and integrate directly without scraping HTML.</p>"
+  },
+  {
     "name": "Antigravity",
     "ring": "Adopt",
     "quadrant": "Tools",
