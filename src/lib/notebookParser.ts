@@ -183,7 +183,7 @@ export function parseNotebook(filePath: string, targetCellId?: string): ParsedNo
           tags,
           type: 'markdown',
           source: sourceLines,
-          htmlContent: html,
+          htmlContent: sanitizeNotebookHtml(html),
         });
       } else if (cell.cell_type === 'code') {
         const outputs: NotebookCellOutput[] = [];
@@ -205,16 +205,21 @@ export function parseNotebook(filePath: string, targetCellId?: string): ParsedNo
                   : out.data['text/html'];
                 outputs.push({ type: 'html', content: sanitizeNotebookHtml(html) });
               } else if (out.data?.['image/png']) {
-                const b64 = Array.isArray(out.data['image/png'])
+                const rawB64 = Array.isArray(out.data['image/png'])
                   ? out.data['image/png'].join('')
-                  : out.data['image/png'];
+                  : String(out.data['image/png']);
+                const cleanB64 = rawB64.replace(/\s+/g, '');
+                if (!/^[A-Za-z0-9+/]+={0,2}$/.test(cleanB64)) {
+                  console.warn(`Skipping invalid base64 PNG output in cell ${cellId || '(unnamed)'}`);
+                  continue;
+                }
                 const safeAltId = String(cellId).replace(/[^a-zA-Z0-9_-]/g, '');
                 const altText = safeAltId
                   ? `Notebook cell ${safeAltId} chart output`
                   : 'Notebook cell chart output';
                 outputs.push({
                   type: 'image',
-                  content: `<img src="data:image/png;base64,${b64}" alt="${altText}" loading="lazy" decoding="async" style="max-width:100%; border-radius: 8px; margin: 0.5rem 0;" />`,
+                  content: `<img src="data:image/png;base64,${cleanB64}" alt="${altText}" loading="lazy" decoding="async" style="max-width:100%; border-radius: 8px; margin: 0.5rem 0;" />`,
                 });
               } else if (out.data?.['text/plain']) {
                 const text = Array.isArray(out.data['text/plain'])

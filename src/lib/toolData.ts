@@ -140,22 +140,46 @@ export function loadRadarBlips(): RadarBlip[] {
   return JSON.parse(raw) as RadarBlip[];
 }
 
+function escapeHtmlAttr(value: string): string {
+  return value
+    .replace(/&/g, '&amp;')
+    .replace(/"/g, '&quot;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;');
+}
+
 export function sanitizeBlipHtml(html: string): string {
-  return html.replace(/<\/?([a-zA-Z][a-zA-Z0-9]*)\b([^>]*)>/g, (full, tag: string, attrs: string) => {
-    const lower = tag.toLowerCase();
-    const isClose = full.startsWith('</');
-    if (lower === 'p' || lower === 'strong' || lower === 'em') {
-      return isClose ? `</${lower}>` : `<${lower}>`;
-    }
-    if (lower === 'a') {
-      if (isClose) return '</a>';
-      const hrefMatch = attrs.match(/\bhref\s*=\s*(?:"(https?:\/\/[^"]+)"|'(https?:\/\/[^']+)')/i);
-      const href = hrefMatch?.[1] || hrefMatch?.[2];
-      if (!href) return '';
-      return `<a href="${href}" target="_blank" rel="noopener noreferrer">`;
-    }
-    return '';
-  });
+  const sanitizePass = (input: string) =>
+    input.replace(/<\/?([a-zA-Z][a-zA-Z0-9]*)\b([^>]*)>/g, (full, tag: string, attrs: string) => {
+      const lower = tag.toLowerCase();
+      const isClose = full.startsWith('</');
+      if (lower === 'p' || lower === 'strong' || lower === 'em') {
+        return isClose ? `</${lower}>` : `<${lower}>`;
+      }
+      if (lower === 'a') {
+        if (isClose) return '</a>';
+        const hrefMatch = attrs.match(/\bhref\s*=\s*(?:"([^"]+)"|'([^']+)')/i);
+        const rawHref = hrefMatch?.[1] || hrefMatch?.[2];
+        if (!rawHref) return '';
+        let parsed: URL;
+        try {
+          parsed = new URL(rawHref);
+        } catch {
+          return '';
+        }
+        if (parsed.protocol !== 'https:' && parsed.protocol !== 'http:') return '';
+        return `<a href="${escapeHtmlAttr(parsed.href)}" target="_blank" rel="noopener noreferrer">`;
+      }
+      return '';
+    });
+
+  let current = html;
+  for (let pass = 0; pass < 5; pass += 1) {
+    const next = sanitizePass(current);
+    if (next === current) break;
+    current = next;
+  }
+  return current;
 }
 
 export function stripHtml(html: string): string {
