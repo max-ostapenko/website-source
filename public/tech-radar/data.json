@@ -154,7 +154,7 @@
     "description": "<p><strong><a href=\"https://posthog.com/\">PostHog</a></strong> caught my attention first for its agentic tooling coverage, and second for the richness of product metadata it surfaces. It's a strong fit for modern, agent-assisted product analytics.</p>"
   },
   {
-    "name": "On-Call as Code",
+    "name": "Actionable Monitoring Context",
     "ring": "Trial",
     "quadrant": "Techniques",
     "isNew": "TRUE",
