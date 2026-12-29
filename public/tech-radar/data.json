@@ -3,7 +3,7 @@
     "name": "Path-to-production mapping",
     "ring": "Adopt",
     "quadrant": "Techniques",
-    "isNew": "TRUE",
+    "isNew": "FALSE",
     "description": "<p>This is basically getting everyone in a room and drawing out how your code actually gets to production. It's eye-opening to see all the bottlenecks and 'wait, we do THAT?' moments that come up. Similar to value-stream mapping but focused on the software journey.</p>"
   },
   {
@@ -24,7 +24,7 @@
     "name": "Team cognitive load",
     "ring": "Assess",
     "quadrant": "Techniques",
-    "isNew": "TRUE",
+    "isNew": "FALSE",
     "description": "<p>Conway's Law is real - your team structure becomes your architecture whether you like it or not. I've been exploring how to measure if teams are overwhelmed or if they can actually focus on delivering value. The <a href=\"https://teamtopologies.com/\">Team Topologies</a> book has some great ideas on this.</p>"
   },
   {
@@ -39,7 +39,7 @@
     "ring": "Adopt",
     "quadrant": "Techniques",
     "isNew": "FALSE",
-    "description": "<p>Working with Python and Node.js across multiple projects is still a nightmare - get comfortable with virtual environments. <strong><a href=\"https://github.com/pyenv/pyenv\">PyENV</a></strong> and <strong><a href=\"https://github.com/nvm-sh/nvm\">NVM</a></strong> are lifesavers for switching between versions.</p><p>I can't imagine working without Python's <strong><a href=\"https://docs.python.org/3/library/venv.html\">venv</a></strong> anymore - no more dependency conflicts between projects. Same goes for <strong><a href=\"https://docs.npmjs.com/cli/v7/configuring-npm/folders#node_modules\">node_modules</a></strong> keeping everything isolated.</p><p><strong><a href=\"https://pip.pypa.io/en/stable/\">pip</a></strong> and <strong><a href=\"https://www.npmjs.com/\">npm</a></strong> help to avoid frustration in package management.</p>"
+    "description": "<p>Working with Python and Node.js across multiple projects is still a nightmare without isolation. <strong><a href=\"https://github.com/pyenv/pyenv\">PyENV</a></strong> and <strong><a href=\"https://github.com/nvm-sh/nvm\">NVM</a></strong> keep runtime versions sane across repos.</p><p>For Python, <strong><a href=\"https://docs.astral.sh/uv/\">uv</a></strong> and <strong><a href=\"https://docs.python.org/3/library/venv.html\">venv</a></strong> eliminate dependency conflicts, while <strong><a href=\"https://docs.npmjs.com/cli/v7/configuring-npm/folders#node_modules\">node_modules</a></strong> and <strong><a href=\"https://www.npmjs.com/\">npm</a></strong> keep Node projects cleanly separated.</p>"
   },
   {
     "name": "GitHub Workflows",
@@ -56,18 +56,18 @@
     "description": "<p>Git is just essential. Being able to experiment, roll back changes, and collaborate without stepping on each other's toes is fundamental to how we work. Doesn't matter if you are working solo or in a team, writing a code or a book. Git helps keep everything organized.</p>"
   },
   {
-    "name": "Coding Copilot",
+    "name": "AI Coding Agents",
     "ring": "Adopt",
     "quadrant": "Tools",
-    "isNew": "FALSE",
-    "description": "<p>AI coding assistants like GitHub Copilot have become part of our daily workflow. They're great for boilerplate code and suggesting patterns you might not think of. The context awareness when integrated into your IDE and GitHub makes them genuinely helpful.</p>"
+    "isNew": "TRUE",
+    "description": "<p>I started using coding agents for multi-repo edits in 2025. In early 2026 I built out the shared context and skills my tasks needed while waiting for agents to align on standards. By the end of 2026, I've been abstracting this into agents as code—delegating entire goals rather than just closing individual tasks.</p>"
   },
   {
     "name": "VS Code",
-    "ring": "Adopt",
+    "ring": "Hold",
     "quadrant": "Tools",
-    "isNew": "FALSE",
-    "description": "<p>VS Code just works. It's fast, customizable, and has extensions for everything. I've tried other editors, but today it's just a default due to its simplicity and how well it integrates with my workflow.</p>"
+    "isNew": "TRUE",
+    "description": "<p>In spring 2026 I moved away from VS Code with GitHub Copilot because of GitHub's quota restrictions. It was a great default for years, but my daily editor workflow has shifted to Antigravity.</p>"
   },
   {
     "name": "GitHub",
@@ -80,22 +80,22 @@
     "name": "Google Cloud Run",
     "ring": "Adopt",
     "quadrant": "Platforms",
-    "isNew": "TRUE",
+    "isNew": "FALSE",
     "description": "<p>Cloud Run is perfect when you just want to deploy something without thinking about servers. Container goes in, working app comes out, and it scales automatically. No infrastructure headaches.</p>"
   },
   {
     "name": "Figma",
-    "ring": "Trial",
+    "ring": "Hold",
     "quadrant": "Tools",
     "isNew": "TRUE",
-    "description": "<p>I'm exploring Figma for design work and collaboration. The real-time collaboration is impressive, and it's nice having everything in the browser. Still learning how to create and beautiful mockups.</p>"
+    "description": "<p>I've dropped Figma along with many other point SaaS tools in favor of brainstorming and delegating design and UI goals directly to coding agents.</p>"
   },
   {
     "name": "Terraform",
     "ring": "Adopt",
     "quadrant": "Tools",
     "isNew": "FALSE",
-    "description": "<p>Terraform is my go-to for infrastructure as code. Writing declarative configurations to manage cloud resources is a game changer. It makes infrastructure predictable and repeatable.</p>"
+    "description": "<p>Terraform—and more broadly Everything as Code (XaC)—is how I prefer to operate. I've largely stopped using SaaS UIs in favor of APIs paired with agents across everything from cloud infrastructure and GitHub to Gmail, finance, and hardware.</p>"
   },
   {
     "name": "Kubernetes",
@@ -124,5 +124,54 @@
     "quadrant": "Platforms",
     "isNew": "FALSE",
     "description": "<p>Azure has some great services, but I've always found it a bit clunky compared to other clouds. It has its place, but I see most of the work happening elsewhere in my domains. It's better to focus on the platforms that really fit our needs.</p>"
+  },
+  {
+    "name": "Agent Skills & CLI-First Workflows",
+    "ring": "Adopt",
+    "quadrant": "Techniques",
+    "isNew": "TRUE",
+    "description": "<p>Packaging repeatable workflows as portable <strong>SKILL.md</strong> instructions and global <strong>AGENTS.md</strong> rules lets the same operational knowledge work across Antigravity and Claude Code. Pairing skills with a CLI-first approach (using <strong>gcloud</strong>, <strong>gh</strong>, <strong>bq</strong>, and <strong>psql</strong> directly) stays fast and avoids context bloat from huge tool schemas.</p>"
+  },
+  {
+    "name": "Automated Dependency Cooldowns",
+    "ring": "Trial",
+    "quadrant": "Techniques",
+    "isNew": "TRUE",
+    "description": "<p>Grouping Dependabot updates with supply-chain cooldown windows and automated merge workflows cuts maintenance noise while giving the ecosystem time to catch compromised releases. It's a practical balance between staying current and not blindly auto-merging brand-new packages.</p>"
+  },
+  {
+    "name": "PostHog",
+    "ring": "Trial",
+    "quadrant": "Platforms",
+    "isNew": "TRUE",
+    "description": "<p><strong><a href=\"https://posthog.com/\">PostHog</a></strong> caught my attention first for its agentic tooling coverage, and second for the richness of product metadata it surfaces. It's a strong fit for modern, agent-assisted product analytics.</p>"
+  },
+  {
+    "name": "Antigravity",
+    "ring": "Adopt",
+    "quadrant": "Tools",
+    "isNew": "TRUE",
+    "description": "<p>I switched from VS Code and Copilot to <strong><a href=\"https://antigravity.google/\">Antigravity</a></strong> IDE in spring 2026 after hitting GitHub's quota limits. It was a complicated transition at first, but by the end of 2026 I'm very satisfied and have moved onto the Antigravity apps across both desktop and Android.</p>"
+  },
+  {
+    "name": "Node.js",
+    "ring": "Adopt",
+    "quadrant": "Languages & Frameworks",
+    "isNew": "TRUE",
+    "description": "<p>This has been the year of <strong><a href=\"https://nodejs.org/\">Node.js</a></strong> across my projects as I've been using less and less Python. While there's plenty of hype around rewriting tooling in Go or Rust, I haven't seen many cases where it would deliver meaningful impact for my work compared to sticking with Node.js.</p>"
+  },
+  {
+    "name": "Astro",
+    "ring": "Adopt",
+    "quadrant": "Languages & Frameworks",
+    "isNew": "TRUE",
+    "description": "<p>All of my websites run on <strong><a href=\"https://astro.build/\">Astro</a></strong> now—I haven't even felt the need to reach for native React. I've migrated everything over from Framer, Lovable, Jinja, Quarto, Hugo, and more, and Astro handles it all cleanly.</p>"
+  },
+  {
+    "name": "Model Context Protocol (MCP)",
+    "ring": "Adopt",
+    "quadrant": "Languages & Frameworks",
+    "isNew": "TRUE",
+    "description": "<p><strong><a href=\"https://modelcontextprotocol.io/\">MCP</a></strong> is my go-to fallback whenever a CLI isn't an option. A native CLI always comes first for programmability and scalability—because in MCP, every interaction costs tokens—but when no CLI exists, MCP bridges the gap.</p>"
   }
 ]
