@@ -100,9 +100,20 @@ const directUrl = `https://cal.com/${calLink}`;
 </style>
 
 <script is:inline define:vars={{ calLink, brandColor }}>
-  function markCalBlocked() {
+  var calBlockedReported = false;
+  function markCalBlocked(reason) {
     var wrapper = document.getElementById("cal-embed-wrapper");
     if (wrapper) wrapper.classList.add("cal-blocked");
+    if (!calBlockedReported) {
+      calBlockedReported = true;
+      if (window.posthog && typeof window.posthog.capture === "function") {
+        window.posthog.capture("booking_embed_blocked", {
+          reason: reason,
+          cal_link: calLink,
+          page_path: window.location.pathname
+        });
+      }
+    }
   }
 
   (function(C, A, L) {
@@ -118,7 +129,9 @@ const directUrl = `https://cal.com/${calLink}`;
         cal.q = cal.q || [];
         const s = d.createElement("script");
         s.src = A;
-        s.onerror = markCalBlocked;
+        s.onerror = function() {
+          markCalBlocked("script_error");
+        };
         d.head.appendChild(s);
         cal.loaded = true;
       }
@@ -181,7 +194,7 @@ const directUrl = `https://cal.com/${calLink}`;
   setTimeout(function() {
     var inline = document.getElementById("my-cal-inline");
     if (inline && !inline.querySelector("iframe")) {
-      markCalBlocked();
+      markCalBlocked("iframe_timeout");
     }
   }, 6000);
 </script>

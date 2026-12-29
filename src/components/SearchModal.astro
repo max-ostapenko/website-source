@@ -137,17 +137,44 @@
     padding: 2rem 0;
   }
 
+  :global(.pagefind-result-count) {
+    font-size: 0.8rem;
+    color: var(--color-text-muted);
+    margin: 0 0 0.5rem 0;
+    padding-bottom: 0.5rem;
+    border-bottom: 1px solid var(--color-border-light);
+  }
+
   :global(.pagefind-result-item) {
     padding: 0.75rem 0;
     border-bottom: 1px solid var(--color-border-light);
   }
 
+  :global(.pagefind-result-header) {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.75rem;
+    margin-bottom: 0.25rem;
+  }
+
   :global(.pagefind-result-title) {
     font-weight: 600;
     font-size: 1.05rem;
-    margin-bottom: 0.25rem;
-    display: block;
     color: var(--color-accent);
+  }
+
+  :global(.pagefind-result-badge) {
+    flex-shrink: 0;
+    font-size: 0.72rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    color: var(--color-primary);
+    background-color: var(--color-bg-subtle);
+    border: 1px solid var(--color-border-light);
+    border-radius: var(--radius-sm);
+    padding: 0.1rem 0.45rem;
   }
 
   :global(.pagefind-result-title:focus-visible) {
@@ -178,8 +205,8 @@
   async function loadPagefind() {
     if (pagefindInstance) return pagefindInstance;
     try {
-      const dynamicImport = new Function('url', 'return import(url)');
-      const pf = await dynamicImport('/pagefind/pagefind.js');
+      const pagefindPath = '/pagefind/pagefind.js';
+      const pf = await import(/* @vite-ignore */ pagefindPath);
       if (pf && typeof pf.init === 'function') {
         await pf.init();
       }
@@ -251,12 +278,26 @@
       if (focusables.length === 0) return;
       const first = focusables[0];
       const last = focusables[focusables.length - 1];
+      if (!dialog.contains(document.activeElement)) {
+        e.preventDefault();
+        (e.shiftKey ? last : first).focus();
+        return;
+      }
       if (e.shiftKey && document.activeElement === first) {
         e.preventDefault();
         last.focus();
       } else if (!e.shiftKey && document.activeElement === last) {
         e.preventDefault();
         first.focus();
+      }
+      return;
+    }
+
+    if (isOpen && e.key === 'Enter' && document.activeElement === input) {
+      const firstLink = resultsDiv?.querySelector<HTMLAnchorElement>('.pagefind-result-title');
+      if (firstLink) {
+        e.preventDefault();
+        firstLink.click();
       }
       return;
     }
@@ -327,30 +368,53 @@
       return;
     }
 
+    const total = search.results.length;
     const topResults = search.results.slice(0, 8);
     const items = await Promise.all(topResults.map((res: any) => res.data()));
     if (seq !== searchSeq) return;
 
+    function getSectionLabel(url: string) {
+      if (url.startsWith('/posts/')) return 'Article';
+      if (url.startsWith('/projects/')) return 'Project';
+      if (url.startsWith('/learning/')) return 'Learning';
+      return 'Page';
+    }
+
     resultsDiv.innerHTML = '';
+    const countEl = document.createElement('p');
+    countEl.className = 'pagefind-result-count';
+    countEl.textContent = `Showing ${items.length} of ${total} result${total === 1 ? '' : 's'}`;
+    resultsDiv.appendChild(countEl);
+
     for (const data of items) {
       const item = document.createElement('div');
       item.className = 'pagefind-result-item';
+
+      const header = document.createElement('div');
+      header.className = 'pagefind-result-header';
 
       const link = document.createElement('a');
       link.href = data.url;
       link.className = 'pagefind-result-title';
       link.textContent = data.meta?.title || data.url;
 
+      const badge = document.createElement('span');
+      badge.className = 'pagefind-result-badge';
+      badge.textContent = getSectionLabel(data.url || '');
+
+      header.appendChild(link);
+      header.appendChild(badge);
+
       const excerpt = document.createElement('p');
       excerpt.className = 'pagefind-result-excerpt';
       excerpt.innerHTML = data.excerpt || '';
 
-      item.appendChild(link);
+      item.appendChild(header);
       item.appendChild(excerpt);
       resultsDiv.appendChild(item);
     }
 
-    setStatus(`${items.length} result${items.length === 1 ? '' : 's'} found.`);
+    setStatus(`${total} result${total === 1 ? '' : 's'} found.`);
   }
 
   input?.addEventListener('input', (e) => {
