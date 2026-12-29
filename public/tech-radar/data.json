@@ -119,13 +119,6 @@
     "description": "<p>Service Level Agreements (SLAs) are crucial for defining expectations with stakeholders. They help clarify what 'good enough' means and set the right priorities for teams.</p>"
   },
   {
-    "name": "Azure Cloud",
-    "ring": "Hold",
-    "quadrant": "Platforms",
-    "isNew": "FALSE",
-    "description": "<p>Azure has some great services, but I've always found it a bit clunky compared to other clouds. It has its place, but I see most of the work happening elsewhere in my domains. It's better to focus on the platforms that really fit our needs.</p>"
-  },
-  {
     "name": "Agent Skills & CLI-First Workflows",
     "ring": "Adopt",
     "quadrant": "Techniques",
@@ -140,7 +133,7 @@
     "description": "<p>Grouping Dependabot updates with supply-chain cooldown windows and automated merge workflows cuts maintenance noise while giving the ecosystem time to catch compromised releases. It's a practical balance between staying current and not blindly auto-merging brand-new packages.</p>"
   },
   {
-    "name": "Trustless Governance as Code",
+    "name": "Zero-Trust Security & Compliance as Code",
     "ring": "Trial",
     "quadrant": "Techniques",
     "isNew": "TRUE",
