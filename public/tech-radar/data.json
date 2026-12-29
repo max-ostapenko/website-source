@@ -144,7 +144,7 @@
     "ring": "Trial",
     "quadrant": "Techniques",
     "isNew": "TRUE",
-    "description": "<p>Going beyond compliance as code: policies are described and signed in code, and most evidence is programmatically accessible. Whether for <strong>SOC 2 Type II</strong>, <strong>GDPR</strong>, or another framework, it lets us continuously verify compliance in the process—validating all infrastructure and subsequent agent work against those policies rather than just documenting them.</p>"
+    "description": "<p>Going beyond compliance as code: policies are described and signed in code, and most evidence is programmatically accessible. Whether for <strong>SOC 2 Type II</strong>, <strong>GDPR</strong>, <strong>ISO</strong>, or another framework, it lets us continuously verify compliance in the process—validating all infrastructure and subsequent agent work against those policies rather than just documenting them.</p>"
   },
   {
     "name": "PostHog",
