@@ -140,11 +140,11 @@
     "description": "<p>Applying Zero Trust principles in code—replacing static keys with federated identity and short-lived impersonated credentials. Every secret is one more thing to rotate, so the fewer secrets exist, the better.</p>"
   },
   {
-    "name": "Compliance as Code",
+    "name": "Programmatic Compliance",
     "ring": "Trial",
     "quadrant": "Techniques",
     "isNew": "TRUE",
-    "description": "<p>Managing security policies and SOC 2 evidence directly in Git, where pull request reviews act as the approval gate and CI validates consistency before syncing back to the compliance platform.</p>"
+    "description": "<p>Going beyond compliance as code: policies are described and signed in code, and most evidence is programmatically accessible. That lets us continuously verify <strong>SOC 2 Type II</strong> compliance in the process—testing that policies are actually applied rather than just written down.</p>"
   },
   {
     "name": "PostHog",
