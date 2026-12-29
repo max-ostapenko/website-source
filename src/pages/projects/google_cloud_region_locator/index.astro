@@ -21,6 +21,7 @@ const related = await getRelated({
   description="Interactive map showing Google Cloud data centers across the globe"
   image="/images/projects/google_cloud_region_locator/preview.png"
 >
+  <link slot="head" rel="preconnect" href="https://server.arcgisonline.com" crossorigin />
   <JsonLd
     slot="head"
     data={[

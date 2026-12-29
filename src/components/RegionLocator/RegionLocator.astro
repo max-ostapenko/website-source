@@ -127,7 +127,7 @@ const sortedRegions = continentGroups.flatMap((g) => g.regions);
                   <span class="continent-title-text">{continent} ({groupRegions.length})</span>
                   <span class="continent-toggle" aria-hidden="true">▶</span>
                 </button>
-                <div id={listId} class="continent-regions">
+                <div id={listId} class="continent-regions" inert>
                   <div class="continent-regions-inner">
                     {groupRegions.map((region) => {
                       const phase = getRegionPhase(region);
@@ -405,9 +405,6 @@ const sortedRegions = continentGroups.flatMap((g) => g.regions);
   set:html={JSON.stringify(regions).replace(/</g, '\\u003c')}
 />
 
-<!-- Preconnect to map tile server -->
-<link rel="preconnect" href="https://server.arcgisonline.com" crossorigin />
-
 <style>
   .sr-only {
     position: absolute;
@@ -457,7 +454,7 @@ const sortedRegions = continentGroups.flatMap((g) => g.regions);
   .toolbar-search-input {
     width: 100%;
     padding: 0.42rem 0.7rem;
-    border: 1px solid var(--color-border);
+    border: 1px solid var(--color-border-control);
     border-radius: var(--radius-sm);
     font-size: 0.88rem;
     color: var(--color-text);
@@ -466,7 +463,7 @@ const sortedRegions = continentGroups.flatMap((g) => g.regions);
 
   .toolbar-select {
     padding: 0.42rem 0.65rem;
-    border: 1px solid var(--color-border);
+    border: 1px solid var(--color-border-control);
     border-radius: var(--radius-sm);
     font-size: 0.86rem;
     color: var(--color-text);
@@ -506,7 +503,6 @@ const sortedRegions = continentGroups.flatMap((g) => g.regions);
     display: inline-flex;
     border: 1px solid var(--color-border);
     border-radius: var(--radius-sm);
-    overflow: hidden;
     background: #ffffff;
     margin-left: auto;
     flex-shrink: 0;
@@ -524,8 +520,21 @@ const sortedRegions = continentGroups.flatMap((g) => g.regions);
     transition: var(--transition);
   }
 
+  .view-tab:first-child {
+    border-radius: var(--radius-sm) 0 0 var(--radius-sm);
+  }
+
   .view-tab:last-child {
     border-right: none;
+    border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+  }
+
+  .view-tab:focus-visible,
+  .map-btn:focus-visible {
+    position: relative;
+    z-index: 2;
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
   }
 
   .view-tab:hover {
@@ -562,7 +571,7 @@ const sortedRegions = continentGroups.flatMap((g) => g.regions);
     gap: 5px;
     padding: 3px 9px;
     min-height: 26px;
-    border: 1px solid var(--color-border);
+    border: 1px solid var(--color-border-control);
     border-radius: 999px;
     background: #ffffff;
     color: var(--color-text);
@@ -575,7 +584,7 @@ const sortedRegions = continentGroups.flatMap((g) => g.regions);
 
   .filter-chip:hover {
     background-color: var(--color-border-light);
-    border-color: #bdc1c6;
+    border-color: var(--color-text-muted);
   }
 
   .filter-chip[aria-pressed='true'] {
@@ -691,7 +700,10 @@ const sortedRegions = continentGroups.flatMap((g) => g.regions);
   .leaflet-map-canvas {
     height: 100%;
     width: 100%;
-    z-index: 1;
+  }
+
+  :global(.leaflet-popup-pane) {
+    z-index: 1001;
   }
 
   :global(.muted-satellite-tiles) {
@@ -700,10 +712,6 @@ const sortedRegions = continentGroups.flatMap((g) => g.regions);
 
   :global(.muted-street-tiles) {
     filter: saturate(0.2) contrast(0.95);
-  }
-
-  :global(.leaflet-overlay-pane svg path.leaflet-interactive) {
-    filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.55));
   }
 
   :global(.map-fallback-notice) {
@@ -764,7 +772,7 @@ const sortedRegions = continentGroups.flatMap((g) => g.regions);
 
   .map-legend-select {
     padding: 2px 6px;
-    border: 1px solid var(--color-border);
+    border: 1px solid var(--color-border-control);
     border-radius: var(--radius-sm);
     background: #ffffff;
     color: #202124;
@@ -806,7 +814,6 @@ const sortedRegions = continentGroups.flatMap((g) => g.regions);
     background: #ffffff;
     border-radius: var(--radius-sm);
     box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
-    overflow: hidden;
     display: flex;
   }
 
@@ -822,8 +829,13 @@ const sortedRegions = continentGroups.flatMap((g) => g.regions);
     transition: var(--transition);
   }
 
+  .map-btn:first-child {
+    border-radius: var(--radius-sm) 0 0 var(--radius-sm);
+  }
+
   .map-btn:last-child {
     border-right: none;
+    border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
   }
 
   .map-btn:hover {
@@ -912,7 +924,7 @@ const sortedRegions = continentGroups.flatMap((g) => g.regions);
     font-size: 0.72rem;
     font-weight: 600;
     background-color: #fef7e0;
-    color: #b06000;
+    color: #8f4d00;
   }
 
   .directory-table tbody tr:hover {
@@ -957,7 +969,7 @@ const sortedRegions = continentGroups.flatMap((g) => g.regions);
 
   .role-badge.google-dc {
     background-color: #fef7e0;
-    color: #b06000;
+    color: #8f4d00;
   }
 
   .cloud-scale-note {
@@ -1008,7 +1020,7 @@ const sortedRegions = continentGroups.flatMap((g) => g.regions);
 
   .phase-badge.construction {
     background-color: #fef7e0;
-    color: #b06000;
+    color: #8f4d00;
   }
 
   .phase-badge.planned {
@@ -1070,7 +1082,8 @@ const sortedRegions = continentGroups.flatMap((g) => g.regions);
   :global(.region-popup) {
     font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
     font-size: 13px;
-    min-width: 260px;
+    min-width: 0;
+    width: min(290px, calc(100vw - 88px));
     max-width: 320px;
     color: #202124;
   }
@@ -1206,6 +1219,12 @@ const sortedRegions = continentGroups.flatMap((g) => g.regions);
   :global(.gcp-cluster-icon) {
     background: transparent;
     border: none;
+  }
+
+  :global(.gcp-cluster-icon:focus-visible) {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
+    border-radius: 50%;
   }
 
   :global(.gcp-cluster-badge) {
@@ -1540,10 +1559,13 @@ const sortedRegions = continentGroups.flatMap((g) => g.regions);
 
   let gcpRegions: GcpRegion[] = [];
   let regionMap = new Map<string, GcpRegion>();
+  let searchIndex = new Map<string, string>();
   let markerMap = new Map<string, L.CircleMarker>();
   let groupMap = new Map<string, GcpRegion[]>();
   let visibleRegionIds = new Set<string>();
   let map: L.Map | null = null;
+  let mapInitialized = false;
+  let searchDebounceTimer: number | undefined;
   let relatedLayerGroup: L.LayerGroup | null = null;
   let clusterLayerGroup: L.LayerGroup | null = null;
   let hoverCoverageLayerGroup: L.LayerGroup | null = null;
@@ -1594,6 +1616,13 @@ const sortedRegions = continentGroups.flatMap((g) => g.regions);
     ownership: '',
     q: '',
   };
+
+  function trackLocatorEvent(event: string, props: Record<string, unknown> = {}) {
+    const ph = (window as unknown as { posthog?: { capture?: (e: string, p?: Record<string, unknown>) => void } }).posthog;
+    if (ph && typeof ph.capture === 'function') {
+      ph.capture(event, { ...props, page_path: window.location.pathname });
+    }
+  }
 
   function getGcpRole(r: GcpRegion): GcpRole {
     return r.gcpRole ?? 'google-dc';
@@ -1816,7 +1845,7 @@ const sortedRegions = continentGroups.flatMap((g) => g.regions);
       hoverCoverageLayerGroup?.clearLayers();
     });
 
-    marker.on('click', () => {
+    const activateCluster = () => {
       if (!map) return;
       hoverCoverageLayerGroup?.clearLayers();
       clearRelatedHighlights();
@@ -1830,6 +1859,20 @@ const sortedRegions = continentGroups.flatMap((g) => g.regions);
         drawCoverageEnvelope(items, relatedLayerGroup);
       }
       map.fitBounds(bounds, { padding: [64, 64], maxZoom: 11 });
+    };
+
+    marker.on('click', activateCluster);
+    marker.on('add', () => {
+      const el = marker.getElement();
+      if (!el) return;
+      el.setAttribute('role', 'button');
+      el.setAttribute('aria-label', label);
+      el.addEventListener('keydown', (e: KeyboardEvent) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          activateCluster();
+        }
+      });
     });
 
     return marker;
@@ -1844,6 +1887,7 @@ const sortedRegions = continentGroups.flatMap((g) => g.regions);
     const zoom = currentMap.getZoom();
     const radius = getRadiusForZoom(zoom);
     const shownIndividualIds = new Set<string>();
+    const pendingClusters: { items: GcpRegion[]; label: string; isProximity: boolean; pt: L.Point }[] = [];
 
     // Pass 1: Semantic GCP region clusters
     const byGroup = new Map<string, GcpRegion[]>();
@@ -1860,7 +1904,13 @@ const sortedRegions = continentGroups.flatMap((g) => g.regions);
     byGroup.forEach((items, groupKey) => {
       if (items.length >= 2) {
         if (getBoundsSpanPx(items, currentMap) < SEMANTIC_DISSOLVE_SPAN_PX) {
-          createClusterMarker(items, `${groupKey} · ${items.length} campuses`, false).addTo(clusterLayerGroup!);
+          const centroid = getCentroid(items);
+          pendingClusters.push({
+            items,
+            label: `${groupKey} · ${items.length} campuses`,
+            isProximity: false,
+            pt: currentMap.latLngToContainerPoint(centroid),
+          });
         } else {
           for (const r of items) shownIndividualIds.add(r.id);
         }
@@ -1887,13 +1937,37 @@ const sortedRegions = continentGroups.flatMap((g) => g.regions);
           }
         }
         if (bucket.length >= 2) {
-          createClusterMarker(bucket, `${bucket.length} nearby sites`, true).addTo(clusterLayerGroup!);
+          const centroid = getCentroid(bucket);
+          pendingClusters.push({
+            items: bucket,
+            label: `${bucket.length} nearby sites`,
+            isProximity: true,
+            pt: currentMap.latLngToContainerPoint(centroid),
+          });
         } else {
           shownIndividualIds.add(bucket[0].id);
         }
       }
     } else {
       for (const r of singletons) shownIndividualIds.add(r.id);
+    }
+
+    // Pass 3: Merge overlapping cluster markers in screen space (>= 28px apart)
+    const mergedClusters: { items: GcpRegion[]; label: string; isProximity: boolean; pt: L.Point }[] = [];
+    for (const cluster of pendingClusters) {
+      let target = mergedClusters.find((m) => Math.hypot(m.pt.x - cluster.pt.x, m.pt.y - cluster.pt.y) < 28);
+      if (target) {
+        target.items = target.items.concat(cluster.items);
+        target.isProximity = true;
+        target.label = `${target.items.length} nearby sites`;
+        target.pt = currentMap.latLngToContainerPoint(getCentroid(target.items));
+      } else {
+        mergedClusters.push({ ...cluster });
+      }
+    }
+
+    for (const cluster of mergedClusters) {
+      createClusterMarker(cluster.items, cluster.label, cluster.isProximity).addTo(clusterLayerGroup!);
     }
 
     // Sync individual circle markers
@@ -1967,6 +2041,7 @@ const sortedRegions = continentGroups.flatMap((g) => g.regions);
 
   function copyRegionLink(regionId: string) {
     const url = `${window.location.origin}${window.location.pathname}${window.location.search}#region=${regionId}`;
+    trackLocatorEvent('locator_copy_link', { region_id: regionId });
     void copyText(url, 'Direct link copied to clipboard');
   }
 
@@ -2084,10 +2159,16 @@ const sortedRegions = continentGroups.flatMap((g) => g.regions);
     tableBtn?.classList.toggle('active', !isMap);
     tableBtn?.setAttribute('aria-selected', !isMap ? 'true' : 'false');
 
-    if (isMap && map) {
-      requestAnimationFrame(() => map?.invalidateSize(true));
+    if (isMap) {
+      ensureMapInitialized();
+      if (map) {
+        requestAnimationFrame(() => map?.invalidateSize(true));
+      }
     }
-    if (syncUrl) syncQueryParams();
+    if (syncUrl) {
+      trackLocatorEvent('locator_view_change', { view });
+      syncQueryParams();
+    }
   }
 
   function loadRegionsData() {
@@ -2095,32 +2176,56 @@ const sortedRegions = continentGroups.flatMap((g) => g.regions);
     if (!el?.textContent) {
       gcpRegions = [];
       regionMap = new Map();
+      searchIndex = new Map();
       groupMap = new Map();
       return;
     }
     try {
       gcpRegions = JSON.parse(el.textContent);
       regionMap = new Map(gcpRegions.map((r) => [r.id, r]));
+      searchIndex = new Map();
       groupMap = new Map();
       for (const r of gcpRegions) {
         const key = getGroupKey(r);
         const list = groupMap.get(key) ?? [];
         list.push(r);
         groupMap.set(key, list);
+
+        const role = getGcpRole(r);
+        const haystack = [
+          r.id,
+          r.locationName,
+          getContinent(r.id),
+          role,
+          formatGcpRole(role),
+          getPhase(r),
+          r.approximate ? 'approximate' : 'exact',
+          getOwnership(r),
+          r.parentRegion ?? '',
+          r.codename ?? '',
+          ...(r.accelerators ?? []),
+        ]
+          .join(' ')
+          .toLowerCase();
+        searchIndex.set(r.id, haystack);
       }
     } catch (e) {
       console.error('Failed to parse embedded regions data:', e);
       gcpRegions = [];
       regionMap = new Map();
+      searchIndex = new Map();
       groupMap = new Map();
     }
   }
 
   function setContinentExpanded(header: HTMLElement, expanded: boolean) {
-    const regionsContainer = header.nextElementSibling;
+    const regionsContainer = header.nextElementSibling as HTMLElement | null;
     const toggle = header.querySelector('.continent-toggle');
     header.setAttribute('aria-expanded', expanded ? 'true' : 'false');
-    regionsContainer?.classList.toggle('expanded', expanded);
+    if (regionsContainer) {
+      regionsContainer.classList.toggle('expanded', expanded);
+      regionsContainer.inert = !expanded;
+    }
     toggle?.classList.toggle('expanded', expanded);
   }
 
@@ -2185,6 +2290,9 @@ const sortedRegions = continentGroups.flatMap((g) => g.regions);
       if (header && regionsContainer && !regionsContainer.classList.contains('expanded')) {
         setContinentExpanded(header, true);
       }
+      if (current instanceof HTMLElement) {
+        current.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+      }
     }
 
     const region = regionMap.get(regionId);
@@ -2194,7 +2302,10 @@ const sortedRegions = continentGroups.flatMap((g) => g.regions);
     }
 
     activeRegionId = regionId;
-    if (updateState) updateURLHash(regionId);
+    if (updateState) {
+      trackLocatorEvent('locator_region_select', { region_id: regionId });
+      updateURLHash(regionId);
+    }
   }
 
   function focusRegion(region: GcpRegion, updateState = true) {
@@ -2225,22 +2336,7 @@ const sortedRegions = continentGroups.flatMap((g) => g.regions);
     if (filterState.precision && precision !== filterState.precision) return false;
     if (filterState.ownership && ownership !== filterState.ownership) return false;
     if (filterState.q) {
-      const haystack = [
-        region.id,
-        region.locationName,
-        continent,
-        role,
-        formatGcpRole(role),
-        phase,
-        precision,
-        ownership,
-        region.parentRegion ?? '',
-        region.codename ?? '',
-        ...(region.accelerators ?? []),
-      ]
-        .join(' ')
-        .toLowerCase();
-      if (!haystack.includes(filterState.q)) return false;
+      if (!searchIndex.get(region.id)?.includes(filterState.q)) return false;
     }
     return true;
   }
@@ -2419,9 +2515,13 @@ const sortedRegions = continentGroups.flatMap((g) => g.regions);
         return (a.dataset.sortId || '').localeCompare(b.dataset.sortId || '');
       });
 
+      const frag = document.createDocumentFragment();
       for (const row of rows) {
-        tbody.insertBefore(row, emptyRow);
+        frag.appendChild(row);
       }
+      tbody.insertBefore(frag, emptyRow);
+
+      trackLocatorEvent('locator_table_sort', { sort_key: key, sort_dir: activeSortDir });
 
       document.querySelectorAll<HTMLButtonElement>('.sort-btn').forEach((btn) => {
         const th = btn.closest('th');
@@ -2458,10 +2558,12 @@ const sortedRegions = continentGroups.flatMap((g) => g.regions);
 
     // Desktop sidebar collapse toggle
     const toggleSidebarBtn = document.getElementById('toggle-sidebar-btn');
+    const sidebarEl = document.getElementById('dashboard-sidebar');
     const mapGrid = document.getElementById('locator-map-grid');
     toggleSidebarBtn?.addEventListener('click', () => {
       if (!mapGrid) return;
       const collapsed = mapGrid.classList.toggle('sidebar-collapsed');
+      if (sidebarEl) sidebarEl.inert = collapsed;
       toggleSidebarBtn.textContent = collapsed ? 'Show list' : 'Hide list';
       toggleSidebarBtn.setAttribute('aria-expanded', collapsed ? 'false' : 'true');
       requestAnimationFrame(() => map?.invalidateSize(true));
@@ -2472,24 +2574,28 @@ const sortedRegions = continentGroups.flatMap((g) => g.regions);
     const continentSelect = document.getElementById('continent-filter') as HTMLSelectElement | null;
     continentSelect?.addEventListener('change', () => {
       filterState.continent = continentSelect.value;
+      trackLocatorEvent('locator_filter_change', { filter: 'continent', value: filterState.continent });
       applyFilters(true);
     });
 
     const phaseSelect = document.getElementById('phase-filter') as HTMLSelectElement | null;
     phaseSelect?.addEventListener('change', () => {
       filterState.phase = phaseSelect.value;
+      trackLocatorEvent('locator_filter_change', { filter: 'phase', value: filterState.phase });
       applyFilters(true);
     });
 
     const roleSelect = document.getElementById('role-filter') as HTMLSelectElement | null;
     roleSelect?.addEventListener('change', () => {
       filterState.role = roleSelect.value;
+      trackLocatorEvent('locator_filter_change', { filter: 'role', value: filterState.role });
       applyFilters(true);
     });
 
     const ownershipSelect = document.getElementById('ownership-filter') as HTMLSelectElement | null;
     ownershipSelect?.addEventListener('change', () => {
       filterState.ownership = ownershipSelect.value;
+      trackLocatorEvent('locator_filter_change', { filter: 'ownership', value: filterState.ownership });
       applyFilters(true);
     });
 
@@ -2504,6 +2610,7 @@ const sortedRegions = continentGroups.flatMap((g) => g.regions);
         value === 'accelerators'
       ) {
         colorMode = value;
+        trackLocatorEvent('locator_color_mode_change', { color_mode: colorMode });
         updateAllMarkerColors();
         syncQueryParams();
       }
@@ -2514,6 +2621,7 @@ const sortedRegions = continentGroups.flatMap((g) => g.regions);
         const p = btn.dataset.filterPrecision;
         if (p !== undefined) {
           filterState.precision = filterState.precision === p ? '' : p;
+          trackLocatorEvent('locator_filter_change', { filter: 'precision', value: filterState.precision });
         }
         syncFilterChipUI();
         applyFilters(true);
@@ -2522,8 +2630,18 @@ const sortedRegions = continentGroups.flatMap((g) => g.regions);
 
     const searchInput = document.getElementById('region-search') as HTMLInputElement | null;
     searchInput?.addEventListener('input', () => {
-      filterState.q = searchInput.value.trim().toLowerCase();
-      applyFilters(true);
+      const nextQ = searchInput.value.trim().toLowerCase();
+      window.clearTimeout(searchDebounceTimer);
+      if (!nextQ) {
+        filterState.q = '';
+        applyFilters(true);
+        return;
+      }
+      searchDebounceTimer = window.setTimeout(() => {
+        filterState.q = nextQ;
+        trackLocatorEvent('locator_filter_change', { filter: 'search', value: nextQ });
+        applyFilters(true);
+      }, 150);
     });
 
     const clearBtn = document.getElementById('clear-filters-btn');
@@ -2633,7 +2751,7 @@ const sortedRegions = continentGroups.flatMap((g) => g.regions);
 
     const phaseSpan = document.createElement('span');
     phaseSpan.style.color =
-      phase === 'planned' ? '#7627bb' : phase === 'construction' ? '#b06000' : '#137333';
+      phase === 'planned' ? '#7627bb' : phase === 'construction' ? '#8f4d00' : '#137333';
     phaseSpan.style.fontWeight = '600';
     phaseSpan.textContent =
       phase === 'planned' ? 'Planned' : phase === 'construction' ? 'Under construction' : 'Operational';
@@ -2797,13 +2915,11 @@ const sortedRegions = continentGroups.flatMap((g) => g.regions);
     return wrap;
   }
 
-  function initMap() {
-    loadRegionsData();
-    hydrateStateFromURL();
-    bindControls();
-
+  function ensureMapInitialized() {
+    if (mapInitialized) return;
     const mapContainer = document.getElementById('leaflet-map');
     if (!mapContainer) return;
+    mapInitialized = true;
 
     if (typeof L === 'undefined') {
       const notice = document.createElement('p');
@@ -2846,31 +2962,34 @@ const sortedRegions = continentGroups.flatMap((g) => g.regions);
     markerMap = new Map();
 
     gcpRegions.forEach((region) => {
-      const phase = getPhase(region);
       const isApprox = Boolean(region.approximate);
-      const phaseColor = phase === 'planned' ? '#8430ce' : phase === 'construction' ? '#f29900' : '#34a853';
+      const markerColor = getRegionColor(region);
 
       const marker = L.circleMarker(
         [region.lat, region.lng],
         isApprox
           ? {
               radius: initialRadius,
-              fillColor: phaseColor,
-              color: phaseColor,
+              fillColor: markerColor,
+              color: markerColor,
               weight: 2.5,
               dashArray: '3 2.5',
               fillOpacity: 0.3,
             }
           : {
               radius: initialRadius,
-              fillColor: phaseColor,
+              fillColor: markerColor,
               color: '#ffffff',
               weight: 2,
               fillOpacity: 0.95,
             }
       );
 
-      marker.bindPopup(() => buildPopupElement(region));
+      marker.bindPopup(() => buildPopupElement(region), {
+        maxWidth: 320,
+        autoPanPaddingTopLeft: L.point(16, 60),
+        autoPanPaddingBottomRight: L.point(16, 64),
+      });
 
       marker.on('mouseover', () => {
         marker.bringToFront();
@@ -2901,8 +3020,21 @@ const sortedRegions = continentGroups.flatMap((g) => g.regions);
     leafletMap.on('zoomend', updateMarkerStyles);
 
     setupMapControls();
+    renderMapMarkers();
+
+    setTimeout(() => leafletMap.invalidateSize(true), 300);
+  }
+
+  function bootstrap() {
+    loadRegionsData();
+    hydrateStateFromURL();
+    bindControls();
     applyFilters(false);
-    updateAllMarkerColors();
+    renderColorLegend();
+
+    if (activeView === 'map') {
+      ensureMapInitialized();
+    }
 
     const target = getRegionFromURL();
     if (target) {
@@ -2913,14 +3045,6 @@ const sortedRegions = continentGroups.flatMap((g) => g.regions);
         setActiveRegion(region.id, false);
       }
     }
-
-    if (activeView === 'map') {
-      setTimeout(() => leafletMap.invalidateSize(true), 300);
-    }
-  }
-
-  function bootstrap() {
-    initMap();
   }
 
   if (document.readyState === 'loading') {
@@ -2933,12 +3057,11 @@ const sortedRegions = continentGroups.flatMap((g) => g.regions);
     const target = getRegionFromURL();
     if (!target) return;
     const region = regionMap.get(target);
-    if (region && map) {
-      setView('map', true);
-      requestAnimationFrame(() => {
-        map?.invalidateSize(true);
-        focusRegion(region, false);
-      });
-    }
+    if (!region) return;
+    setView('map', true);
+    requestAnimationFrame(() => {
+      map?.invalidateSize(true);
+      focusRegion(region, false);
+    });
   });
 </script>
