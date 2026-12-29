@@ -3,14 +3,7 @@ import { getCollection } from 'astro:content';
 import type { APIContext } from 'astro';
 import { marked } from 'marked';
 import { isPublishedPost } from '../lib/contentFilters';
-
-function cleanMdxForRss(raw: string): string {
-  return raw
-    .replace(/^import\s+.*$/gm, '')
-    .replace(/<\/?[A-Z][A-Za-z]*[^>]*>/g, '')
-    .replace(/\n{3,}/g, '\n\n')
-    .trim();
-}
+import { cleanMdxBody } from '../lib/llmsContent';
 
 export async function GET(context: APIContext) {
   const posts = await getCollection('posts');
@@ -34,7 +27,7 @@ export async function GET(context: APIContext) {
     },
     items: publishedPosts.map((post) => {
       const slug = post.id.replace(/\/index$/, '');
-      const cleanedBody = cleanMdxForRss(post.body || '');
+      const cleanedBody = cleanMdxBody(post.body || '', { absoluteUrls: true, siteUrl });
       const htmlContent = marked.parse(cleanedBody || post.data.description || '') as string;
 
       return {
