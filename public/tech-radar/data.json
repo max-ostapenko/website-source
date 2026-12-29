@@ -126,11 +126,11 @@
     "description": "<p>Packaging repeatable workflows as portable <strong>SKILL.md</strong> instructions and global <strong>AGENTS.md</strong> rules lets the same operational knowledge work across Antigravity and Claude Code. Pairing skills with a CLI-first approach (using <strong>gcloud</strong>, <strong>gh</strong>, <strong>bq</strong>, and <strong>psql</strong> directly) stays fast and avoids context bloat from huge tool schemas.</p>"
   },
   {
-    "name": "Automated Dependency Cooldowns",
+    "name": "Automated Dependency Management",
     "ring": "Trial",
     "quadrant": "Techniques",
     "isNew": "TRUE",
-    "description": "<p>Grouping Dependabot updates with supply-chain cooldown windows and automated merge workflows cuts maintenance noise while giving the ecosystem time to catch compromised releases. It's a practical balance between staying current and not blindly auto-merging brand-new packages.</p>"
+    "description": "<p>Combining grouped Dependabot updates, supply-chain cooldown windows, automated merge workflows, and agentic triage for stalled or major PRs. It cuts maintenance noise, gives the ecosystem time to catch compromised releases, and surfaces breaking changes before a human approves them.</p>"
   },
   {
     "name": "Zero-Trust Security as Code",
