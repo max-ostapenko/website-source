@@ -60,7 +60,7 @@
     "ring": "Adopt",
     "quadrant": "Tools",
     "isNew": "TRUE",
-    "description": "<p>I started using coding agents for multi-repo edits in 2025. In early 2026 I built out the shared context and skills my tasks needed while waiting for agents to align on standards. By the end of 2026, I've been abstracting this into agents as code—delegating entire goals rather than just closing individual tasks.</p>"
+    "description": "<p>My workflow with coding agents has evolved in stages: multi-repo edits in 2025, shared context and skills in early 2026, and autonomous <strong>issue-to-PR</strong> workflows by mid-2026. Today I'm trialing the next step—abstracting agents as code in <strong>goal-driven agent workspaces</strong> to delegate <strong>goal-to-PR</strong> outcomes rather than just closing individual tasks.</p>"
   },
   {
     "name": "VS Code",
@@ -138,6 +138,13 @@
     "quadrant": "Techniques",
     "isNew": "TRUE",
     "description": "<p>Grouping Dependabot updates with supply-chain cooldown windows and automated merge workflows cuts maintenance noise while giving the ecosystem time to catch compromised releases. It's a practical balance between staying current and not blindly auto-merging brand-new packages.</p>"
+  },
+  {
+    "name": "Trustless Governance as Code",
+    "ring": "Trial",
+    "quadrant": "Techniques",
+    "isNew": "TRUE",
+    "description": "<p>Bringing security, compliance, and access control under one Git-driven, Zero Trust approach. Policies and SOC 2 evidence live in code where pull requests are the approval gate, while federated identity and short-lived impersonated credentials replace static keys—every secret is one more thing to rotate, so the fewer secrets exist, the better.</p>"
   },
   {
     "name": "PostHog",
