@@ -137,7 +137,7 @@
     "ring": "Trial",
     "quadrant": "Techniques",
     "isNew": "TRUE",
-    "description": "<p>Applying <strong>Zero Trust</strong>, <strong>BeyondCorp</strong>, and <strong>BeyondProd</strong> principles in code—holistic security posture governance rather than relying on network perimeters or manual reviews. It spans least-privilege IAM, private-by-default networking, automated policy enforcement with drift detection, continuous verification and audit logging, and federated short-lived credentials so fewer static secrets exist to rotate.</p>"
+    "description": "<p>Applying <strong>Zero Trust</strong>, <strong>BeyondCorp</strong>, and <strong>BeyondProd</strong> principles in code—holistic security posture governance across least-privilege IAM, private-by-default networking, automated policy enforcement with drift detection, and continuous audit logging. In practice, secrets stay in <strong>Google Cloud Secret Manager</strong> while GitHub Actions OIDC federated identities access resources directly with IAM conditions (skipping service accounts), all managed declaratively via <strong>Terraform</strong> across GitHub and GCP.</p>"
   },
   {
     "name": "Programmatic Compliance",
