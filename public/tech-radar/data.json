@@ -133,11 +133,18 @@
     "description": "<p>Grouping Dependabot updates with supply-chain cooldown windows and automated merge workflows cuts maintenance noise while giving the ecosystem time to catch compromised releases. It's a practical balance between staying current and not blindly auto-merging brand-new packages.</p>"
   },
   {
-    "name": "Zero-Trust Security & Compliance as Code",
+    "name": "Zero-Trust Security as Code",
     "ring": "Trial",
     "quadrant": "Techniques",
     "isNew": "TRUE",
-    "description": "<p>Bringing security, compliance, and access control under one Git-driven, Zero Trust approach. Policies and SOC 2 evidence live in code where pull requests are the approval gate, while federated identity and short-lived impersonated credentials replace static keys—every secret is one more thing to rotate, so the fewer secrets exist, the better.</p>"
+    "description": "<p>Applying Zero Trust principles in code—replacing static keys with federated identity and short-lived impersonated credentials. Every secret is one more thing to rotate, so the fewer secrets exist, the better.</p>"
+  },
+  {
+    "name": "Compliance as Code",
+    "ring": "Trial",
+    "quadrant": "Techniques",
+    "isNew": "TRUE",
+    "description": "<p>Managing security policies and SOC 2 evidence directly in Git, where pull request reviews act as the approval gate and CI validates consistency before syncing back to the compliance platform.</p>"
   },
   {
     "name": "PostHog",
