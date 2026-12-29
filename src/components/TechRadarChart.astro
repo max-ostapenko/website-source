@@ -96,8 +96,7 @@ for (const blip of blips) {
     <svg
       viewBox="0 0 640 640"
       class="radar-svg"
-      role="img"
-      aria-label="Interactive Technology Radar across four quadrants and four adoption rings"
+      aria-hidden="true"
     >
       <!-- Concentric ring bands (drawn outside-in) -->
       {[...RINGS].reverse().map((ring) => (
@@ -140,12 +139,10 @@ for (const blip of blips) {
 
       <!-- Placed blips -->
       {placedBlips.map((blip) => (
-        <a
-          href={`#blip-${blip.slug}`}
+        <g
           class="radar-blip"
           data-quadrant={blip.quadrant}
           data-ring={blip.ring}
-          aria-label={`${blip.index}. ${blip.name} — ${blip.ring} (${blip.quadrant})`}
         >
           <title>
             {`${blip.index}. ${blip.name} (${blip.ring} · ${blip.quadrant}${blip.isNew === 'TRUE' ? ' · New' : ''})`}
@@ -157,10 +154,23 @@ for (const blip of blips) {
           <text x={blip.x} y={blip.y} text-anchor="middle" dominant-baseline="central" class="radar-blip-num">
             {blip.index}
           </text>
-        </a>
+        </g>
       ))}
     </svg>
   </div>
+
+  <nav class="radar-blip-index" aria-label="Technology Radar blips">
+    {placedBlips.map((blip) => (
+      <a
+        href={`#blip-${blip.slug}`}
+        class="radar-index-link"
+        data-ring={blip.ring}
+      >
+        <span class="radar-index-num" style={`background-color: ${blip.color};`}>{blip.index}</span>
+        <span>{blip.name}</span>
+      </a>
+    ))}
+  </nav>
 
   <div class="radar-legend">
     <span class="legend-item">
@@ -250,7 +260,6 @@ for (const blip of blips) {
   }
 
   .radar-blip {
-    cursor: pointer;
     transition: opacity 0.15s ease;
   }
 
@@ -258,21 +267,62 @@ for (const blip of blips) {
     opacity: 0.18;
   }
 
-  .radar-blip:hover circle:last-of-type,
-  .radar-blip:focus-visible circle:last-of-type {
-    stroke: #0f172a;
-    stroke-width: 2.25;
-  }
-
-  .radar-blip:focus-visible {
-    outline: none;
-  }
-
   .radar-blip-num {
     font-size: 10px;
     font-weight: 700;
     fill: #ffffff;
     pointer-events: none;
+  }
+
+  .radar-blip-index {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+    justify-content: center;
+    margin-top: 1rem;
+  }
+
+  .radar-index-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    min-height: 32px;
+    padding: 0.25rem 0.65rem 0.25rem 0.35rem;
+    border: 1px solid var(--color-border);
+    border-radius: 999px;
+    background-color: var(--color-bg-subtle);
+    color: var(--color-text);
+    font-size: 0.82rem;
+    font-weight: 500;
+    text-decoration: none;
+  }
+
+  .radar-index-link[hidden] {
+    display: none;
+  }
+
+  .radar-index-link:hover {
+    border-color: var(--color-primary);
+    color: var(--color-primary);
+    text-decoration: none;
+  }
+
+  .radar-index-link:focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
+  }
+
+  .radar-index-num {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    color: #ffffff;
+    font-size: 0.72rem;
+    font-weight: 700;
+    flex-shrink: 0;
   }
 
   .radar-legend {
@@ -315,6 +365,7 @@ for (const blip of blips) {
   function setupRadarFilter() {
     const buttons = document.querySelectorAll('.radar-filter-btn');
     const blips = document.querySelectorAll('.radar-blip');
+    const indexLinks = document.querySelectorAll('.radar-index-link');
     const cards = document.querySelectorAll('.blip-card');
     const quadrants = document.querySelectorAll('.radar-quadrant');
     if (buttons.length === 0) return;
@@ -334,6 +385,12 @@ for (const blip of blips) {
           blip.setAttribute('data-dimmed', dimmed ? 'true' : 'false');
         });
 
+        indexLinks.forEach((link) => {
+          const ring = link.getAttribute('data-ring');
+          const dimmed = selected !== 'all' && ring !== selected;
+          (link as HTMLElement).hidden = dimmed;
+        });
+
         cards.forEach((card) => {
           const ring = card.getAttribute('data-ring');
           const hide = selected !== 'all' && ring !== selected;
@@ -348,5 +405,9 @@ for (const blip of blips) {
     });
   }
 
-  document.addEventListener('DOMContentLoaded', setupRadarFilter);
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', setupRadarFilter);
+  } else {
+    setupRadarFilter();
+  }
 </script>
