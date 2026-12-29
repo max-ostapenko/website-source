@@ -161,6 +161,13 @@
     "description": "<p>Covering infrastructure with modularized monitors that carry their own actionable context: what is being checked, its perimeter, the services it touches, how to start diagnosing it, and links to relevant agent skills. That lets an on-call agent triage open alerts directly via CLI or MCP with no intermediaries. In my stack I implement this with <strong><a href=\"https://cloud.google.com/logging\">Google Cloud Logging</a></strong>, <strong><a href=\"https://cloud.google.com/monitoring\">Cloud Monitoring</a></strong>, <strong>Terraform</strong>, and <strong>gcloud</strong>.</p>"
   },
   {
+    "name": "Continuous Verification",
+    "ring": "Trial",
+    "quadrant": "Techniques",
+    "isNew": "TRUE",
+    "description": "<p>Matching the verification strategy to the project being deployed—using <strong>ephemeral preview environments</strong> on pull requests, <strong>automated canary analysis</strong> post-merge, or both. Pairing pre-merge isolation with live signal verification catches regressions early without slowing down delivery.</p>"
+  },
+  {
     "name": "Antigravity",
     "ring": "Adopt",
     "quadrant": "Tools",
