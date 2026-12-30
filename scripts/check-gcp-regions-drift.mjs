@@ -61,18 +61,22 @@ function isGoogleRecord(rec) {
   return GOOGLE_RE.test(JSON.stringify(fields));
 }
 
+const MD_CELL_ESCAPES = {
+  '\\': '\\\\',
+  '|': '\\|',
+  '`': "'",
+  '[': '\\[',
+  ']': '\\]',
+  '<': '&lt;',
+  '>': '&gt;',
+};
+
 function sanitizeMdCell(value, maxLen = 120) {
   const normalized = String(value ?? '')
     .replace(/\s+/g, ' ')
     .trim();
   const clipped = normalized.length > maxLen ? `${normalized.slice(0, maxLen - 1)}…` : normalized;
-  return clipped
-    .replace(/\|/g, '\\|')
-    .replace(/`/g, "'")
-    .replace(/\[/g, '\\[')
-    .replace(/\]/g, '\\]')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;');
+  return clipped.replace(/[\\|`[\]<>]/g, (ch) => MD_CELL_ESCAPES[ch]);
 }
 
 async function fetchAllTdcRecords() {
