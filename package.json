@@ -5,10 +5,11 @@
   "private": true,
   "scripts": {
     "dev": "astro dev",
-    "build": "astro build && pagefind --site _site && node scripts/lastmod.mjs && node scripts/verify-no-drafts.mjs && node scripts/verify-api-catalog.mjs",
+    "build": "astro build && pagefind --site dist && node scripts/lastmod.mjs && node scripts/verify-no-drafts.mjs && node scripts/verify-api-catalog.mjs",
+    "typecheck": "astro sync && tsc --noEmit",
     "test:a11y": "node scripts/verify-a11y.mjs",
     "check:regions-drift": "node scripts/check-gcp-regions-drift.mjs",
-    "check": "npm run build && npm run test:a11y",
+    "check": "npm run typecheck && npm run build && npm run test:a11y",
     "preview": "astro preview",
     "deploy": "npm run build && npx -y firebase-tools@latest deploy",
     "deploy-preview": "npm run build && npx -y firebase-tools@latest hosting:channel:deploy --expires 2d",
@@ -21,7 +22,7 @@
     "typescript": "^7.0.2"
   },
   "engines": {
-    "node": ">=22.12.0"
+    "node": ">=26.0.0"
   },
   "dependencies": {
     "@astrojs/mdx": "^8.1.6",

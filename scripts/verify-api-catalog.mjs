@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 
-const catalogPath = path.resolve(import.meta.dirname, '..', '_site', '.well-known', 'api-catalog');
+const catalogPath = path.resolve(import.meta.dirname, '..', 'dist', '.well-known', 'api-catalog');
 
 if (!fs.existsSync(catalogPath)) {
   console.error(`ERROR: Missing API catalog at ${catalogPath}`);

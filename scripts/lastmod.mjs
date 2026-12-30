@@ -11,7 +11,7 @@ import { existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 
 const ROOT_DIR = path.resolve(import.meta.dirname, '..');
-const OUT_DIR = path.join(ROOT_DIR, '_site');
+const OUT_DIR = path.join(ROOT_DIR, 'dist');
 const SITE = 'https://maxostapenko.com';
 // Fetch live state directly from Firebase Hosting origin so Cloudflare WAF does not 403 GitHub Actions runners.
 const STATE_ORIGIN = 'https://max-ostapenko.web.app';

@@ -2,7 +2,7 @@
   "hosting": [
     {
       "target": "max-ostapenko",
-      "public": "_site",
+      "public": "dist",
       "cleanUrls": true,
       "trailingSlash": true,
       "redirects": [

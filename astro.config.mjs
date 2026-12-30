@@ -5,7 +5,6 @@ import sitemap from '@astrojs/sitemap';
 // https://astro.build/config
 export default defineConfig({
   site: 'https://maxostapenko.com',
-  outDir: '_site',
   trailingSlash: 'always',
   integrations: [
     mdx(),

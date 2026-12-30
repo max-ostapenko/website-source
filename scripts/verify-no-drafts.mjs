@@ -3,7 +3,7 @@ import path from 'node:path';
 
 const ROOT_DIR = path.resolve(import.meta.dirname, '..');
 const CONTENT_DIR = path.join(ROOT_DIR, 'src', 'content');
-const SITE_DIR = path.join(ROOT_DIR, '_site');
+const SITE_DIR = path.join(ROOT_DIR, 'dist');
 const COLLECTIONS = ['posts', 'projects', 'learning'];
 
 function walkContentFiles(dir) {
@@ -77,4 +77,4 @@ if (leaked.length > 0) {
   process.exit(1);
 }
 
-console.log('Draft leakage check passed: 0 draft pages in _site, sitemap-0.xml, llms.txt, or llms-full.txt.');
+console.log('Draft leakage check passed: 0 draft pages in dist, sitemap-0.xml, llms.txt, or llms-full.txt.');
