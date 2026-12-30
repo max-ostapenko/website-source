@@ -1,5 +1,4 @@
 # Build outputs
-_site/
 dist/
 .astro/
 changed-urls.txt

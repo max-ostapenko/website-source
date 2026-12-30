@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 
-const SITE_DIR = path.resolve(import.meta.dirname, '..', '_site');
+const SITE_DIR = path.resolve(import.meta.dirname, '..', 'dist');
 
 function collectHtmlFiles(dir) {
   const results = [];

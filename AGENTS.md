@@ -13,7 +13,7 @@ website-source/
 ├── firebase.json             # Firebase Hosting settings (cleanUrls, trailingSlash)
 ├── .firebaserc               # Firebase project mapping (max-ostapenko)
 ├── public/                   # Static assets (robots.txt, images, tech-radar)
-├── _site/                    # Generated static build output (excluded from git)
+├── dist/                     # Generated static build output (excluded from git)
 ├── src/
 │   ├── content/              # Content collections (Markdown & MDX)
 │   │   ├── posts/            # Blog articles & _drafts/
@@ -116,7 +116,7 @@ When creating or editing content pages in `src/content/`:
 ```bash
 npm install                             # Install dependencies
 npm run dev                             # Dev server with HMR at http://localhost:4321
-npm run build                           # Build static site to _site/ and generate Pagefind & llms.txt
+npm run build                           # Build static site to dist/ and generate Pagefind & llms.txt
 npm run preview                         # Preview production bundle locally
 npm run deploy-preview -- feature-name  # Temporary Firebase preview channel (expires in 2 days)
 npm run deploy                          # Deploy production build to Firebase Hosting
