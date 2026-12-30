@@ -1,5 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import sanitizeHtml from 'sanitize-html';
 
 export type RegionPhase = 'operational' | 'construction' | 'planned';
 export type RegionOwnership = 'self-built' | 'colocation' | 'partner';
@@ -140,46 +141,40 @@ export function loadRadarBlips(): RadarBlip[] {
   return JSON.parse(raw) as RadarBlip[];
 }
 
-function escapeHtmlAttr(value: string): string {
-  return value
-    .replace(/&/g, '&amp;')
-    .replace(/"/g, '&quot;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;');
-}
+const BLIP_SANITIZE_OPTIONS: sanitizeHtml.IOptions = {
+  allowedTags: ['p', 'strong', 'em', 'a'],
+  allowedAttributes: {
+    a: ['href', 'target', 'rel'],
+  },
+  allowedSchemes: ['http', 'https'],
+  allowProtocolRelative: false,
+  disallowedTagsMode: 'discard',
+  transformTags: {
+    a: (tagName: string, attribs: sanitizeHtml.Attributes): sanitizeHtml.Tag => {
+      const rawHref = attribs.href?.trim();
+      if (!rawHref) return { tagName: 'span', attribs: {} };
+      try {
+        const parsed = new URL(rawHref);
+        if (parsed.protocol !== 'https:' && parsed.protocol !== 'http:') {
+          return { tagName: 'span', attribs: {} };
+        }
+        return {
+          tagName,
+          attribs: {
+            href: parsed.href,
+            target: '_blank',
+            rel: 'noopener noreferrer',
+          },
+        };
+      } catch {
+        return { tagName: 'span', attribs: {} };
+      }
+    },
+  },
+};
 
 export function sanitizeBlipHtml(html: string): string {
-  const sanitizePass = (input: string) =>
-    input.replace(/<\/?([a-zA-Z][a-zA-Z0-9]*)\b([^>]*)>/g, (full, tag: string, attrs: string) => {
-      const lower = tag.toLowerCase();
-      const isClose = full.startsWith('</');
-      if (lower === 'p' || lower === 'strong' || lower === 'em') {
-        return isClose ? `</${lower}>` : `<${lower}>`;
-      }
-      if (lower === 'a') {
-        if (isClose) return '</a>';
-        const hrefMatch = attrs.match(/\bhref\s*=\s*(?:"([^"]+)"|'([^']+)')/i);
-        const rawHref = hrefMatch?.[1] || hrefMatch?.[2];
-        if (!rawHref) return '';
-        let parsed: URL;
-        try {
-          parsed = new URL(rawHref);
-        } catch {
-          return '';
-        }
-        if (parsed.protocol !== 'https:' && parsed.protocol !== 'http:') return '';
-        return `<a href="${escapeHtmlAttr(parsed.href)}" target="_blank" rel="noopener noreferrer">`;
-      }
-      return '';
-    });
-
-  let current = html;
-  for (let pass = 0; pass < 5; pass += 1) {
-    const next = sanitizePass(current);
-    if (next === current) break;
-    current = next;
-  }
-  return current;
+  return sanitizeHtml(html, BLIP_SANITIZE_OPTIONS);
 }
 
 export function stripHtml(html: string): string {

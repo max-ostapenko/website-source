@@ -68,7 +68,7 @@ function sanitizeMdCell(value, maxLen = 120) {
   const clipped = normalized.length > maxLen ? `${normalized.slice(0, maxLen - 1)}…` : normalized;
   return clipped
     .replace(/\|/g, '\\|')
-    .replace(/`/g, '\\`')
+    .replace(/`/g, "'")
     .replace(/\[/g, '\\[')
     .replace(/\]/g, '\\]')
     .replace(/</g, '&lt;')

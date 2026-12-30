@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { marked } from 'marked';
+import sanitizeHtml from 'sanitize-html';
 
 export interface NotebookCellOutput {
   type: 'stream' | 'html' | 'image' | 'text';
@@ -20,107 +21,32 @@ const CONTENT_ROOT = path.resolve(process.cwd(), 'src/content');
 const MAX_STREAM_CHARS = 16_000;
 const notebookCache = new Map<string, ParsedNotebookCell[]>();
 
-const ALLOWED_HTML_TAGS = new Set([
-  'table', 'thead', 'tbody', 'tfoot', 'tr', 'th', 'td', 'caption', 'colgroup', 'col',
-  'div', 'span', 'p', 'br', 'hr', 'strong', 'b', 'em', 'i', 'code', 'pre',
-  'ul', 'ol', 'li', 'a', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'blockquote', 'sup', 'sub',
-]);
-const VOID_HTML_TAGS = new Set(['br', 'hr', 'col']);
-const DROP_CONTENT_TAGS = new Set(['script', 'style', 'iframe', 'object', 'embed']);
-const ALLOWED_ATTRS = new Set(['class', 'title', 'colspan', 'rowspan', 'scope', 'border', 'href', 'target', 'rel']);
-
-function escapeAttrValue(val: string): string {
-  return val
-    .replace(/&/g, '&amp;')
-    .replace(/"/g, '&quot;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;');
-}
-
-function isSafeHref(val: string): boolean {
-  const trimmed = val.trim().toLowerCase();
-  return (
-    trimmed.startsWith('https://') ||
-    trimmed.startsWith('http://') ||
-    trimmed.startsWith('/') ||
-    trimmed.startsWith('#')
-  );
-}
-
-function parseSafeAttributes(tagName: string, rawAttrs: string): string {
-  const attrs: string[] = [];
-  const attrPattern = /([a-zA-Z0-9_-]+)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'>]+)))?/g;
-  let match: RegExpExecArray | null;
-  while ((match = attrPattern.exec(rawAttrs)) !== null) {
-    const name = match[1].toLowerCase();
-    if (!ALLOWED_ATTRS.has(name)) continue;
-    const rawValue = match[2] ?? match[3] ?? match[4] ?? '';
-    if (name === 'href') {
-      if (tagName !== 'a' || !isSafeHref(rawValue)) continue;
-    }
-    if ((name === 'target' || name === 'rel') && tagName !== 'a') continue;
-    attrs.push(`${name}="${escapeAttrValue(rawValue)}"`);
-  }
-  return attrs.length > 0 ? ` ${attrs.join(' ')}` : '';
-}
+const NOTEBOOK_SANITIZE_OPTIONS: sanitizeHtml.IOptions = {
+  allowedTags: [
+    'table', 'thead', 'tbody', 'tfoot', 'tr', 'th', 'td', 'caption', 'colgroup', 'col',
+    'div', 'span', 'p', 'br', 'hr', 'strong', 'b', 'em', 'i', 'code', 'pre',
+    'ul', 'ol', 'li', 'a', 'img', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'blockquote', 'sup', 'sub',
+  ],
+  allowedAttributes: {
+    '*': ['class', 'title'],
+    table: ['border'],
+    th: ['colspan', 'rowspan', 'scope'],
+    td: ['colspan', 'rowspan'],
+    a: ['href', 'target', 'rel'],
+    img: ['src', 'alt'],
+  },
+  allowedSchemes: ['http', 'https'],
+  allowedSchemesByTag: {
+    a: ['http', 'https'],
+    img: ['http', 'https'],
+  },
+  allowProtocolRelative: false,
+  disallowedTagsMode: 'discard',
+  nonTextTags: ['script', 'style', 'textarea', 'option', 'noscript', 'iframe', 'object', 'embed'],
+};
 
 function sanitizeNotebookHtml(html: string): string {
-  const output: string[] = [];
-  let i = 0;
-  let skipUntilTag: string | null = null;
-
-  while (i < html.length) {
-    const lt = html.indexOf('<', i);
-    if (lt === -1) {
-      if (!skipUntilTag) output.push(html.slice(i));
-      break;
-    }
-    if (!skipUntilTag && lt > i) {
-      output.push(html.slice(i, lt));
-    }
-
-    const gt = html.indexOf('>', lt + 1);
-    if (gt === -1) break;
-
-    const rawTag = html.slice(lt + 1, gt).trim();
-    i = gt + 1;
-
-    if (!rawTag || rawTag.startsWith('!') || rawTag.startsWith('?')) continue;
-
-    const isClosing = rawTag.startsWith('/');
-    const tagBody = (isClosing ? rawTag.slice(1) : rawTag).trim();
-    const spaceIdx = tagBody.search(/[\s/]/);
-    const tagName = (spaceIdx === -1 ? tagBody : tagBody.slice(0, spaceIdx)).toLowerCase();
-
-    if (skipUntilTag) {
-      if (isClosing && tagName === skipUntilTag) {
-        skipUntilTag = null;
-      }
-      continue;
-    }
-
-    if (!isClosing && DROP_CONTENT_TAGS.has(tagName)) {
-      if (!rawTag.endsWith('/')) {
-        skipUntilTag = tagName;
-      }
-      continue;
-    }
-
-    if (!ALLOWED_HTML_TAGS.has(tagName)) continue;
-
-    if (isClosing) {
-      if (!VOID_HTML_TAGS.has(tagName)) {
-        output.push(`</${tagName}>`);
-      }
-      continue;
-    }
-
-    const rawAttrs = spaceIdx === -1 ? '' : tagBody.slice(spaceIdx).replace(/\/$/, '');
-    const safeAttrs = parseSafeAttributes(tagName, rawAttrs);
-    output.push(`<${tagName}${safeAttrs}>`);
-  }
-
-  return output.join('');
+  return sanitizeHtml(html, NOTEBOOK_SANITIZE_OPTIONS);
 }
 
 function filterNotebookCells(cells: ParsedNotebookCell[], targetCellId?: string): ParsedNotebookCell[] {
