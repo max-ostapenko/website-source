@@ -61,6 +61,24 @@ function isGoogleRecord(rec) {
   return GOOGLE_RE.test(JSON.stringify(fields));
 }
 
+const MD_CELL_ESCAPES = {
+  '\\': '\\\\',
+  '|': '\\|',
+  '`': "'",
+  '[': '\\[',
+  ']': '\\]',
+  '<': '&lt;',
+  '>': '&gt;',
+};
+
+function sanitizeMdCell(value, maxLen = 120) {
+  const normalized = String(value ?? '')
+    .replace(/\s+/g, ' ')
+    .trim();
+  const clipped = normalized.length > maxLen ? `${normalized.slice(0, maxLen - 1)}…` : normalized;
+  return clipped.replace(/[\\|`[\]<>]/g, (ch) => MD_CELL_ESCAPES[ch]);
+}
+
 async function fetchAllTdcRecords() {
   const records = [];
   let cursor = 0;
@@ -68,7 +86,7 @@ async function fetchAllTdcRecords() {
   const maxPages = 20;
 
   for (let page = 0; page < maxPages; page += 1) {
-    const url = `${TDC_API_BASE}?limit=${limit}&cursor=${cursor}&fields=complete`;
+    const url = `${TDC_API_BASE}?limit=${limit}&cursor=${encodeURIComponent(String(cursor))}&fields=complete`;
     const res = await fetch(url, {
       headers: {
         'X-App-Request': '1',
@@ -176,7 +194,7 @@ function checkGcloudRegions(regions) {
   const output = execFileSync(
     'gcloud',
     ['compute', 'regions', 'list', '--format=value(name)', '--quiet'],
-    { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }
+    { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], timeout: 30_000 }
   );
   const known = new Set();
   for (const r of regions) {
@@ -210,7 +228,7 @@ function formatMarkdown(report) {
     lines.push('| ---: | :--- | :--- | :--- |');
     for (const item of report.missingActive) {
       const coordText = item.coords ? `\`${item.coords.lat}, ${item.coords.lng}\`` : '*(none)*';
-      lines.push(`| ${item.id} | ${item.name} | \`${item.status}\` | ${coordText} |`);
+      lines.push(`| ${sanitizeMdCell(item.id, 40)} | ${sanitizeMdCell(item.name)} | \`${sanitizeMdCell(item.status, 40)}\` | ${coordText} |`);
     }
   }
   lines.push('');
@@ -223,7 +241,7 @@ function formatMarkdown(report) {
     lines.push('| :--- | :--- | :--- | :--- | :--- |');
     for (const item of report.phaseDrift) {
       lines.push(
-        `| \`${item.regionId}\` | \`${item.repoPhase}\` | ${item.tdcName} | \`${item.tdcPhase}\` | ${item.signal} |`
+        `| \`${sanitizeMdCell(item.regionId, 60)}\` | \`${sanitizeMdCell(item.repoPhase, 40)}\` | ${sanitizeMdCell(item.tdcName)} | \`${sanitizeMdCell(item.tdcPhase, 40)}\` | ${sanitizeMdCell(item.signal, 60)} |`
       );
     }
   }
@@ -235,7 +253,7 @@ function formatMarkdown(report) {
       lines.push('None detected.');
     } else {
       for (const item of report.missingCloudJsonScopes) {
-        lines.push(`- \`${item.scope}\` (${item.ipv4} IPv4 / ${item.ipv6} IPv6 ranges)`);
+        lines.push(`- \`${sanitizeMdCell(item.scope, 60)}\` (${item.ipv4} IPv4 / ${item.ipv6} IPv6 ranges)`);
       }
     }
     lines.push('');
@@ -247,7 +265,7 @@ function formatMarkdown(report) {
       lines.push('None detected.');
     } else {
       for (const name of report.missingGcloudRegions) {
-        lines.push(`- \`${name}\``);
+        lines.push(`- \`${sanitizeMdCell(name, 60)}\``);
       }
     }
     lines.push('');
@@ -261,10 +279,14 @@ async function main() {
   const usRegions = regions.filter((r) => r.id.startsWith('us-'));
 
   let tdcRecords;
+  let cloudInfo;
   try {
-    tdcRecords = await fetchAllTdcRecords();
+    [tdcRecords, cloudInfo] = await Promise.all([
+      fetchAllTdcRecords(),
+      fetchCloudJsonScopes(),
+    ]);
   } catch (err) {
-    console.error(`Failed to fetch trackdatacenters.com API: ${err.message}`);
+    console.error(`Failed to fetch drift sources: ${err.message}`);
     process.exit(1);
   }
 
@@ -302,24 +324,16 @@ async function main() {
     }
   }
 
-  let missingCloudJsonScopes = null;
-  let cloudJsonCreationTime = null;
-  try {
-    const cloudInfo = await fetchCloudJsonScopes();
-    cloudJsonCreationTime = cloudInfo.creationTime;
-    const known = new Set();
-    for (const r of regions) {
-      known.add(r.id);
-      if (r.parentRegion) known.add(r.parentRegion);
-    }
-    missingCloudJsonScopes = Object.entries(cloudInfo.scopes)
-      .filter(([scope]) => !known.has(scope))
-      .sort(([a], [b]) => a.localeCompare(b))
-      .map(([scope, counts]) => ({ scope, ipv4: counts.ipv4, ipv6: counts.ipv6 }));
-  } catch (err) {
-    console.error(`Failed to fetch gstatic cloud.json: ${err.message}`);
-    process.exit(1);
+  const cloudJsonCreationTime = cloudInfo.creationTime;
+  const known = new Set();
+  for (const r of regions) {
+    known.add(r.id);
+    if (r.parentRegion) known.add(r.parentRegion);
   }
+  const missingCloudJsonScopes = Object.entries(cloudInfo.scopes)
+    .filter(([scope]) => !known.has(scope))
+    .sort(([a], [b]) => a.localeCompare(b))
+    .map(([scope, counts]) => ({ scope, ipv4: counts.ipv4, ipv6: counts.ipv6 }));
 
   let missingGcloudRegions = null;
   if (withGcloud) {

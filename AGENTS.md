@@ -9,7 +9,7 @@ Content covers product management, Masthead Data & HTTP Archive, data engineerin
 ```
 website-source/
 ├── astro.config.mjs          # Astro config (MDX, Sitemap, llms-txt)
-├── tsconfig.json             # TypeScript path aliases (@/*)
+├── tsconfig.json             # TypeScript configuration (extends astro/tsconfigs/strict)
 ├── firebase.json             # Firebase Hosting settings (cleanUrls, trailingSlash)
 ├── .firebaserc               # Firebase project mapping (max-ostapenko)
 ├── public/                   # Static assets (robots.txt, images, tech-radar)

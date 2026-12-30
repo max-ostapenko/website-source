@@ -1,5 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import sanitizeHtml from 'sanitize-html';
 
 export type RegionPhase = 'operational' | 'construction' | 'planned';
 export type RegionOwnership = 'self-built' | 'colocation' | 'partner';
@@ -140,22 +141,40 @@ export function loadRadarBlips(): RadarBlip[] {
   return JSON.parse(raw) as RadarBlip[];
 }
 
+const BLIP_SANITIZE_OPTIONS: sanitizeHtml.IOptions = {
+  allowedTags: ['p', 'strong', 'em', 'a'],
+  allowedAttributes: {
+    a: ['href', 'target', 'rel'],
+  },
+  allowedSchemes: ['http', 'https'],
+  allowProtocolRelative: false,
+  disallowedTagsMode: 'discard',
+  transformTags: {
+    a: (tagName: string, attribs: sanitizeHtml.Attributes): sanitizeHtml.Tag => {
+      const rawHref = attribs.href?.trim();
+      if (!rawHref) return { tagName: 'span', attribs: {} };
+      try {
+        const parsed = new URL(rawHref);
+        if (parsed.protocol !== 'https:' && parsed.protocol !== 'http:') {
+          return { tagName: 'span', attribs: {} };
+        }
+        return {
+          tagName,
+          attribs: {
+            href: parsed.href,
+            target: '_blank',
+            rel: 'noopener noreferrer',
+          },
+        };
+      } catch {
+        return { tagName: 'span', attribs: {} };
+      }
+    },
+  },
+};
+
 export function sanitizeBlipHtml(html: string): string {
-  return html.replace(/<\/?([a-zA-Z][a-zA-Z0-9]*)\b([^>]*)>/g, (full, tag: string, attrs: string) => {
-    const lower = tag.toLowerCase();
-    const isClose = full.startsWith('</');
-    if (lower === 'p' || lower === 'strong' || lower === 'em') {
-      return isClose ? `</${lower}>` : `<${lower}>`;
-    }
-    if (lower === 'a') {
-      if (isClose) return '</a>';
-      const hrefMatch = attrs.match(/\bhref\s*=\s*(?:"(https?:\/\/[^"]+)"|'(https?:\/\/[^']+)')/i);
-      const href = hrefMatch?.[1] || hrefMatch?.[2];
-      if (!href) return '';
-      return `<a href="${href}" target="_blank" rel="noopener noreferrer">`;
-    }
-    return '';
-  });
+  return sanitizeHtml(html, BLIP_SANITIZE_OPTIONS);
 }
 
 export function stripHtml(html: string): string {
