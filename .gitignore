@@ -1,21 +1,14 @@
 # Build outputs
-dist/
+_site/
 .astro/
 changed-urls.txt
 
 # Dependencies
 node_modules/
-.venv/
 
 # Firebase & IDE
 .firebase/
 firebase-debug.log
-.vscode/settings.json
-
-# Quarto legacy
-_freeze/
-/.quarto/
-src/.quarto
 
 # OS files
 .DS_Store
