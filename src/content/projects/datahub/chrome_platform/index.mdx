@@ -16,6 +16,7 @@ The Chrome Platform dataset combines Web Platform Dashboard (`webstatus.dev`) Ba
 - **`web_features`** — ~1,244 web platform features with Baseline status, browser implementation versions/dates, WPT pass scores, vendor positions, and Chrome daily usage
 - **`releases`** — Chrome releases across `Stable`, `Extended`, `Beta`, and `Dev` channels (upserted on `(platform, channel, version)` to accumulate history)
 - **`milestones`** — Chromium milestone branch mappings and active release schedule dates
+- **`cft_versions`** — Chrome for Testing known-good versions and binary download manifests (`chrome`, `chromedriver`, `chrome-headless-shell`)
 
 Available at:
 
@@ -142,5 +143,21 @@ ORDER BY platform;
 | `final_beta` | `TIMESTAMP` | Final beta release timestamp (UTC). |
 | `early_stable` | `TIMESTAMP` | Early stable release timestamp (UTC). |
 | `stable_date` | `TIMESTAMP` | General stable release timestamp (UTC). |
+| `ingested_at` | `TIMESTAMP` | Timestamp of last ingestion. |
+{/* SCHEMA:END */}
+
+### cft_versions
+
+{/* SCHEMA:START chrome_platform.cft_versions */}
+| Column | Type | Description |
+|---|---|---|
+| `version` | `STRING` | Chrome for Testing version string (e.g. `162.0.8250.0`). |
+| `milestone` | `INTEGER` | Major Chrome milestone number. |
+| `revision` | `INTEGER` | Chromium commit revision number. |
+| `channel` | `STRING` | Active Chrome for Testing channel (`Stable`, `Beta`, `Dev`, or `Canary`) when this version is the channel last-known-good build. |
+| `downloads.binary` | `STRING` | Binary type (`chrome`, `chromedriver`, or `chrome-headless-shell`). |
+| `downloads.platform` | `STRING` | Target platform (e.g. `linux64`, `mac-arm64`, `win64`). |
+| `downloads.url` | `STRING` | Direct HTTPS download URL for the archive. |
+| `feed_timestamp` | `TIMESTAMP` | Upstream manifest generation timestamp. |
 | `ingested_at` | `TIMESTAMP` | Timestamp of last ingestion. |
 {/* SCHEMA:END */}

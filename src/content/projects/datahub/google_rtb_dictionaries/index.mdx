@@ -20,6 +20,7 @@ The Google RTB Taxonomy Dictionaries dataset publishes 7 official lookup tables 
 - **`content_labels`** — content quality / placement labels
 - **`vendors`** — Authorized Buyers vendor IDs
 - **`data_providers`** — audience data provider IDs
+- **`google_ads_criteria`** — 13 official Google Ads API audience & targeting lookup tables (`affinity_category`, `in_market_category`, `life_event`, `extended_demographic`, `mobile_app_category`, `smartphone_user_interest`, `language`, `platform`, `mobile_platform`, `age_range`, `gender`, `income_range`, `parental_status`)
 
 > **Geo targeting:** Intentionally omitted because Google already publishes official geo mapping tables in `bigquery-public-data.google_ads.geotargets` and `bigquery-public-data.google_ads_geo_mapping_us`.
 
@@ -112,5 +113,23 @@ ORDER BY kind, id;
 |---|---|---|
 | `id` | `INTEGER` | Official Google RTB numeric identifier. |
 | `name` | `STRING` | Human-readable taxonomy label or provider name. |
+| `ingested_at` | `TIMESTAMP` | Timestamp of last ingestion. |
+{/* SCHEMA:END */}
+
+### google_ads_criteria
+
+{/* SCHEMA:START google_rtb_dictionaries.google_ads_criteria */}
+| Column | Type | Description |
+|---|---|---|
+| `taxonomy` | `STRING` | Dictionary taxonomy name (`affinity_category`, `in_market_category`, `life_event`, `extended_demographic`, `mobile_app_category`, `smartphone_user_interest`, `language`, `platform`, `mobile_platform`, `age_range`, `gender`, `income_range`, `parental_status`). |
+| `criterion_id` | `INTEGER` | Official Google Ads numeric criterion or category ID. |
+| `parent_id` | `INTEGER` | Parent category ID for hierarchical taxonomies (`0` or null for root). |
+| `name` | `STRING` | Human-readable label or category name. |
+| `path` | `STRING` | Hierarchical category path, when applicable. |
+| `code` | `STRING` | Short code (e.g. ISO language code for `language`). |
+| `enum_value` | `STRING` | Google Ads API enum identifier, when applicable. |
+| `major_version` | `INTEGER` | Major OS version (for `mobile_platform`). |
+| `minor_version` | `INTEGER` | Minor OS version (for `mobile_platform`). |
+| `operator_type` | `STRING` | Version comparison operator (for `mobile_platform`). |
 | `ingested_at` | `TIMESTAMP` | Timestamp of last ingestion. |
 {/* SCHEMA:END */}

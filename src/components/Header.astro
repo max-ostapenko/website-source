@@ -1,11 +1,26 @@
 ---
+import { DATAHUB_NAV_ITEMS } from '../lib/datahubNav';
+
 interface Props {
   currentPath?: string;
 }
 
 const { currentPath = Astro.url.pathname } = Astro.props;
 
-const navLinks = [
+type NavChild = {
+  title: string;
+  href: string;
+  external?: boolean;
+  children?: { title: string; href: string }[];
+};
+
+type NavLink = {
+  title: string;
+  href: string;
+  children?: NavChild[];
+};
+
+const navLinks: NavLink[] = [
   {
     title: 'learning',
     href: '/learning/',
@@ -25,9 +40,11 @@ const navLinks = [
       { title: 'Google Cloud Radar', href: '/projects/google_cloud_radar/' },
       { title: 'GCP Region Locator', href: '/projects/google_cloud_region_locator/' },
       { title: 'GA4 Data Import', href: '/projects/google_analytics_4_data_import/' },
-      { title: 'Datahub: Safe Browsing', href: '/projects/datahub/safe_browsing/' },
-      { title: 'Datahub: Abusive Experience', href: '/projects/datahub/abusive_experience_report/' },
-      { title: 'Datahub: Ad Experience', href: '/projects/datahub/ad_experience_report/' },
+      {
+        title: 'Datahub',
+        href: '/projects/datahub/',
+        children: DATAHUB_NAV_ITEMS,
+      },
       { title: 'Web Almanac - Privacy ↗', href: 'https://almanac.httparchive.org/en/2024/privacy', external: true },
     ]
   },
@@ -93,11 +110,26 @@ const socialLinks = [
                         href={sub.href}
                         target={sub.external ? '_blank' : '_self'}
                         rel={sub.external ? 'noopener noreferrer' : ''}
-                        class="dropdown-link"
+                        class={`dropdown-link ${sub.children ? 'dropdown-link--parent' : ''}`}
                         aria-current={!sub.external && currentPath === sub.href ? 'page' : undefined}
                       >
                         {sub.title}
                       </a>
+                      {sub.children && (
+                        <ul class="dropdown-sublist">
+                          {sub.children.map((nested) => (
+                            <li>
+                              <a
+                                href={nested.href}
+                                class="dropdown-sublink"
+                                aria-current={currentPath === nested.href ? 'page' : undefined}
+                              >
+                                {nested.title}
+                              </a>
+                            </li>
+                          ))}
+                        </ul>
+                      )}
                     </li>
                   ))}
                 </ul>
@@ -174,6 +206,21 @@ const socialLinks = [
                     >
                       {sub.title}
                     </a>
+                    {sub.children && (
+                      <ul class="mobile-subnav-nested">
+                        {sub.children.map((nested) => (
+                          <li>
+                            <a
+                              href={nested.href}
+                              class="mobile-sublink"
+                              aria-current={currentPath === nested.href ? 'page' : undefined}
+                            >
+                              {nested.title}
+                            </a>
+                          </li>
+                        ))}
+                      </ul>
+                    )}
                   </li>
                 ))}
               </ul>
@@ -313,7 +360,9 @@ const socialLinks = [
     top: 100%;
     left: 0;
     background: #ffffff;
-    min-width: 220px;
+    min-width: 260px;
+    max-height: 75vh;
+    overflow-y: auto;
     list-style: none;
     padding: 6px 0;
     border-radius: 6px;
@@ -347,12 +396,33 @@ const socialLinks = [
   }
 
   .dropdown-link:hover,
-  .dropdown-link:focus-visible {
+  .dropdown-link:focus-visible,
+  .dropdown-sublink:hover,
+  .dropdown-sublink:focus-visible {
     background-color: var(--color-primary-light);
     color: var(--color-primary);
     text-decoration: none;
     outline: 2px solid var(--color-primary);
     outline-offset: -2px;
+  }
+
+  .dropdown-link--parent {
+    font-weight: 600;
+  }
+
+  .dropdown-sublist {
+    list-style: none;
+    margin: 0 0 4px 0;
+    padding: 0;
+  }
+
+  .dropdown-sublink {
+    display: block;
+    padding: 6px 16px 6px 28px;
+    color: var(--color-text-muted);
+    text-decoration: none;
+    font-size: 0.85rem;
+    transition: background 0.15s ease;
   }
 
   /* Tools & Socials */
@@ -468,6 +538,11 @@ const socialLinks = [
   .mobile-subnav {
     padding-left: 1rem !important;
     margin-bottom: 0.5rem;
+  }
+
+  .mobile-subnav-nested {
+    padding-left: 1rem !important;
+    margin-bottom: 0.25rem;
   }
 
   .mobile-sublink {

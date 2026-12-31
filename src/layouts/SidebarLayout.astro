@@ -12,6 +12,7 @@ import {
   techArticleSchema,
 } from '../lib/structuredData';
 import type { RelatedItem } from '../lib/relatedContent';
+import { DATAHUB_NAV_ITEMS } from '../lib/datahubNav';
 
 interface Props {
   title: string;
@@ -70,11 +71,8 @@ const sidebarMenus = {
     { title: 'GA4 Data Import', href: '/projects/google_analytics_4_data_import/' },
     {
       group: 'Datahub',
-      items: [
-        { title: 'Safe Browsing', href: '/projects/datahub/safe_browsing/' },
-        { title: 'Abusive Experience Report', href: '/projects/datahub/abusive_experience_report/' },
-        { title: 'Ad Experience Report', href: '/projects/datahub/ad_experience_report/' },
-      ]
+      href: '/projects/datahub/',
+      items: DATAHUB_NAV_ITEMS,
     },
     {
       group: 'HTTP Archive',
@@ -110,7 +108,17 @@ const menuItems = sidebarMenus[section] || [];
             {menuItems.map((item: any) => (
               item.group ? (
                 <li class="sidebar-group">
-                  <span class="group-title">{item.group}</span>
+                  {item.href ? (
+                    <a
+                      href={item.href}
+                      class={`group-title group-title--link ${currentPath === item.href ? 'active' : ''}`}
+                      aria-current={currentPath === item.href ? 'page' : undefined}
+                    >
+                      {item.group}
+                    </a>
+                  ) : (
+                    <span class="group-title">{item.group}</span>
+                  )}
                   <ul class="group-list">
                     {item.items.map((sub: any) => (
                       <li>
@@ -215,6 +223,24 @@ const menuItems = sidebarMenus[section] || [];
     letter-spacing: 0.05em;
     display: block;
     margin-bottom: 0.4rem;
+  }
+
+  .group-title--link {
+    padding: 4px 10px;
+    border-radius: var(--radius-sm);
+    text-decoration: none;
+    transition: var(--transition);
+  }
+
+  .group-title--link:hover {
+    background-color: var(--color-bg-subtle);
+    color: var(--color-primary);
+    text-decoration: none;
+  }
+
+  .group-title--link.active {
+    background-color: var(--color-primary-light);
+    color: var(--color-primary);
   }
 
   .sidebar-link {

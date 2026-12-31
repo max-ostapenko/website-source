@@ -11,11 +11,13 @@ other-links:
 
 ## Overview
 
-The Google Service Status dataset archives official product catalogs and incident timelines from three Google status dashboards, refreshed weekly:
+The Google Service Status dataset archives official product catalogs and incident timelines from five Google status dashboards, refreshed weekly:
 
 - **Google Search** (`search`) — [status.search.google.com](https://status.search.google.com/)
 - **Google Ads Publisher** (`ads`) — [ads.google.com/status/publisher](https://ads.google.com/status/publisher/)
 - **Google Cloud** (`cloud`) — [status.cloud.google.com](https://status.cloud.google.com/)
+- **Google Workspace** (`workspace`) — [www.google.com/appsstatus/dashboard](https://www.google.com/appsstatus/dashboard/)
+- **Firebase** (`firebase`) — [status.firebase.google.com](https://status.firebase.google.com/)
 
 Because upstream `incidents.json` feeds only retain a rolling window (such as 12 months for Search), `google_status.incidents` is **upserted** on `(platform, id)` each week to build a permanent historical archive.
 
@@ -64,7 +66,7 @@ ORDER BY platform, incident_count DESC;
 {/* SCHEMA:START google_status.products */}
 | Column | Type | Description |
 |---|---|---|
-| `platform` | `STRING` | Google status dashboard platform (`search`, `ads`, or `cloud`). |
+| `platform` | `STRING` | Google status dashboard platform (`search`, `ads`, `cloud`, `workspace`, or `firebase`). |
 | `id` | `STRING` | Official product identifier from the status feed. |
 | `title` | `STRING` | Product display name (trimmed). |
 | `current_title` | `STRING` | Current product display name when renamed (Google Cloud feed). |
@@ -76,7 +78,7 @@ ORDER BY platform, incident_count DESC;
 {/* SCHEMA:START google_status.incidents */}
 | Column | Type | Description |
 |---|---|---|
-| `platform` | `STRING` | Google status dashboard platform (`search`, `ads`, or `cloud`). |
+| `platform` | `STRING` | Google status dashboard platform (`search`, `ads`, `cloud`, `workspace`, or `firebase`). |
 | `id` | `STRING` | Unique incident identifier. |
 | `number` | `STRING` | Numeric incident reference string. |
 | `begin` | `TIMESTAMP` | Timestamp when the incident began. |
