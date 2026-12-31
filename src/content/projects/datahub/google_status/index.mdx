@@ -1,0 +1,114 @@
+---
+title: Google Service Status - Search Ads & Cloud
+description: Archived Google Search, Google Ads, and Google Cloud status incidents and product catalogs, upserted weekly to preserve historical outage timelines beyond upstream rolling windows.
+categories: ["bigquery", "datasets", "monitoring"]
+license: https://developers.google.com/terms
+other-links:
+    - text: Open in BigQuery
+      icon: google
+      href: https://console.cloud.google.com/bigquery/analytics-hub/discovery/projects/350147566624/locations/us/dataExchanges/privacy_and_ads/listings/google_status
+---
+
+## Overview
+
+The Google Service Status dataset archives official product catalogs and incident timelines from three Google status dashboards, refreshed weekly:
+
+- **Google Search** (`search`) — [status.search.google.com](https://status.search.google.com/)
+- **Google Ads Publisher** (`ads`) — [ads.google.com/status/publisher](https://ads.google.com/status/publisher/)
+- **Google Cloud** (`cloud`) — [status.cloud.google.com](https://status.cloud.google.com/)
+
+Because upstream `incidents.json` feeds only retain a rolling window (such as 12 months for Search), `google_status.incidents` is **upserted** on `(platform, id)` each week to build a permanent historical archive.
+
+Available at:
+
+- Public Dataset on [BigQuery Analytics Hub](https://console.cloud.google.com/bigquery/analytics-hub/discovery/projects/350147566624/locations/us/dataExchanges/privacy_and_ads/listings/google_status)
+
+## Usage
+
+```sql
+-- Recent Google Search ranking updates and outages
+WITH search_incidents AS (
+  SELECT
+    begin,
+    `end`,
+    status_impact,
+    severity,
+    service_name,
+    external_desc
+  FROM `google_status.incidents`
+  WHERE platform = 'search'
+)
+SELECT *
+FROM search_incidents
+ORDER BY begin DESC
+LIMIT 25;
+
+-- Incident count by platform and impact
+WITH summary AS (
+  SELECT
+    platform,
+    status_impact,
+    COUNT(*) AS incident_count
+  FROM `google_status.incidents`
+  GROUP BY platform, status_impact
+)
+SELECT *
+FROM summary
+ORDER BY platform, incident_count DESC;
+```
+
+## Schema
+
+### products
+
+{/* SCHEMA:START google_status.products */}
+| Column | Type | Description |
+|---|---|---|
+| `platform` | `STRING` | Google status dashboard platform (`search`, `ads`, or `cloud`). |
+| `id` | `STRING` | Official product identifier from the status feed. |
+| `title` | `STRING` | Product display name (trimmed). |
+| `current_title` | `STRING` | Current product display name when renamed (Google Cloud feed). |
+| `ingested_at` | `TIMESTAMP` | Timestamp of last ingestion. |
+{/* SCHEMA:END */}
+
+### incidents
+
+{/* SCHEMA:START google_status.incidents */}
+| Column | Type | Description |
+|---|---|---|
+| `platform` | `STRING` | Google status dashboard platform (`search`, `ads`, or `cloud`). |
+| `id` | `STRING` | Unique incident identifier. |
+| `number` | `STRING` | Numeric incident reference string. |
+| `begin` | `TIMESTAMP` | Timestamp when the incident began. |
+| `end` | `TIMESTAMP` | Timestamp when the incident ended (null while ongoing). |
+| `created` | `TIMESTAMP` | Timestamp when the incident record was created. |
+| `modified` | `TIMESTAMP` | Timestamp when the incident record was last modified. |
+| `external_desc` | `STRING` | Public summary of the incident or update. |
+| `status_impact` | `STRING` | Impact classification (e.g. `SERVICE_INFORMATION`, `SERVICE_DISRUPTION`, `SERVICE_OUTAGE`). |
+| `severity` | `STRING` | Severity level (e.g. `low`, `medium`, `high`). |
+| `service_key` | `STRING` | Primary affected service key. |
+| `service_name` | `STRING` | Primary affected service display name. |
+| `uri` | `STRING` | Relative incident path on the status dashboard. |
+| `affected_products.id` | `STRING` | Official product identifier. |
+| `affected_products.title` | `STRING` | Product display name at incident time. |
+| `affected_products.current_title` | `STRING` | Current product display name when renamed (Google Cloud feed). |
+| `currently_affected_locations.id` | `STRING` | Location or region identifier. |
+| `currently_affected_locations.title` | `STRING` | Human-readable location or region name. |
+| `previously_affected_locations.id` | `STRING` | Location or region identifier. |
+| `previously_affected_locations.title` | `STRING` | Human-readable location or region name. |
+| `most_recent_update.created` | `TIMESTAMP` | Timestamp when the update entry was created. |
+| `most_recent_update.modified` | `TIMESTAMP` | Timestamp when the update entry was last modified. |
+| `most_recent_update.when` | `TIMESTAMP` | Timestamp representing when the update occurred. |
+| `most_recent_update.text` | `STRING` | Update message text. |
+| `most_recent_update.status` | `STRING` | Service status code at the time of this update. |
+| `most_recent_update.affected_locations.id` | `STRING` | Location or region identifier. |
+| `most_recent_update.affected_locations.title` | `STRING` | Human-readable location or region name. |
+| `updates.created` | `TIMESTAMP` | Timestamp when the update entry was created. |
+| `updates.modified` | `TIMESTAMP` | Timestamp when the update entry was last modified. |
+| `updates.when` | `TIMESTAMP` | Timestamp representing when the update occurred. |
+| `updates.text` | `STRING` | Update message text. |
+| `updates.status` | `STRING` | Service status code at the time of this update. |
+| `updates.affected_locations.id` | `STRING` | Location or region identifier. |
+| `updates.affected_locations.title` | `STRING` | Human-readable location or region name. |
+| `ingested_at` | `TIMESTAMP` | Timestamp of last ingestion. |
+{/* SCHEMA:END */}

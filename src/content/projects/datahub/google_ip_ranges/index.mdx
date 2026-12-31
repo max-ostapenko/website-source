@@ -1,0 +1,79 @@
+---
+title: Google Crawler & Cloud IP Ranges
+description: Official Googlebot, special crawler, user-triggered fetcher, Google services, and Google Cloud IPv4/IPv6 CIDR prefix ranges from all 7 Google IP feeds.
+categories: ["bigquery", "datasets", "seo"]
+license: https://developers.google.com/terms
+other-links:
+    - text: Open in BigQuery
+      icon: google
+      href: https://console.cloud.google.com/bigquery/analytics-hub/discovery/projects/350147566624/locations/us/dataExchanges/privacy_and_ads/listings/google_ip_ranges
+---
+
+## Overview
+
+The Google Crawler & Cloud IP Ranges dataset consolidates all 7 official Google IPv4/IPv6 CIDR prefix feeds into a single BigQuery table, refreshed weekly:
+
+- **`common_crawlers`** (`crawler`) — Googlebot and standard crawlers
+- **`special_crawlers`** (`crawler`) — Ads and special-case crawlers
+- **`user_triggered_fetchers`** (`fetcher`) — user-triggered fetchers (Google Cloud / GAE)
+- **`user_triggered_fetchers_google`** (`fetcher`) — user-triggered fetchers (Google-controlled)
+- **`user_triggered_agents`** (`fetcher`) — user-triggered agents
+- **`google_services`** (`google`) — Google services (`goog.json`)
+- **`google_cloud`** (`cloud`) — Google Cloud regional customer/service ranges (`cloud.json`)
+
+Available at:
+
+- Public Dataset on [BigQuery Analytics Hub](https://console.cloud.google.com/bigquery/analytics-hub/discovery/projects/350147566624/locations/us/dataExchanges/privacy_and_ads/listings/google_ip_ranges)
+
+## Usage
+
+```sql
+-- Prefix counts by feed and IP version
+WITH counts AS (
+  SELECT
+    feed,
+    category,
+    ip_version,
+    COUNT(*) AS prefix_count
+  FROM `google_ip_ranges.prefixes`
+  GROUP BY feed, category, ip_version
+)
+SELECT *
+FROM counts
+ORDER BY category, feed, ip_version;
+
+-- Check whether an IPv4 address falls within any Googlebot/common crawler range
+WITH target_ip AS (
+  SELECT NET.SAFE_IP_FROM_STRING('66.249.66.1') AS ip_bytes
+),
+crawler_nets AS (
+  SELECT
+    cidr,
+    NET.SAFE_IP_FROM_STRING(SPLIT(cidr, '/')[SAFE_OFFSET(0)]) AS net_ip,
+    CAST(SPLIT(cidr, '/')[SAFE_OFFSET(1)] AS INT64) AS mask_bits
+  FROM `google_ip_ranges.prefixes`
+  WHERE feed = 'common_crawlers' AND ip_version = 4
+)
+SELECT c.cidr
+FROM crawler_nets AS c
+CROSS JOIN target_ip AS t
+WHERE NET.IP_TRUNC(t.ip_bytes, c.mask_bits) = NET.IP_TRUNC(c.net_ip, c.mask_bits);
+```
+
+## Schema
+
+### prefixes
+
+{/* SCHEMA:START google_ip_ranges.prefixes */}
+| Column | Type | Description |
+|---|---|---|
+| `feed` | `STRING` | Source feed identifier (`common_crawlers`, `special_crawlers`, `user_triggered_fetchers`, `user_triggered_fetchers_google`, `user_triggered_agents`, `google_services`, `google_cloud`). |
+| `category` | `STRING` | High-level group (`crawler`, `fetcher`, `google`, `cloud`). |
+| `ip_version` | `INTEGER` | IP version (`4` or `6`). |
+| `cidr` | `STRING` | IPv4 or IPv6 CIDR prefix (e.g. `66.249.64.0/19` or `2001:4860:4801:10::/64`). |
+| `service` | `STRING` | Service name (populated for `google_cloud`, e.g. `Google Cloud`). |
+| `scope` | `STRING` | Cloud region or scope (populated for `google_cloud`, e.g. `us-central1`). |
+| `creation_time` | `TIMESTAMP` | Upstream feed publication timestamp (UTC). |
+| `sync_token` | `STRING` | Upstream feed sync token (populated for `google_services` and `google_cloud`). |
+| `ingested_at` | `TIMESTAMP` | Timestamp of last ingestion. |
+{/* SCHEMA:END */}
