@@ -1,0 +1,83 @@
+---
+title: Google Fonts Metadata Catalog
+description: Complete Google Fonts catalog metadata including families, popularity and trending ranks, subsets, scripts, designers, and variable font axes.
+categories: ["bigquery", "datasets", "web"]
+license: https://developers.google.com/terms
+other-links:
+    - text: Open in BigQuery
+      icon: google
+      href: https://console.cloud.google.com/bigquery/analytics-hub/discovery/projects/350147566624/locations/us/dataExchanges/privacy_and_ads/listings/google_fonts
+---
+
+## Overview
+
+Complete metadata for the Google Fonts catalog (`fonts.google.com/metadata/fonts`), including family popularity/trending ranks, language and subset coverage, and the OpenType variable font axes registry, refreshed weekly.
+
+Available at:
+
+- Public Dataset on [BigQuery Analytics Hub](https://console.cloud.google.com/bigquery/analytics-hub/discovery/projects/350147566624/locations/us/dataExchanges/privacy_and_ads/listings/google_fonts)
+
+## Usage
+
+```sql
+-- Top 25 most popular Google Fonts
+WITH ranked AS (
+  SELECT family, category, popularity, trending, ARRAY_LENGTH(axes) AS axis_count
+  FROM `google_fonts.families`
+)
+SELECT *
+FROM ranked
+ORDER BY popularity ASC
+LIMIT 25;
+```
+
+## Schema
+
+### families
+
+{/* SCHEMA:START google_fonts.families */}
+| Column | Type | Description |
+|---|---|---|
+| `family` | `STRING` | Canonical Google Fonts family name. |
+| `display_name` | `STRING` | Optional alternate display name. |
+| `category` | `STRING` | Primary font category (e.g. `Sans Serif`, `Serif`, `Display`, `Handwriting`, `Monospace`). |
+| `stroke` | `STRING` | Stroke style classification. |
+| `classifications` | `ARRAY<STRING>` | Additional typographic classifications. |
+| `size` | `INTEGER` | Representative font payload size in bytes. |
+| `subsets` | `ARRAY<STRING>` | Supported character subsets (e.g. `latin`, `cyrillic`). |
+| `designers` | `ARRAY<STRING>` | Font designer names. |
+| `date_added` | `DATE` | Date the family was added to Google Fonts. |
+| `last_modified` | `DATE` | Date the family was last modified. |
+| `popularity` | `INTEGER` | Google Fonts popularity rank (lower is more popular). |
+| `trending` | `INTEGER` | Google Fonts trending rank. |
+| `default_sort` | `INTEGER` | Default catalog sort order. |
+| `primary_script` | `STRING` | Primary writing script code, when specified. |
+| `primary_language` | `STRING` | Primary language code, when specified. |
+| `languages` | `ARRAY<STRING>` | Supported language tags. |
+| `color_capabilities` | `ARRAY<STRING>` | Supported color font formats (e.g. `COLRV1`). |
+| `is_noto` | `BOOLEAN` | Whether the family belongs to the Noto font project. |
+| `is_open_source` | `BOOLEAN` | Whether the family is open source. |
+| `is_brand_font` | `BOOLEAN` | Whether the family is a brand font. |
+| `axes.tag` | `STRING` | 4-character OpenType axis tag (e.g. `wght`, `opsz`). |
+| `axes.min` | `FLOAT` | Minimum supported value. |
+| `axes.default_value` | `FLOAT` | Default axis value. |
+| `axes.max` | `FLOAT` | Maximum supported value. |
+| `ingested_at` | `TIMESTAMP` | Timestamp of last ingestion. |
+{/* SCHEMA:END */}
+
+### axes
+
+{/* SCHEMA:START google_fonts.axes */}
+| Column | Type | Description |
+|---|---|---|
+| `tag` | `STRING` | 4-character OpenType variable axis tag (e.g. `wght`, `opsz`). |
+| `display_name` | `STRING` | Human-readable axis name. |
+| `min` | `FLOAT` | Minimum supported value. |
+| `default_value` | `FLOAT` | Default axis value. |
+| `max` | `FLOAT` | Maximum supported value. |
+| `precision` | `INTEGER` | Step precision exponent. |
+| `description` | `STRING` | Axis usage description. |
+| `fallback_only` | `BOOLEAN` | Whether the axis is fallback-only. |
+| `illustration_url` | `STRING` | URL to the axis illustration SVG. |
+| `ingested_at` | `TIMESTAMP` | Timestamp of last ingestion. |
+{/* SCHEMA:END */}

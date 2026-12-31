@@ -1,0 +1,49 @@
+---
+title: Google Play Supported Devices
+description: Google Play certified Android supported devices catalog mapping retail branding, marketing names, device codenames, and model identifiers.
+categories: ["bigquery", "datasets", "android"]
+license: https://developers.google.com/terms
+other-links:
+    - text: Open in BigQuery
+      icon: google
+      href: https://console.cloud.google.com/bigquery/analytics-hub/discovery/projects/350147566624/locations/us/dataExchanges/privacy_and_ads/listings/google_play_devices
+---
+
+## Overview
+
+Google Play's certified Android supported devices catalog (`supported_devices.csv`), mapping retail brands and consumer marketing names to Android `device` and `model` identifiers, refreshed weekly.
+
+Available at:
+
+- Public Dataset on [BigQuery Analytics Hub](https://console.cloud.google.com/bigquery/analytics-hub/discovery/projects/350147566624/locations/us/dataExchanges/privacy_and_ads/listings/google_play_devices)
+
+## Usage
+
+```sql
+-- Device counts by brand
+WITH brand_counts AS (
+  SELECT
+    retail_branding,
+    COUNT(*) AS device_count
+  FROM `google_play_devices.supported_devices`
+  GROUP BY retail_branding
+)
+SELECT *
+FROM brand_counts
+ORDER BY device_count DESC
+LIMIT 25;
+```
+
+## Schema
+
+### supported_devices
+
+{/* SCHEMA:START google_play_devices.supported_devices */}
+| Column | Type | Description |
+|---|---|---|
+| `retail_branding` | `STRING` | Retail brand name (e.g. `Google`, `Samsung`), nullable when empty. |
+| `marketing_name` | `STRING` | Consumer-facing device marketing name (e.g. `Pixel 9 Pro`), nullable when empty. |
+| `device` | `STRING` | Android `ro.product.device` codename. |
+| `model` | `STRING` | Android `ro.product.model` identifier. |
+| `ingested_at` | `TIMESTAMP` | Timestamp of last ingestion. |
+{/* SCHEMA:END */}

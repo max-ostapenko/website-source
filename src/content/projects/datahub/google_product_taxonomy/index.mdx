@@ -1,0 +1,49 @@
+---
+title: Google Product Taxonomy
+description: Official Google Merchant Center and Shopping Ads product category hierarchy across 7 major locales.
+categories: ["bigquery", "datasets", "adtech"]
+license: https://developers.google.com/terms
+other-links:
+    - text: Open in BigQuery
+      icon: google
+      href: https://console.cloud.google.com/bigquery/analytics-hub/discovery/projects/350147566624/locations/us/dataExchanges/privacy_and_ads/listings/google_product_taxonomy
+---
+
+## Overview
+
+Official Google Merchant Center / Shopping Ads product category taxonomy across 7 major locales (`en-US`, `de-DE`, `fr-FR`, `es-ES`, `it-IT`, `pt-BR`, `ja-JP`), refreshed weekly.
+
+Available at:
+
+- Public Dataset on [BigQuery Analytics Hub](https://console.cloud.google.com/bigquery/analytics-hub/discovery/projects/350147566624/locations/us/dataExchanges/privacy_and_ads/listings/google_product_taxonomy)
+
+## Usage
+
+```sql
+-- Top-level Shopping categories in en-US
+WITH top_levels AS (
+  SELECT category_id, name, full_path
+  FROM `google_product_taxonomy.categories`
+  WHERE locale = 'en-US' AND depth = 1
+)
+SELECT *
+FROM top_levels
+ORDER BY name;
+```
+
+## Schema
+
+### categories
+
+{/* SCHEMA:START google_product_taxonomy.categories */}
+| Column | Type | Description |
+|---|---|---|
+| `locale` | `STRING` | BCP-47 locale code (`en-US`, `de-DE`, `fr-FR`, `es-ES`, `it-IT`, `pt-BR`, `ja-JP`). |
+| `category_id` | `INTEGER` | Official Google Product Category numeric ID. |
+| `full_path` | `STRING` | Full ` > `-delimited category hierarchy path. |
+| `name` | `STRING` | Leaf category display name. |
+| `depth` | `INTEGER` | Number of hierarchy levels (`1` for top-level categories). |
+| `levels` | `ARRAY<STRING>` | Ordered array of category hierarchy levels from root to leaf. |
+| `taxonomy_version` | `STRING` | Taxonomy release version parsed from the feed header comment. |
+| `ingested_at` | `TIMESTAMP` | Timestamp of last ingestion. |
+{/* SCHEMA:END */}

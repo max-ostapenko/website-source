@@ -14,4 +14,8 @@ export const DATAHUB_NAV_ITEMS: DatahubNavItem[] = [
   { title: 'Chrome Web Security', href: '/projects/datahub/chrome_security/' },
   { title: 'Chrome Platform', href: '/projects/datahub/chrome_platform/' },
   { title: 'GCP Region Carbon Data', href: '/projects/datahub/gcp_region_carbon/' },
+  { title: 'Google Product Taxonomy', href: '/projects/datahub/google_product_taxonomy/' },
+  { title: 'Google Play Supported Devices', href: '/projects/datahub/google_play_devices/' },
+  { title: 'Google Fonts Metadata', href: '/projects/datahub/google_fonts/' },
+  { title: 'Google API Discovery', href: '/projects/datahub/google_api_discovery/' },
 ];

@@ -1,0 +1,61 @@
+---
+title: Google API Discovery Directory
+description: Complete Google API Discovery Service directory listing public Google REST APIs, versions, preferred flags, Discovery URLs, and documentation links.
+categories: ["bigquery", "datasets", "gcp"]
+license: https://developers.google.com/terms
+other-links:
+    - text: Open in BigQuery
+      icon: google
+      href: https://console.cloud.google.com/bigquery/analytics-hub/discovery/projects/350147566624/locations/us/dataExchanges/privacy_and_ads/listings/google_api_discovery
+---
+
+## Overview
+
+Official Google API Discovery Service directory (`discovery.googleapis.com/discovery/v1/apis`), indexing public Google REST APIs, versions, preferred flags, Discovery document URLs, and documentation links, refreshed weekly.
+
+Available at:
+
+- Public Dataset on [BigQuery Analytics Hub](https://console.cloud.google.com/bigquery/analytics-hub/discovery/projects/350147566624/locations/us/dataExchanges/privacy_and_ads/listings/google_api_discovery)
+
+## Usage
+
+```sql
+-- Count versions per API and show the preferred version
+WITH preferred_apis AS (
+  SELECT name, version AS preferred_version, title, documentation_link
+  FROM `google_api_discovery.apis`
+  WHERE preferred = TRUE
+),
+version_counts AS (
+  SELECT name, COUNT(*) AS version_count
+  FROM `google_api_discovery.apis`
+  GROUP BY name
+)
+SELECT p.name, p.preferred_version, v.version_count, p.title
+FROM preferred_apis AS p
+INNER JOIN version_counts AS v
+  ON p.name = v.name
+ORDER BY v.version_count DESC, p.name
+LIMIT 25;
+```
+
+## Schema
+
+### apis
+
+{/* SCHEMA:START google_api_discovery.apis */}
+| Column | Type | Description |
+|---|---|---|
+| `id` | `STRING` | Unique API version identifier (`name:version`). |
+| `name` | `STRING` | API short service name (e.g. `bigquery`, `safebrowsing`). |
+| `version` | `STRING` | API version string (e.g. `v1`, `v2`). |
+| `title` | `STRING` | Human-readable API title. |
+| `description` | `STRING` | Summary of the API's purpose. |
+| `preferred` | `BOOLEAN` | Whether this version is the recommended/preferred version. |
+| `discovery_rest_url` | `STRING` | URL to the API's REST Discovery document. |
+| `discovery_link` | `STRING` | Relative Discovery link, when provided. |
+| `documentation_link` | `STRING` | Official developer documentation URL. |
+| `icon_x16` | `STRING` | 16x16 icon URL. |
+| `icon_x32` | `STRING` | 32x32 icon URL. |
+| `ingested_at` | `TIMESTAMP` | Timestamp of last ingestion. |
+{/* SCHEMA:END */}
