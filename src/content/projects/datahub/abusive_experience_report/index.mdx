@@ -53,11 +53,13 @@ LIMIT 100;
 
 ## Schema
 
-| Column Name | Description |
-|---|---|
-| `reviewedSite` | The name of the reviewed site, e.g., google.com. |
-| `lastChangeTime` | The time at which the site's status last changed. |
-| `abusiveStatus` | The site's Abusive Experience Report status. |
-| `underReview` | Indicates whether the site is currently under review. |
-| `enforcementTime` | The time at which enforcement against the site began or will begin. |
-| `filterStatus` | The site's [enforcement status](https://support.google.com/webtools/answer/7538608). |
+{/* SCHEMA:START abusiveexperiencereport.violatingSites */}
+| Column | Type | Description |
+|---|---|---|
+| `underReview` | `BOOLEAN` | Indicates whether the site is currently under review. |
+| `reviewedSite` | `STRING` | The name of the reviewed site, e.g. `google.com`. |
+| `filterStatus` | `STRING` | The site's [enforcement status](https://support.google.com/webtools/answer/7538608). |
+| `enforcementTime` | `TIMESTAMP` | Time at which enforcement against the site began or will begin. |
+| `abusiveStatus` | `STRING` | The site's Abusive Experience Report status. |
+| `lastChangeTime` | `TIMESTAMP` | Time at which the site's status last changed. |
+{/* SCHEMA:END */}

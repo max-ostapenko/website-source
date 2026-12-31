@@ -43,20 +43,26 @@ Results include the matched URL, hash prefix, list name, threat types, and a des
 
 ### hash_lists
 
-| Column | Description |
-|---|---|
-| `name` | Threat list identifier, e.g. `mw-4b` |
-| `metadata.threat_types` | Array of threat type strings, e.g. `["MALWARE"]` |
-| `metadata.description` | Human-readable description of the threat list |
-| `ingested_at` | Timestamp of last ingestion |
+{/* SCHEMA:START safebrowsing.hash_lists */}
+| Column | Type | Description |
+|---|---|---|
+| `name` | `STRING` | Threat list identifier, e.g. `mw-4b`. |
+| `metadata.threat_types` | `ARRAY<STRING>` | Array of threat type strings, e.g. `["MALWARE"]`. |
+| `metadata.likely_safe_types` | `ARRAY<STRING>` | Array of likely-safe types for global cache lists. |
+| `metadata.hash_length` | `STRING` | Hash prefix length enum for entries in this list. |
+| `metadata.description` | `STRING` | Human-readable description of the threat list. |
+| `ingested_at` | `TIMESTAMP` | Timestamp of last ingestion. |
+{/* SCHEMA:END */}
 
 ### hash_entries
 
-| Column | Description |
-|---|---|
-| `hash_prefix` | 4-byte SHA256 prefix as hex string |
-| `list_name` | Threat list this entry belongs to |
-| `hash_length_bytes` | Length of the hash prefix (always 4 for this dataset) |
-| `version` | List version token |
-| `partial_update` | Whether this was a partial update |
-| `ingested_at` | Timestamp of last ingestion |
+{/* SCHEMA:START safebrowsing.hash_entries */}
+| Column | Type | Description |
+|---|---|---|
+| `hash_prefix` | `STRING` | Hex-encoded SHA256 hash prefix. |
+| `list_name` | `STRING` | Threat list identifier this entry belongs to. |
+| `hash_length_bytes` | `INTEGER` | Byte length of the hash prefix (e.g. `4`). |
+| `version` | `STRING` | Base64-encoded list version token. |
+| `partial_update` | `BOOLEAN` | Whether this entry came from a partial diff update. |
+| `ingested_at` | `TIMESTAMP` | Timestamp of last ingestion. |
+{/* SCHEMA:END */}

@@ -53,16 +53,18 @@ LIMIT 100;
 
 ## Schema
 
-| Column Name | Description |
-|---|---|
-| `reviewedSite` | The name of the reviewed site, e.g., google.com. |
-| `desktopSummary.underReview` | Indicates whether the site is currently under review on desktop platform. |
-| `desktopSummary.enforcementTime` | The time at which enforcement against the site began or will begin on desktop platform. |
-| `desktopSummary.betterAdsStatus` | The site's Ad Experience Report status on desktop platform. |
-| `desktopSummary.filterStatus` | The site's [enforcement status](https://support.google.com/webtools/answer/7308033) for ad filtering on desktop platform. |
-| `desktopSummary.lastChangeTime` | The time at which the site's status last changed on desktop platform. |
-| `mobileSummary.underReview` | Indicates whether the site is currently under review on mobile platform. |
-| `mobileSummary.enforcementTime` | The time at which enforcement against the site began or will begin on mobile platform. |
-| `mobileSummary.betterAdsStatus` | The site's Ad Experience Report status on mobile platform. |
-| `mobileSummary.filterStatus` | The site's enforcement status for ad filtering on mobile platform. |
-| `mobileSummary.lastChangeTime` | The time at which the site's status last changed on mobile platform. |
+{/* SCHEMA:START adexperiencereport.violatingSites */}
+| Column | Type | Description |
+|---|---|---|
+| `desktopSummary.underReview` | `BOOLEAN` | Indicates whether the site is currently under review on desktop. |
+| `desktopSummary.enforcementTime` | `TIMESTAMP` | Time at which enforcement against the site began or will begin on desktop. |
+| `desktopSummary.betterAdsStatus` | `STRING` | The site's Ad Experience Report status on desktop. |
+| `desktopSummary.filterStatus` | `STRING` | The site's [enforcement status](https://support.google.com/webtools/answer/7308033) for ad filtering on desktop. |
+| `desktopSummary.lastChangeTime` | `TIMESTAMP` | Time at which the site's status last changed on desktop. |
+| `mobileSummary.underReview` | `BOOLEAN` | Indicates whether the site is currently under review on mobile. |
+| `mobileSummary.enforcementTime` | `TIMESTAMP` | Time at which enforcement against the site began or will begin on mobile. |
+| `mobileSummary.betterAdsStatus` | `STRING` | The site's Ad Experience Report status on mobile. |
+| `mobileSummary.filterStatus` | `STRING` | The site's enforcement status for ad filtering on mobile. |
+| `mobileSummary.lastChangeTime` | `TIMESTAMP` | Time at which the site's status last changed on mobile. |
+| `reviewedSite` | `STRING` | The name of the reviewed site, e.g. `google.com`. |
+{/* SCHEMA:END */}
