@@ -1,0 +1,104 @@
+---
+title: Google Consent Registries (GDPR, TCF & LGPD)
+description: Official Google Ad Technology Provider (ATP), TCF Additional Consent (AC), Brazil LGPD, and Commonly Used Providers registries with vendor domains and IAB GVL crosswalk IDs.
+categories: ["bigquery", "adtech", "datasets"]
+license: https://developers.google.com/terms
+other-links:
+    - text: Open in BigQuery
+      icon: google
+      href: https://console.cloud.google.com/bigquery/analytics-hub/discovery/projects/350147566624/locations/us/dataExchanges/privacy_and_ads/listings/google_consent_registries
+---
+
+## Overview
+
+The Google Consent Registries dataset consolidates Google's four official AdTech privacy and consent vendor lists into BigQuery, refreshed weekly:
+
+- **`ad_tech_providers`** — Google Ad Technology Providers (ATP) for GDPR / EEA
+- **`additional_consent_providers`** — Google Additional Consent (AC) providers for IAB TCF v2
+- **`lgpd_providers`** — Google AdTech providers for Brazil's LGPD
+- **`commonly_used_providers`** — Crosswalk mapping IAB GVL vendor IDs to Google AC IDs
+
+Available at:
+
+- Public Dataset on [BigQuery Analytics Hub](https://console.cloud.google.com/bigquery/analytics-hub/discovery/projects/350147566624/locations/us/dataExchanges/privacy_and_ads/listings/google_consent_registries)
+
+## Usage
+
+```sql
+-- Look up approved GDPR ATP providers owning a domain
+SELECT
+  provider_id,
+  provider_name,
+  policy_url,
+  domain
+FROM `google_consent_registries.ad_tech_providers`,
+  UNNEST(domains) AS domain
+WHERE domain LIKE '%amazon-adsystem.com'
+LIMIT 50;
+
+-- Map IAB GVL vendor IDs to Google AC IDs
+SELECT
+  name,
+  gvl.id AS iab_gvl_id,
+  ac.id AS google_ac_id,
+  policy_url
+FROM `google_consent_registries.commonly_used_providers`
+CROSS JOIN UNNEST(ids) AS gvl
+CROSS JOIN UNNEST(ids) AS ac
+WHERE gvl.framework = 'IAB GVL'
+  AND ac.framework = 'Google AC'
+ORDER BY name
+LIMIT 100;
+```
+
+## Schema
+
+### ad_tech_providers
+
+{/* SCHEMA:START google_consent_registries.ad_tech_providers */}
+| Column | Type | Description |
+|---|---|---|
+| `provider_id` | `INTEGER` | Numeric Google provider identifier. |
+| `provider_name` | `STRING` | Human-readable provider name. |
+| `policy_url` | `STRING` | URL to the provider's privacy policy. |
+| `domains` | `ARRAY<STRING>` | List of domains associated with the provider (supports wildcard patterns). |
+| `ingested_at` | `TIMESTAMP` | Timestamp of last ingestion. |
+{/* SCHEMA:END */}
+
+### additional_consent_providers
+
+{/* SCHEMA:START google_consent_registries.additional_consent_providers */}
+| Column | Type | Description |
+|---|---|---|
+| `provider_id` | `INTEGER` | Numeric Google provider identifier. |
+| `provider_name` | `STRING` | Human-readable provider name. |
+| `policy_url` | `STRING` | URL to the provider's privacy policy. |
+| `domains` | `ARRAY<STRING>` | List of domains associated with the provider (supports wildcard patterns). |
+| `ingested_at` | `TIMESTAMP` | Timestamp of last ingestion. |
+{/* SCHEMA:END */}
+
+### lgpd_providers
+
+{/* SCHEMA:START google_consent_registries.lgpd_providers */}
+| Column | Type | Description |
+|---|---|---|
+| `provider_id` | `INTEGER` | Numeric Google provider identifier. |
+| `provider_name` | `STRING` | Human-readable provider name. |
+| `policy_url` | `STRING` | URL to the provider's privacy policy. |
+| `domains` | `ARRAY<STRING>` | List of domains associated with the provider (supports wildcard patterns). |
+| `ingested_at` | `TIMESTAMP` | Timestamp of last ingestion. |
+{/* SCHEMA:END */}
+
+### commonly_used_providers
+
+{/* SCHEMA:START google_consent_registries.commonly_used_providers */}
+| Column | Type | Description |
+|---|---|---|
+| `name` | `STRING` | Human-readable provider name. |
+| `policy_url` | `STRING` | URL to the provider's privacy policy. |
+| `ids.framework` | `STRING` | Consent framework name, e.g. `IAB GVL` or `Google AC`. |
+| `ids.id` | `INTEGER` | Vendor identifier within the specified framework. |
+| `version` | `INTEGER` | Numeric feed version published by Google. |
+| `last_updated` | `DATE` | Date when the feed was last updated upstream. |
+| `ingested_at` | `TIMESTAMP` | Timestamp of last ingestion. |
+{/* SCHEMA:END */}
