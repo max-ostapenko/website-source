@@ -1,0 +1,76 @@
+---
+title: Google Cloud Region Carbon Data
+description: Official yearly Google Cloud Carbon-Free Energy (CFE) percentages and grid carbon intensity (gCO2eq/kWh) across all GCP regions from 2019 onward.
+categories: ["bigquery", "datasets", "gcp"]
+license: https://github.com/GoogleCloudPlatform/region-carbon-info/blob/main/LICENSE
+other-links:
+    - text: Open in BigQuery
+      icon: google
+      href: https://console.cloud.google.com/bigquery/analytics-hub/discovery/projects/350147566624/locations/us/dataExchanges/privacy_and_ads/listings/gcp_region_carbon
+---
+
+## Overview
+
+The Google Cloud Region Carbon Data dataset normalizes all yearly CSVs from [GoogleCloudPlatform/region-carbon-info](https://github.com/GoogleCloudPlatform/region-carbon-info) into a single BigQuery table, refreshed weekly:
+
+- **`google_cfe`** — Carbon-Free Energy percentage ratio (`0.0`–`1.0`) per region
+- **`grid_carbon_intensity_gco2eq_per_kwh`** — Grid carbon intensity (`lifecycle` for 2019–2020, `grid` for 2021+)
+
+Available at:
+
+- Public Dataset on [BigQuery Analytics Hub](https://console.cloud.google.com/bigquery/analytics-hub/discovery/projects/350147566624/locations/us/dataExchanges/privacy_and_ads/listings/gcp_region_carbon)
+
+## Usage
+
+```sql
+-- Lowest-carbon Google Cloud regions in the latest reported year
+WITH latest_year AS (
+  SELECT MAX(year) AS max_year
+  FROM `gcp_region_carbon.yearly_emissions`
+),
+ranked AS (
+  SELECT
+    e.year,
+    e.region,
+    e.location,
+    ROUND(e.google_cfe * 100, 1) AS cfe_pct,
+    e.grid_carbon_intensity_gco2eq_per_kwh AS gco2eq_per_kwh
+  FROM `gcp_region_carbon.yearly_emissions` AS e
+  INNER JOIN latest_year AS l
+    ON e.year = l.max_year
+)
+SELECT *
+FROM ranked
+ORDER BY gco2eq_per_kwh ASC
+LIMIT 15;
+
+-- Year-over-year CFE trend for europe-west1
+WITH trend AS (
+  SELECT
+    year,
+    ROUND(google_cfe * 100, 1) AS cfe_pct,
+    grid_carbon_intensity_gco2eq_per_kwh AS gco2eq_per_kwh,
+    intensity_basis
+  FROM `gcp_region_carbon.yearly_emissions`
+  WHERE region = 'europe-west1'
+)
+SELECT *
+FROM trend
+ORDER BY year;
+```
+
+## Schema
+
+### yearly_emissions
+
+{/* SCHEMA:START gcp_region_carbon.yearly_emissions */}
+| Column | Type | Description |
+|---|---|---|
+| `year` | `INTEGER` | Reporting calendar year (e.g. `2019`–`2025`). |
+| `region` | `STRING` | Google Cloud region identifier (e.g. `us-central1`, `europe-west1`). |
+| `location` | `STRING` | Geographic location name for the region (e.g. `Iowa`, `Belgium`). |
+| `google_cfe` | `FLOAT` | Google Cloud Carbon-Free Energy (CFE) ratio between `0.0` and `1.0`, when reported. |
+| `grid_carbon_intensity_gco2eq_per_kwh` | `FLOAT` | Grid carbon intensity in gCO2eq per kWh (lifecycle intensity in 2019–2020; operational/grid intensity from 2021 onward). |
+| `intensity_basis` | `STRING` | Carbon intensity methodology (`lifecycle` for 2019–2020, `grid` for 2021+). |
+| `ingested_at` | `TIMESTAMP` | Timestamp of last ingestion. |
+{/* SCHEMA:END */}
