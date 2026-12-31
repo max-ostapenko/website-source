@@ -1,0 +1,128 @@
+---
+title: Chrome Web Security - CT Logs Root Store & HSTS
+description: Chrome Certificate Transparency Log List v3, CCADB root CA trust status across major browsers, and Chromium HSTS Preload List (~98k force-HTTPS domains).
+categories: ["bigquery", "datasets", "security"]
+license: https://developers.google.com/terms
+other-links:
+    - text: Open in BigQuery
+      icon: google
+      href: https://console.cloud.google.com/bigquery/analytics-hub/discovery/projects/350147566624/locations/us/dataExchanges/privacy_and_ads/listings/chrome_security
+---
+
+## Overview
+
+The Chrome Web Security dataset consolidates three foundational web PKI and transport security feeds, refreshed weekly:
+
+- **`ct_logs`** — Chrome Certificate Transparency Log List v3 (`rfc6962` and Static CT `tiled` logs)
+- **`root_store`** — CCADB root CA certificates and inclusion status across Chrome, Apple, Microsoft, and Mozilla
+- **`hsts_preload`** — Chromium HSTS Preload List (~98k force-HTTPS domains and public suffixes)
+
+Available at:
+
+- Public Dataset on [BigQuery Analytics Hub](https://console.cloud.google.com/bigquery/analytics-hub/discovery/projects/350147566624/locations/us/dataExchanges/privacy_and_ads/listings/chrome_security)
+
+## Usage
+
+```sql
+-- CT log counts by format and lifecycle state
+WITH summary AS (
+  SELECT
+    format,
+    state,
+    COUNT(*) AS log_count
+  FROM `chrome_security.ct_logs`
+  GROUP BY format, state
+)
+SELECT *
+FROM summary
+ORDER BY format, log_count DESC;
+
+-- Root CAs included in Chrome vs other root stores
+WITH chrome_roots AS (
+  SELECT
+    ca_owner,
+    certificate_name,
+    google_chrome_status,
+    apple_status,
+    microsoft_status,
+    mozilla_status
+  FROM `chrome_security.root_store`
+  WHERE google_chrome_status = 'Included'
+)
+SELECT *
+FROM chrome_roots
+ORDER BY ca_owner, certificate_name
+LIMIT 50;
+
+-- HSTS preload entry counts by policy
+WITH policies AS (
+  SELECT
+    policy,
+    include_subdomains,
+    COUNT(*) AS domain_count
+  FROM `chrome_security.hsts_preload`
+  GROUP BY policy, include_subdomains
+)
+SELECT *
+FROM policies
+ORDER BY domain_count DESC;
+```
+
+## Schema
+
+### ct_logs
+
+{/* SCHEMA:START chrome_security.ct_logs */}
+| Column | Type | Description |
+|---|---|---|
+| `format` | `STRING` | CT log protocol format (`rfc6962` or `tiled`). |
+| `operator_name` | `STRING` | CT log operator organization name. |
+| `operator_emails` | `ARRAY<STRING>` | Contact email addresses for the log operator. |
+| `name` | `STRING` | Short machine-readable log identifier. |
+| `description` | `STRING` | Human-readable CT log description. |
+| `log_id` | `STRING` | Base64-encoded SHA-256 hash of the log's public key. |
+| `key` | `STRING` | Base64-encoded SubjectPublicKeyInfo public key. |
+| `log_type` | `STRING` | Log type classification (e.g. `prod`, `test`), if specified. |
+| `url` | `STRING` | Base URL for RFC 6962 logs. |
+| `submission_url` | `STRING` | Submission URL for Static CT tiled logs. |
+| `monitoring_url` | `STRING` | Monitoring URL for Static CT tiled logs. |
+| `mmd` | `INTEGER` | Maximum Merge Delay in seconds. |
+| `state` | `STRING` | Current Chrome CT log state (`pending`, `qualified`, `usable`, `readonly`, `retired`, `rejected`). |
+| `state_timestamp` | `TIMESTAMP` | Timestamp when the log entered its current state. |
+| `final_tree_size` | `INTEGER` | Final tree size for `readonly` logs, when reported. |
+| `temporal_start_inclusive` | `TIMESTAMP` | Inclusive start of the certificate expiry temporal interval. |
+| `temporal_end_exclusive` | `TIMESTAMP` | Exclusive end of the certificate expiry temporal interval. |
+| `list_version` | `STRING` | Chrome CT log list version string. |
+| `list_timestamp` | `TIMESTAMP` | Publication timestamp of the CT log list. |
+| `ingested_at` | `TIMESTAMP` | Timestamp of last ingestion. |
+{/* SCHEMA:END */}
+
+### root_store
+
+{/* SCHEMA:START chrome_security.root_store */}
+| Column | Type | Description |
+|---|---|---|
+| `ca_owner` | `STRING` | Root CA owner organization. |
+| `certificate_name` | `STRING` | Root CA certificate display name. |
+| `sha256_fingerprint` | `STRING` | Uppercase hex SHA-256 fingerprint of the root certificate. |
+| `google_chrome_status` | `STRING` | Inclusion status in the Chrome Root Store. |
+| `apple_status` | `STRING` | Inclusion status in the Apple Root Store. |
+| `apple_trust_bits` | `STRING` | Trust bits granted in the Apple Root Store. |
+| `microsoft_status` | `STRING` | Inclusion status in the Microsoft Trusted Root Program. |
+| `microsoft_ekus` | `STRING` | Extended Key Usages granted in Microsoft's root store. |
+| `mozilla_status` | `STRING` | Inclusion status in the Mozilla Root Store. |
+| `mozilla_trust_bits` | `STRING` | Trust bits granted in the Mozilla Root Store. |
+| `ingested_at` | `TIMESTAMP` | Timestamp of last ingestion. |
+{/* SCHEMA:END */}
+
+### hsts_preload
+
+{/* SCHEMA:START chrome_security.hsts_preload */}
+| Column | Type | Description |
+|---|---|---|
+| `name` | `STRING` | Preloaded DNS domain or public suffix name. |
+| `policy` | `STRING` | Preload list policy (`public-suffix`, `public-suffix-requested`, `google`, `custom`, `bulk-legacy`, `bulk-18-weeks`, `bulk-1-year`, `test`). |
+| `mode` | `STRING` | Transport security mode (e.g. `force-https`). |
+| `include_subdomains` | `BOOLEAN` | Whether HSTS enforcement applies to all subdomains. |
+| `ingested_at` | `TIMESTAMP` | Timestamp of last ingestion. |
+{/* SCHEMA:END */}

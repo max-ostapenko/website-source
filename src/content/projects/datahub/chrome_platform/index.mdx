@@ -1,0 +1,146 @@
+---
+title: Chrome Platform - Baseline Features & Releases
+description: Web Platform Dashboard (webstatus.dev) Baseline feature support, browser versions, WPT scores, and Chrome daily usage alongside Chromium Dash release history and milestone schedules.
+categories: ["bigquery", "datasets", "web"]
+license: https://developers.google.com/terms
+other-links:
+    - text: Open in BigQuery
+      icon: google
+      href: https://console.cloud.google.com/bigquery/analytics-hub/discovery/projects/350147566624/locations/us/dataExchanges/privacy_and_ads/listings/chrome_platform
+---
+
+## Overview
+
+The Chrome Platform dataset combines Web Platform Dashboard (`webstatus.dev`) Baseline data with official Chromium Dash release history and milestone schedules, refreshed weekly:
+
+- **`web_features`** — ~1,244 web platform features with Baseline status, browser implementation versions/dates, WPT pass scores, vendor positions, and Chrome daily usage
+- **`releases`** — Chrome releases across `Stable`, `Extended`, `Beta`, and `Dev` channels (upserted on `(platform, channel, version)` to accumulate history)
+- **`milestones`** — Chromium milestone branch mappings and active release schedule dates
+
+Available at:
+
+- Public Dataset on [BigQuery Analytics Hub](https://console.cloud.google.com/bigquery/analytics-hub/discovery/projects/350147566624/locations/us/dataExchanges/privacy_and_ads/listings/chrome_platform)
+
+## Usage
+
+```sql
+-- Join Baseline newly available features with Chrome milestone metadata
+WITH chrome_impl AS (
+  SELECT
+    f.feature_id,
+    f.name,
+    f.baseline_status,
+    f.baseline_low_date,
+    f.chrome_daily_usage,
+    SAFE_CAST(impl.version AS INT64) AS chrome_milestone
+  FROM `chrome_platform.web_features` AS f
+  CROSS JOIN UNNEST(f.browser_implementations) AS impl
+  WHERE impl.browser = 'chrome' AND f.baseline_status = 'newly'
+)
+SELECT
+  c.feature_id,
+  c.name,
+  c.baseline_low_date,
+  c.chrome_milestone,
+  m.chromium_branch,
+  m.v8_branch,
+  c.chrome_daily_usage
+FROM chrome_impl AS c
+LEFT JOIN `chrome_platform.milestones` AS m
+  ON c.chrome_milestone = m.milestone
+ORDER BY c.baseline_low_date DESC
+LIMIT 25;
+
+-- Latest Stable releases per platform
+WITH latest AS (
+  SELECT
+    platform,
+    version,
+    milestone,
+    release_time,
+    ROW_NUMBER() OVER (PARTITION BY platform ORDER BY release_time DESC) AS rn
+  FROM `chrome_platform.releases`
+  WHERE channel = 'Stable'
+)
+SELECT platform, version, milestone, release_time
+FROM latest
+WHERE rn = 1
+ORDER BY platform;
+```
+
+## Schema
+
+### web_features
+
+{/* SCHEMA:START chrome_platform.web_features */}
+| Column | Type | Description |
+|---|---|---|
+| `feature_id` | `STRING` | Unique web-features identifier (e.g. `attr`, `subgrid`). |
+| `name` | `STRING` | Human-readable web platform feature name. |
+| `baseline_status` | `STRING` | Baseline status (`widely`, `newly`, `limited`). |
+| `baseline_low_date` | `DATE` | Date the feature became Baseline Newly Available. |
+| `baseline_high_date` | `DATE` | Date the feature became Baseline Widely Available. |
+| `chrome_daily_usage` | `FLOAT` | Fraction of Chrome page loads using this feature (0.0–1.0), when reported. |
+| `spec_links` | `ARRAY<STRING>` | Specification URLs for this feature. |
+| `browser_implementations.browser` | `STRING` | Browser identifier (e.g. `chrome`, `firefox`, `safari`). |
+| `browser_implementations.status` | `STRING` | Implementation status (e.g. `available`, `unavailable`). |
+| `browser_implementations.version` | `STRING` | Browser version that introduced support. |
+| `browser_implementations.date` | `DATE` | Release date of that browser version. |
+| `wpt_scores.channel` | `STRING` | WPT test channel (`stable` or `experimental`). |
+| `wpt_scores.browser` | `STRING` | Browser identifier. |
+| `wpt_scores.score` | `FLOAT` | Pass ratio between 0.0 and 1.0. |
+| `vendor_positions.vendor` | `STRING` | Vendor identifier (e.g. `mozilla`, `webkit`). |
+| `vendor_positions.position` | `STRING` | Standards position (e.g. `positive`, `neutral`, `negative`). |
+| `vendor_positions.url` | `STRING` | Link to the vendor standards-position issue. |
+| `ingested_at` | `TIMESTAMP` | Timestamp of last ingestion. |
+{/* SCHEMA:END */}
+
+### releases
+
+{/* SCHEMA:START chrome_platform.releases */}
+| Column | Type | Description |
+|---|---|---|
+| `platform` | `STRING` | Target OS/platform (e.g. `Windows`, `Mac`, `Linux`, `Android`, `iOS`, `ChromeOS`). |
+| `channel` | `STRING` | Chrome release channel (`Stable`, `Extended`, `Beta`, `Dev`). |
+| `version` | `STRING` | Full Chrome version string (e.g. `159.0.8154.113`). |
+| `milestone` | `INTEGER` | Major Chrome milestone number. |
+| `previous_version` | `STRING` | Immediately preceding version on this platform/channel. |
+| `release_time` | `TIMESTAMP` | Release publication timestamp. |
+| `chromium_main_branch_position` | `INTEGER` | Chromium main branch commit position. |
+| `hashes.angle` | `STRING` | ANGLE commit hash. |
+| `hashes.chromium` | `STRING` | Chromium commit hash. |
+| `hashes.dawn` | `STRING` | Dawn commit hash. |
+| `hashes.devtools` | `STRING` | DevTools commit hash. |
+| `hashes.pdfium` | `STRING` | PDFium commit hash. |
+| `hashes.skia` | `STRING` | Skia commit hash. |
+| `hashes.v8` | `STRING` | V8 commit hash. |
+| `hashes.webrtc` | `STRING` | WebRTC commit hash. |
+| `ingested_at` | `TIMESTAMP` | Timestamp of last ingestion. |
+{/* SCHEMA:END */}
+
+### milestones
+
+{/* SCHEMA:START chrome_platform.milestones */}
+| Column | Type | Description |
+|---|---|---|
+| `milestone` | `INTEGER` | Major Chrome milestone number. |
+| `chromium_branch` | `STRING` | Chromium release branch number. |
+| `chromium_main_branch_position` | `INTEGER` | Chromium main branch commit position at branch point. |
+| `chromium_main_branch_hash` | `STRING` | Chromium main branch Git commit hash. |
+| `v8_branch` | `STRING` | V8 branch identifier. |
+| `skia_branch` | `STRING` | Skia branch identifier. |
+| `angle_branch` | `STRING` | ANGLE branch identifier. |
+| `dawn_branch` | `STRING` | Dawn branch identifier. |
+| `devtools_branch` | `STRING` | DevTools branch identifier. |
+| `pdfium_branch` | `STRING` | PDFium branch identifier. |
+| `webrtc_branch` | `STRING` | WebRTC branch identifier. |
+| `schedule_active` | `BOOLEAN` | Whether this milestone is currently on the active release schedule. |
+| `schedule_phase` | `STRING` | Current lifecycle phase (e.g. `stable`, `beta`, `dev`, `canary`). |
+| `merge_phase` | `STRING` | Current merge approval phase. |
+| `branch_point` | `TIMESTAMP` | Scheduled branch cut timestamp (UTC, populated for active milestones). |
+| `earliest_beta` | `TIMESTAMP` | Earliest beta release timestamp (UTC). |
+| `final_beta` | `TIMESTAMP` | Final beta release timestamp (UTC). |
+| `early_stable` | `TIMESTAMP` | Early stable release timestamp (UTC). |
+| `stable_date` | `TIMESTAMP` | General stable release timestamp (UTC). |
+| `ingested_at` | `TIMESTAMP` | Timestamp of last ingestion. |
+{/* SCHEMA:END */}
