@@ -1,0 +1,116 @@
+---
+title: Google RTB Taxonomy Dictionaries
+description: Official Google Authorized Buyers and OpenRTB lookup tables for product, sensitive, and restricted ad categories, publisher verticals, content labels, vendors, and data providers.
+categories: ["bigquery", "adtech", "datasets"]
+license: https://developers.google.com/terms
+other-links:
+    - text: Open in BigQuery
+      icon: google
+      href: https://console.cloud.google.com/bigquery/analytics-hub/discovery/projects/350147566624/locations/us/dataExchanges/privacy_and_ads/listings/google_rtb_dictionaries
+---
+
+## Overview
+
+The Google RTB Taxonomy Dictionaries dataset publishes 7 official lookup tables from [Google Authorized Buyers Protos and Reference Data](https://developers.google.com/authorized-buyers/rtb/data), refreshed weekly:
+
+- **`ad_product_categories`** — OpenRTB product categories
+- **`ad_sensitive_categories`** — sensitive ad categories
+- **`ad_restricted_categories`** — restricted ad categories
+- **`publisher_verticals`** — publisher vertical taxonomy paths
+- **`content_labels`** — content quality / placement labels
+- **`vendors`** — Authorized Buyers vendor IDs
+- **`data_providers`** — audience data provider IDs
+
+> **Geo targeting:** Intentionally omitted because Google already publishes official geo mapping tables in `bigquery-public-data.google_ads.geotargets` and `bigquery-public-data.google_ads_geo_mapping_us`.
+
+Available at:
+
+- Public Dataset on [BigQuery Analytics Hub](https://console.cloud.google.com/bigquery/analytics-hub/discovery/projects/350147566624/locations/us/dataExchanges/privacy_and_ads/listings/google_rtb_dictionaries)
+
+## Usage
+
+```sql
+-- Decode publisher vertical IDs
+SELECT id, name
+FROM `google_rtb_dictionaries.publisher_verticals`
+ORDER BY id
+LIMIT 50;
+
+-- List all sensitive and restricted ad categories
+SELECT 'sensitive' AS kind, id, name FROM `google_rtb_dictionaries.ad_sensitive_categories`
+UNION ALL
+SELECT 'restricted' AS kind, id, name FROM `google_rtb_dictionaries.ad_restricted_categories`
+ORDER BY kind, id;
+```
+
+## Schema
+
+### ad_product_categories
+
+{/* SCHEMA:START google_rtb_dictionaries.ad_product_categories */}
+| Column | Type | Description |
+|---|---|---|
+| `id` | `INTEGER` | Official Google RTB numeric identifier. |
+| `name` | `STRING` | Human-readable taxonomy label or provider name. |
+| `ingested_at` | `TIMESTAMP` | Timestamp of last ingestion. |
+{/* SCHEMA:END */}
+
+### ad_sensitive_categories
+
+{/* SCHEMA:START google_rtb_dictionaries.ad_sensitive_categories */}
+| Column | Type | Description |
+|---|---|---|
+| `id` | `INTEGER` | Official Google RTB numeric identifier. |
+| `name` | `STRING` | Human-readable taxonomy label or provider name. |
+| `ingested_at` | `TIMESTAMP` | Timestamp of last ingestion. |
+{/* SCHEMA:END */}
+
+### ad_restricted_categories
+
+{/* SCHEMA:START google_rtb_dictionaries.ad_restricted_categories */}
+| Column | Type | Description |
+|---|---|---|
+| `id` | `INTEGER` | Official Google RTB numeric identifier. |
+| `name` | `STRING` | Human-readable taxonomy label or provider name. |
+| `ingested_at` | `TIMESTAMP` | Timestamp of last ingestion. |
+{/* SCHEMA:END */}
+
+### publisher_verticals
+
+{/* SCHEMA:START google_rtb_dictionaries.publisher_verticals */}
+| Column | Type | Description |
+|---|---|---|
+| `id` | `INTEGER` | Official Google RTB numeric identifier. |
+| `name` | `STRING` | Human-readable taxonomy label or provider name. |
+| `ingested_at` | `TIMESTAMP` | Timestamp of last ingestion. |
+{/* SCHEMA:END */}
+
+### content_labels
+
+{/* SCHEMA:START google_rtb_dictionaries.content_labels */}
+| Column | Type | Description |
+|---|---|---|
+| `id` | `INTEGER` | Official Google RTB numeric identifier. |
+| `name` | `STRING` | Human-readable taxonomy label or provider name. |
+| `ingested_at` | `TIMESTAMP` | Timestamp of last ingestion. |
+{/* SCHEMA:END */}
+
+### vendors
+
+{/* SCHEMA:START google_rtb_dictionaries.vendors */}
+| Column | Type | Description |
+|---|---|---|
+| `id` | `INTEGER` | Official Google RTB numeric identifier. |
+| `name` | `STRING` | Human-readable taxonomy label or provider name. |
+| `ingested_at` | `TIMESTAMP` | Timestamp of last ingestion. |
+{/* SCHEMA:END */}
+
+### data_providers
+
+{/* SCHEMA:START google_rtb_dictionaries.data_providers */}
+| Column | Type | Description |
+|---|---|---|
+| `id` | `INTEGER` | Official Google RTB numeric identifier. |
+| `name` | `STRING` | Human-readable taxonomy label or provider name. |
+| `ingested_at` | `TIMESTAMP` | Timestamp of last ingestion. |
+{/* SCHEMA:END */}
