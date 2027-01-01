@@ -15,6 +15,8 @@ const args = new Set(process.argv.slice(2));
 const outputJson = args.has('--json');
 const withGcloud = args.has('--with-gcloud');
 const useExitCode = args.has('--exit-code');
+const tdcOptional = args.has('--tdc-optional');
+const skipTdc = args.has('--skip-tdc');
 
 function haversineKm(lat1, lng1, lat2, lng2) {
   const toRad = (deg) => (deg * Math.PI) / 180;
@@ -97,7 +99,20 @@ async function fetchAllTdcRecords() {
     });
 
     if (!res.ok) {
-      throw new Error(`TDC API returned HTTP ${res.status} for cursor=${cursor}`);
+      const details = [];
+      const cfMitigated = res.headers.get('cf-mitigated');
+      if (cfMitigated) details.push(`cf-mitigated=${cfMitigated}`);
+      const contentType = res.headers.get('content-type') ?? '';
+      if (contentType.includes('application/json')) {
+        try {
+          const errBody = await res.json();
+          if (errBody?.code) details.push(`code=${errBody.code}`);
+        } catch {
+          // ignore invalid JSON error body
+        }
+      }
+      const detail = details.length > 0 ? ` (${details.join(', ')})` : '';
+      throw new Error(`TDC API returned HTTP ${res.status} for cursor=${cursor}${detail}`);
     }
 
     const payload = await res.json();
@@ -215,37 +230,51 @@ function formatMarkdown(report) {
     '',
     `- **Generated:** ${report.generatedAt}`,
     `- **Dataset entries:** ${report.datasetCount}`,
-    `- **TDC records scanned:** ${report.tdcTotal}`,
-    `- **TDC Google/Alphabet candidates:** ${report.tdcGoogleCount}`,
-    '',
+    `- **cloud.json snapshot:** ${report.cloudJsonCreationTime ?? 'unknown'} (${report.cloudJsonScopeCount} live scopes)`,
   ];
 
-  lines.push(`## Missing Active US Sites (${report.missingActive.length})`);
-  if (report.missingActive.length === 0) {
-    lines.push('None detected.');
+  if (report.tdcError) {
+    lines.push(
+      `- **TDC status:** Unavailable — ${sanitizeMdCell(report.tdcError, 200)} (run \`npm run check:regions-drift\` locally for US shell-entity & phase drift)`
+    );
   } else {
-    lines.push('| TDC ID | Name | TDC Status | Coords |');
-    lines.push('| ---: | :--- | :--- | :--- |');
-    for (const item of report.missingActive) {
-      const coordText = item.coords ? `\`${item.coords.lat}, ${item.coords.lng}\`` : '*(none)*';
-      lines.push(`| ${sanitizeMdCell(item.id, 40)} | ${sanitizeMdCell(item.name)} | \`${sanitizeMdCell(item.status, 40)}\` | ${coordText} |`);
-    }
+    lines.push(`- **TDC records scanned:** ${report.tdcTotal}`);
+    lines.push(`- **TDC Google/Alphabet candidates:** ${report.tdcGoogleCount}`);
   }
   lines.push('');
 
-  lines.push(`## Phase Drift (${report.phaseDrift.length})`);
-  if (report.phaseDrift.length === 0) {
-    lines.push('None detected.');
+  if (report.tdcError) {
+    lines.push('## US Shell-Entity & Phase Drift (TDC)');
+    lines.push('Skipped because `trackdatacenters.com` was unavailable during this run.');
+    lines.push('');
   } else {
-    lines.push('| Region ID | Repo Phase | TDC Name | TDC Phase | Signal |');
-    lines.push('| :--- | :--- | :--- | :--- | :--- |');
-    for (const item of report.phaseDrift) {
-      lines.push(
-        `| \`${sanitizeMdCell(item.regionId, 60)}\` | \`${sanitizeMdCell(item.repoPhase, 40)}\` | ${sanitizeMdCell(item.tdcName)} | \`${sanitizeMdCell(item.tdcPhase, 40)}\` | ${sanitizeMdCell(item.signal, 60)} |`
-      );
+    lines.push(`## Missing Active US Sites (${report.missingActive.length})`);
+    if (report.missingActive.length === 0) {
+      lines.push('None detected.');
+    } else {
+      lines.push('| TDC ID | Name | TDC Status | Coords |');
+      lines.push('| ---: | :--- | :--- | :--- |');
+      for (const item of report.missingActive) {
+        const coordText = item.coords ? `\`${item.coords.lat}, ${item.coords.lng}\`` : '*(none)*';
+        lines.push(`| ${sanitizeMdCell(item.id, 40)} | ${sanitizeMdCell(item.name)} | \`${sanitizeMdCell(item.status, 40)}\` | ${coordText} |`);
+      }
     }
+    lines.push('');
+
+    lines.push(`## Phase Drift (${report.phaseDrift.length})`);
+    if (report.phaseDrift.length === 0) {
+      lines.push('None detected.');
+    } else {
+      lines.push('| Region ID | Repo Phase | TDC Name | TDC Phase | Signal |');
+      lines.push('| :--- | :--- | :--- | :--- | :--- |');
+      for (const item of report.phaseDrift) {
+        lines.push(
+          `| \`${sanitizeMdCell(item.regionId, 60)}\` | \`${sanitizeMdCell(item.repoPhase, 40)}\` | ${sanitizeMdCell(item.tdcName)} | \`${sanitizeMdCell(item.tdcPhase, 40)}\` | ${sanitizeMdCell(item.signal, 60)} |`
+        );
+      }
+    }
+    lines.push('');
   }
-  lines.push('');
 
   if (report.missingCloudJsonScopes !== null) {
     lines.push(`## Missing cloud.json GCP Regions (${report.missingCloudJsonScopes.length})`);
@@ -278,53 +307,77 @@ async function main() {
   const regions = JSON.parse(fs.readFileSync(REGIONS_PATH, 'utf8'));
   const usRegions = regions.filter((r) => r.id.startsWith('us-'));
 
-  let tdcRecords;
-  let cloudInfo;
-  try {
-    [tdcRecords, cloudInfo] = await Promise.all([
-      fetchAllTdcRecords(),
-      fetchCloudJsonScopes(),
-    ]);
-  } catch (err) {
-    console.error(`Failed to fetch drift sources: ${err.message}`);
+  const fetches = [fetchCloudJsonScopes()];
+  if (!skipTdc) fetches.push(fetchAllTdcRecords());
+  const [cloudResult, tdcResult] = await Promise.allSettled(fetches);
+
+  if (cloudResult.status === 'rejected') {
+    console.error(`Failed to fetch cloud.json: ${cloudResult.reason.message}`);
     process.exit(1);
   }
+  const cloudInfo = cloudResult.value;
 
-  const googleRecords = tdcRecords.filter((rec) => isGoogleRecord(rec) && !IGNORE_STATUS_RE.test(getRecordStatus(rec)));
-  const missingActive = [];
-  const phaseDrift = [];
+  let tdcRecords = null;
+  let tdcError = null;
+  if (skipTdc) {
+    tdcError = 'Skipped (--skip-tdc)';
+  } else if (tdcResult.status === 'rejected') {
+    if (tdcOptional) {
+      console.error(`Warning: TDC unavailable (${tdcResult.reason.message}); continuing with remaining sources.`);
+      tdcError = tdcResult.reason.message;
+    } else {
+      console.error(`Failed to fetch drift sources: ${tdcResult.reason.message}`);
+      process.exit(1);
+    }
+  } else {
+    tdcRecords = tdcResult.value;
+  }
 
-  for (const rec of googleRecords) {
-    const phase = getRecordStatus(rec);
-    const match = findMatchingRegion(rec, usRegions);
-    if (!match) {
-      if (ACTIVE_STATUS_RE.test(phase)) {
-        missingActive.push({
-          id: rec.id ?? '?',
-          name: rec.name ?? '(unnamed)',
-          status: phase,
-          coords: getRecordCoords(rec),
+  let tdcTotal = null;
+  let tdcGoogleCount = null;
+  let missingActive = null;
+  let phaseDrift = null;
+
+  if (tdcRecords !== null) {
+    const googleRecords = tdcRecords.filter((rec) => isGoogleRecord(rec) && !IGNORE_STATUS_RE.test(getRecordStatus(rec)));
+    tdcTotal = tdcRecords.length;
+    tdcGoogleCount = googleRecords.length;
+    missingActive = [];
+    phaseDrift = [];
+
+    for (const rec of googleRecords) {
+      const phase = getRecordStatus(rec);
+      const match = findMatchingRegion(rec, usRegions);
+      if (!match) {
+        if (ACTIVE_STATUS_RE.test(phase)) {
+          missingActive.push({
+            id: rec.id ?? '?',
+            name: rec.name ?? '(unnamed)',
+            status: phase,
+            coords: getRecordCoords(rec),
+          });
+        }
+        continue;
+      }
+
+      const repoPhase = match.region.phase ?? 'operational';
+      const signal = detectStatusDrift(phase, repoPhase);
+      if (signal) {
+        phaseDrift.push({
+          regionId: match.region.id,
+          repoPhase,
+          tdcId: rec.id ?? '?',
+          tdcName: rec.name ?? '(unnamed)',
+          tdcPhase: phase,
+          distanceKm: match.distanceKm,
+          signal,
         });
       }
-      continue;
-    }
-
-    const repoPhase = match.region.phase ?? 'operational';
-    const signal = detectStatusDrift(phase, repoPhase);
-    if (signal) {
-      phaseDrift.push({
-        regionId: match.region.id,
-        repoPhase,
-        tdcId: rec.id ?? '?',
-        tdcName: rec.name ?? '(unnamed)',
-        tdcPhase: phase,
-        distanceKm: match.distanceKm,
-        signal,
-      });
     }
   }
 
   const cloudJsonCreationTime = cloudInfo.creationTime;
+  const cloudJsonScopeCount = Object.keys(cloudInfo.scopes).length;
   const known = new Set();
   for (const r of regions) {
     known.add(r.id);
@@ -348,9 +401,11 @@ async function main() {
   const report = {
     generatedAt: new Date().toISOString(),
     datasetCount: regions.length,
-    tdcTotal: tdcRecords.length,
-    tdcGoogleCount: googleRecords.length,
+    tdcTotal,
+    tdcGoogleCount,
+    tdcError,
     cloudJsonCreationTime,
+    cloudJsonScopeCount,
     missingActive,
     phaseDrift,
     missingCloudJsonScopes,
@@ -364,8 +419,8 @@ async function main() {
   }
 
   const hasDrift =
-    missingActive.length > 0 ||
-    phaseDrift.length > 0 ||
+    (Array.isArray(missingActive) && missingActive.length > 0) ||
+    (Array.isArray(phaseDrift) && phaseDrift.length > 0) ||
     (Array.isArray(missingCloudJsonScopes) && missingCloudJsonScopes.length > 0) ||
     (Array.isArray(missingGcloudRegions) && missingGcloudRegions.length > 0);
 
