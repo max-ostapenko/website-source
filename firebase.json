@@ -20,6 +20,11 @@
           "source": "/posts/httparchive_2024_upgrade/",
           "destination": "/posts/httparchive-mcp/",
           "type": 301
+        },
+        {
+          "regex": "^/sponsor/?$",
+          "destination": "https://github.com/sponsors/max-ostapenko",
+          "type": 301
         }
       ],
       "headers": [
