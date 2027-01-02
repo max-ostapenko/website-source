@@ -10,7 +10,7 @@ export default defineConfig({
     mdx(),
     // lastmod is filled in after the build by scripts/lastmod.mjs (the date each page's content last changed in production).
     sitemap({
-      filter: (page) => !page.includes('/_drafts/') && !page.includes('/posts/category/'),
+      filter: (page) => !page.includes('/_drafts/') && !page.includes('/posts/category/') && !page.includes('/appointments/'),
     }),
   ],
   markdown: {
